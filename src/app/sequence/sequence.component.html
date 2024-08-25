@@ -1,0 +1,7 @@
+<div class="title">{{ headline }}</div>
+
+<div class="items" [class.minimal]="minimal">
+    @for (figure of figures; track $index) {
+    <sky-card [minimal]="minimal" [pool]="pool" [shape]="figure" />
+    }
+</div>

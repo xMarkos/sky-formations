@@ -1,0 +1,21 @@
+:host {
+    display: block;
+
+    > .title {
+        font-weight: bold;
+    }
+
+    > .items {
+        display: flex;
+        flex-flow: row nowrap;
+
+        &.minimal {
+            flex-flow: column;
+        }
+    }
+    
+    > .items > * {
+        flex: 0 1 auto;
+        min-width: 200px;
+    }
+}

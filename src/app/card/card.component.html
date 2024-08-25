@@ -1,0 +1,6 @@
+@if(minimal) {
+{{formation.id}}: {{formation.name}}
+}
+@else {
+<img [title]="formation.name ?? formation.id" [src]="formation.url" />
+}
