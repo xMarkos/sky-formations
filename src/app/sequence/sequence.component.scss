@@ -1,21 +1,34 @@
 :host {
     display: block;
 
-    > .title {
+    --min-size: 150px;
+    --max-size: 300px;
+
+    @media only screen and (max-device-width : 480px) {
+        --min-size: 100px;
+    }
+
+    >.title {
         font-weight: bold;
     }
 
-    > .items {
-        display: flex;
-        flex-flow: row nowrap;
+    >.items {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(var(--min-size), max-content));
+        gap: 0;
 
         &.minimal {
+            display: flex;
             flex-flow: column;
         }
     }
-    
-    > .items > * {
-        flex: 0 1 auto;
-        min-width: 200px;
+
+    >.items>.multi {
+        display: flex;
+        grid-column-start: span 3;
+    }
+
+    >.items sky-card {
+        max-width: var(--max-size);
     }
 }

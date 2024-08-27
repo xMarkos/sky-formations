@@ -1,0 +1,284 @@
+{
+    "id": "fs4",
+    "name": "Formation skydiving 4-way",
+    "figures": [
+        {
+            "id": "A",
+            "name": "Unipod",
+            "src": "A.png"
+        },
+        {
+            "id": "B",
+            "name": "Stairstep Diamond",
+            "src": "B.png"
+        },
+        {
+            "id": "C",
+            "name": "Murphy Flake",
+            "src": "C.png"
+        },
+        {
+            "id": "D",
+            "name": "Yuan",
+            "src": "D.png"
+        },
+        {
+            "id": "E",
+            "name": "Meeker",
+            "src": "E.png"
+        },
+        {
+            "id": "F",
+            "name": "Open Accordion",
+            "src": "F.png"
+        },
+        {
+            "id": "G",
+            "name": "Cataccord",
+            "src": "G.png"
+        },
+        {
+            "id": "H",
+            "name": "Bow",
+            "src": "H.png"
+        },
+        {
+            "id": "J",
+            "name": "Donut",
+            "src": "J.png"
+        },
+        {
+            "id": "K",
+            "name": "Hook",
+            "src": "K.png"
+        },
+        {
+            "id": "L",
+            "name": "Adder",
+            "src": "L.png"
+        },
+        {
+            "id": "M",
+            "name": "Star",
+            "src": "M.png"
+        },
+        {
+            "id": "N",
+            "name": "Crank",
+            "src": "N.png"
+        },
+        {
+            "id": "O",
+            "name": "Satellite",
+            "src": "O.png"
+        },
+        {
+            "id": "P",
+            "name": "Sidebody",
+            "src": "P.png"
+        },
+        {
+            "id": "Q",
+            "name": "Phalanx",
+            "src": "Q.png"
+        },
+        {
+            "id": "1",
+            "name": "Molar to molar",
+            "src": [
+                "01-1.png",
+                "01-2.png",
+                "01-3.png"
+            ]
+        },
+        {
+            "id": "2",
+            "name": "Sidebody donut to Side flake donut",
+            "src": [
+                "02-1.png",
+                "02-2.png",
+                "02-3.png"
+            ]
+        },
+        {
+            "id": "3",
+            "name": "Side flake opal to Turf",
+            "src": [
+                "03-1.png",
+                "03-2.png",
+                "03-3.png"
+            ]
+        },
+        {
+            "id": "4",
+            "name": "Monopod to Monopod",
+            "src": [
+                "04-1.png",
+                "04-2.png",
+                "04-3.png"
+            ]
+        },
+        {
+            "id": "5",
+            "name": "Opal to Opal",
+            "src": [
+                "05-1.png",
+                "05-2.png",
+                "05-3.png"
+            ]
+        },
+        {
+            "id": "6",
+            "name": "Stardian to Stardian",
+            "src": [
+                "06-1.png",
+                "06-2.png",
+                "06-3.png"
+            ]
+        },
+        {
+            "id": "7",
+            "name": "Sidebuddies to Sidebuddies",
+            "src": [
+                "07-1.png",
+                "07-2.png",
+                "07-3.png"
+            ]
+        },
+        {
+            "id": "8",
+            "name": "Canadian tee to Canadian tee",
+            "src": [
+                "08-1.png",
+                "08-2.png",
+                "08-3.png"
+            ]
+        },
+        {
+            "id": "9",
+            "name": "Cat & Accordion to Cat & Accordion",
+            "src": [
+                "09-1.png",
+                "09-2.png",
+                "09-3.png"
+            ]
+        },
+        {
+            "id": "10",
+            "name": "Diamond to Bunyip",
+            "src": [
+                "10-1.png",
+                "10-2.png",
+                "10-3.png"
+            ]
+        },
+        {
+            "id": "11",
+            "name": "Photon to Photon",
+            "src": [
+                "11-1.png",
+                "11-2.png",
+                "11-3.png"
+            ]
+        },
+        {
+            "id": "12",
+            "name": "Bundy to Bundy",
+            "src": [
+                "12-1.png",
+                "12-2.png",
+                "12-3.png"
+            ]
+        },
+        {
+            "id": "13",
+            "name": "Mixed accordion to Miced accordion",
+            "src": [
+                "13-1.png",
+                "13-2.png",
+                "13-3.png"
+            ]
+        },
+        {
+            "id": "14",
+            "name": "Bipole to Bipole",
+            "src": [
+                "14-1.png",
+                "14-2.png",
+                "14-3.png"
+            ]
+        },
+        {
+            "id": "15",
+            "name": "Caterpillar to Caterpillar",
+            "src": [
+                "15-1.png",
+                "15-2.png",
+                "15-3.png"
+            ]
+        },
+        {
+            "id": "16",
+            "name": "Compressed accordion to Box",
+            "src": [
+                "16-1.png",
+                "16-2.png",
+                "16-3.png"
+            ]
+        },
+        {
+            "id": "17",
+            "name": "Danish tee to Murphy",
+            "src": [
+                "17-1.png",
+                "17-2.png",
+                "17-3.png"
+            ]
+        },
+        {
+            "id": "18",
+            "name": "Zircon to Zircon",
+            "src": [
+                "18-1.png",
+                "18-2.png",
+                "18-3.png"
+            ]
+        },
+        {
+            "id": "19",
+            "name": "Ritz to Icepick",
+            "src": [
+                "19-1.png",
+                "19-2.png",
+                "19-3.png"
+            ]
+        },
+        {
+            "id": "20",
+            "name": "Piver to Viper",
+            "src": [
+                "20-1.png",
+                "20-2.png",
+                "20-3.png"
+            ]
+        },
+        {
+            "id": "21",
+            "name": "Zig zag to Marquis",
+            "src": [
+                "21-1.png",
+                "21-2.png",
+                "21-3.png"
+            ]
+        },
+        {
+            "id": "22",
+            "name": "Tee to Chinese tee",
+            "src": [
+                "22-1.png",
+                "22-2.png",
+                "22-3.png"
+            ]
+        }
+    ]
+}

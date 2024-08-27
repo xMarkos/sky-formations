@@ -1,3 +1,9 @@
 :host > :nth-child(n+2) {
 	margin-top: 10px;
 }
+
+.toggles {
+    position: fixed;
+    right: 20px;
+    z-index: 10;
+}

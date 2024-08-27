@@ -1,33 +1,15 @@
 import { Injectable } from '@angular/core';
+import def_fs4 from './definition_fs4.json';
 
 export type FormationPool = string;
 export type FormationShape = string;
-export type Formation = {
+export type FormationInfo = {
   id: string,
   name?: string,
-  url: string,
+  url: string[],
 };
 
-const fs4Pool = [
-  makeFormation('A', 'Unipod'),
-  makeFormation('B', 'Stairstep diamond'),
-  makeFormation('C', 'Murphy flake'),
-  makeFormation('D', 'Yuan'),
-  makeFormation('E', 'Meeker'),
-  makeFormation('F', 'Open accordian'),
-  makeFormation('G', 'Cataccord'),
-  makeFormation('H', 'Bow'),
-  makeFormation('J', 'Donut'),
-  makeFormation('K', 'Hook'),
-  makeFormation('L', 'Adder'),
-  makeFormation('M', 'Star'),
-  makeFormation('N', 'Crank'),
-  makeFormation('O', 'Satellite'),
-  makeFormation('P', 'Sidebody'),
-  makeFormation('Q', 'Phalanx'),
-]
-
-function makeFormation(id: string, name: string): Formation {
+function makeFormation(id: string, name: string): FormationInfo {
   return {
     id,
     name,
@@ -42,39 +24,38 @@ export class FormationProviderService {
 
   private _formations: {
     [key: FormationPool]: {
-      [key: FormationShape]: Formation,
+      [key: FormationShape]: FormationInfo,
     },
   };
 
   constructor() {
-    this._formations = {
-      'FS4': (function () {
-        const result: { [key: FormationShape]: Formation } = {};
+    this._formations = {};
 
-        for (const item of fs4Pool) {
-          result[item.id] = {
-            id: item.id,
-            name: item.name,
-            url: `img/fs4/${item.id}.png`,
-          };
-        }
+    this._formations[def_fs4.id] = (function () {
+      const result: { [key: FormationShape]: FormationInfo } = {};
 
-        for (let i = 1; i <= 22; i++) {
-          result[i] = {
-            id: i.toString(),
-            name: i.toString(),
-            url: `img/fs4/${i}.png`,
-          };
-        }
+      for (const item of def_fs4.figures) {
+        result[item.id] = {
+          id: item.id,
+          name: item.name,
+          url: (() => {
+            const result =
+              Array.isArray(item.src)
+                ? item.src
+                : [item.src];
 
-        return result;
-      })(),
-    };
+            return result.map(x => 'img/fs4/' + x);
+          })(),
+        };
+      }
+
+      return result;
+    })();
   }
 
-  getFormation(pool: FormationPool, shape: FormationShape): Formation {
-    pool = pool.toUpperCase();
-    shape = shape.toUpperCase();
+  getFormation(pool: FormationPool, shape: FormationShape): FormationInfo {
+    // pool = pool.toUpperCase();
+    // shape = shape.toUpperCase();
 
     const selectedPool = this._formations[pool];
     if (!selectedPool)

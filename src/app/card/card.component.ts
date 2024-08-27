@@ -1,5 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { FormationPool, FormationShape, Formation, FormationProviderService } from '../formation-provider.service';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'sky-card',
@@ -8,25 +7,19 @@ import { FormationPool, FormationShape, Formation, FormationProviderService } fr
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss'
 })
-export class CardComponent implements OnChanges {
-  private _formationProvider: FormationProviderService;
-
-  formation!: Formation;
+export class CardComponent {
+  @Input({ required: true })
+  id!: string;
 
   @Input({ required: true })
-  shape!: string;
+  name!: string;
+
+  @Input({ required: true })
+  src!: string;
 
   @Input()
-  pool: FormationPool = 'FS4';
+  badge?: string;
 
   @Input()
   minimal: boolean = false;
-
-  constructor(formationProvider: FormationProviderService) {
-    this._formationProvider = formationProvider;
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    this.formation = this._formationProvider.getFormation(this.pool, this.shape);
-  }
 }

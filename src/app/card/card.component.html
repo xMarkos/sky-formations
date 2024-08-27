@@ -1,6 +1,9 @@
 @if(minimal) {
-{{formation.id}}: {{formation.name}}
+<span>{{id}}</span>: {{name}}
 }
 @else {
-<img [title]="formation.name ?? formation.id" [src]="formation.url" />
+<img [title]="name" [src]="src" />
+@if(badge) {
+<div class="badge">{{badge}}</div>
+}
 }
