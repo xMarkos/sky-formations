@@ -1,3 +1,5 @@
+import { Injectable } from "@angular/core";
+
 export interface FigureDescriptor {
     poolId: string;
     figureId: string;
@@ -7,6 +9,9 @@ export interface ISequenceDecoder {
     decode(stream: string): FigureDescriptor[][];
 }
 
+@Injectable({
+    providedIn: 'root'
+})
 export class SequenceDecoder implements ISequenceDecoder {
     private static _defaultPoolId = 'fs4';
 

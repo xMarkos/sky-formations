@@ -1,6 +1,7 @@
 {
     "id": "fs4",
     "name": "Formation skydiving 4-way",
+    "baseUrl": "img/fs4/",
     "figures": [
         {
             "id": "A",

@@ -1,3 +1,4 @@
+import * as rxjs from 'rxjs';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, RouterOutlet } from '@angular/router';
 import { CardComponent } from './card/card.component';
@@ -5,6 +6,8 @@ import { SequenceComponent } from "./sequence/sequence.component";
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
 import { SequenceDecoder, FigureDescriptor } from './sequence-decoder';
+import { FormationProviderService } from './formation-provider.service';
+import { AsyncPipe } from '@angular/common';
 
 interface Sequence {
   name?: string;
@@ -15,7 +18,7 @@ interface Sequence {
 @Component({
   selector: 'sky-root',
   standalone: true,
-  imports: [RouterOutlet, CardComponent, SequenceComponent, MatSlideToggleModule, FormsModule],
+  imports: [RouterOutlet, CardComponent, SequenceComponent, MatSlideToggleModule, FormsModule, AsyncPipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -25,7 +28,11 @@ export class AppComponent implements OnInit {
 
   populatedSequences?: Sequence[];
 
-  private decoder = new SequenceDecoder();
+  appInitializer$: rxjs.Observable<any>;
+
+  constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
+    this.appInitializer$ = rxjs.from(formationProvider.load('definitions/fs4.json'))
+  }
 
   @HostListener('window:hashchange', ['$event'])
   hashChanged(e: HashChangeEvent) {

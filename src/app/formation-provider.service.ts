@@ -1,19 +1,26 @@
 import { Injectable } from '@angular/core';
-import def_fs4 from './definition_fs4.json';
 
-export type FormationPool = string;
-export type FormationShape = string;
-export type FormationInfo = {
-  id: string,
-  name?: string,
-  url: string[],
+export type FormationPoolId = string;
+export type FigureId = string;
+
+export interface Figure {
+  id: FigureId;
+  name?: string;
+  src: string | string[];
 };
 
-function makeFormation(id: string, name: string): FormationInfo {
+interface FormationPool {
+  id: FormationPoolId;
+  name: string;
+  baseUrl?: string;
+  figures: Figure[];
+}
+
+function makeFormation(id: string, name: string): Figure {
   return {
     id,
     name,
-    url: null!,
+    src: null!,
   };
 }
 
@@ -23,37 +30,12 @@ function makeFormation(id: string, name: string): FormationInfo {
 export class FormationProviderService {
 
   private _formations: {
-    [key: FormationPool]: {
-      [key: FormationShape]: FormationInfo,
+    [key: FormationPoolId]: {
+      [key: FigureId]: Figure,
     },
-  };
+  } = {};
 
-  constructor() {
-    this._formations = {};
-
-    this._formations[def_fs4.id] = (function () {
-      const result: { [key: FormationShape]: FormationInfo } = {};
-
-      for (const item of def_fs4.figures) {
-        result[item.id] = {
-          id: item.id,
-          name: item.name,
-          url: (() => {
-            const result =
-              Array.isArray(item.src)
-                ? item.src
-                : [item.src];
-
-            return result.map(x => 'img/fs4/' + x);
-          })(),
-        };
-      }
-
-      return result;
-    })();
-  }
-
-  getFormation(pool: FormationPool, shape: FormationShape): FormationInfo {
+  getFormation(pool: FormationPoolId, shape: FigureId): Figure {
     // pool = pool.toUpperCase();
     // shape = shape.toUpperCase();
 
@@ -66,5 +48,45 @@ export class FormationProviderService {
       throw Error(`Shape '${shape}' does not exist in pool '${pool}'.`);
 
     return selectedShape;
+  }
+
+  async load(url: string, mapAs?: string): Promise<FormationPool | null> {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      console.error(`Could not fetch pool at URL ${url}`);
+      return null;
+    }
+
+    const pool = <FormationPool>await response.json();
+
+    const poolLookup: {
+      [key: FigureId]: Figure,
+    } = {};
+
+    for (const item of pool.figures) {
+      poolLookup[item.id] = {
+        id: item.id,
+        name: item.name,
+        src: (() => {
+          const result =
+            Array.isArray(item.src)
+              ? item.src
+              : [item.src];
+
+          if (!pool.baseUrl)
+            return result;
+
+          return result.map(x => pool.baseUrl + x);
+        })(),
+      };
+    }
+
+    mapAs ??= pool.id;
+    this._formations[mapAs] = poolLookup;
+
+    console.log('Loaded pool', mapAs, poolLookup);
+
+    return pool;
   }
 }

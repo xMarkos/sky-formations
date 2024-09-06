@@ -1,3 +1,7 @@
+@if(!(appInitializer$ | async)){
+<div>LOADING</div>
+}
+@else {
 <div class="toggles">
     <mat-slide-toggle [(ngModel)]="minimalView" labelPosition="before">Minimal view</mat-slide-toggle>
 </div>
@@ -11,3 +15,4 @@
 }
 
 <router-outlet />
+}
