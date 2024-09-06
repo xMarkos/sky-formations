@@ -36,8 +36,11 @@ export class AppComponent implements OnInit {
 
   @HostListener('window:hashchange', ['$event'])
   hashChanged(e: HashChangeEvent) {
-    const match = e.newURL.match(/\#(.*)/);
+    this.populateFromHash(e.newURL);
+  }
 
+  populateFromHash(hash: string) {
+    const match = hash.match(/#(.*)$/);
     this.populatedSequences = [];
 
     if (match) {
@@ -50,8 +53,12 @@ export class AppComponent implements OnInit {
       }
     }
   }
-
+  
   ngOnInit(): void {
+    if (window.location.hash) {
+      this.populateFromHash(window.location.hash);
+    } else {
+      
     let idx = 1;
     this.populatedSequences = [
       {
@@ -105,5 +112,6 @@ export class AppComponent implements OnInit {
         figures: '21,22'.split(','),
       },
     ];
+    }
   }
 }
