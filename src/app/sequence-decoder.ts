@@ -6,6 +6,7 @@ export interface FigureDescriptor {
 }
 
 export interface ISequenceDecoder {
+    encode(figures: FigureDescriptor[][]): string;
     decode(stream: string): FigureDescriptor[][];
 }
 
@@ -14,6 +15,35 @@ export interface ISequenceDecoder {
 })
 export class SequenceDecoder implements ISequenceDecoder {
     private static _defaultPoolId = 'fs4';
+
+    encode(figures: FigureDescriptor[][]): string {
+        let poolId: string = null!;
+
+        let result = '';
+        
+        for (const round of figures) {
+            for (const figure of round) {
+                if (poolId !== figure.poolId) {
+                    poolId = figure.poolId;
+                    result += `!${poolId}:`;
+                }
+
+                let figureId = figure.figureId;
+
+                if (/^\d+$/.test(figureId)) {
+                    const value = parseInt(figureId);
+                    if (value > 9)
+                        figureId = String.fromCharCode((value - 9) + 'a'.charCodeAt(0));
+                }
+
+                result += figureId;
+            }
+
+            result += ',';
+        }
+
+        return result.substring(0, result.length - 1);
+    }
 
     decode(stream: string): FigureDescriptor[][] {
         const result: FigureDescriptor[][] = [];

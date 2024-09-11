@@ -1,7 +1,23 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { map, Observable, share } from 'rxjs';
 
 export type FormationPoolId = string;
 export type FigureId = string;
+
+interface FormationPoolDto {
+  id: FormationPoolId;
+  name: string;
+  baseUrl?: string;
+  pools?: FormationPoolGroupDto[];
+  figures: Figure[];
+}
+
+interface FormationPoolGroupDto {
+  id: string;
+  name?: string;
+  figures: string[];
+}
 
 export interface Figure {
   id: FigureId;
@@ -9,84 +25,113 @@ export interface Figure {
   src: string | string[];
 };
 
-interface FormationPool {
+export interface FormationPool {
   id: FormationPoolId;
   name: string;
-  baseUrl?: string;
+  pools: FormationPoolGroup[];
+  figures: Map<FigureId, Figure>;
+}
+
+export interface FormationPoolGroup {
+  id: string;
+  name?: string;
   figures: Figure[];
 }
 
-function makeFormation(id: string, name: string): Figure {
-  return {
-    id,
-    name,
-    src: null!,
-  };
-}
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
+  deps: [],
 })
 export class FormationProviderService {
 
   private _formations: {
-    [key: FormationPoolId]: {
-      [key: FigureId]: Figure,
-    },
+    [key: FormationPoolId]: FormationPool,
   } = {};
 
-  getFormation(pool: FormationPoolId, shape: FigureId): Figure {
-    // pool = pool.toUpperCase();
-    // shape = shape.toUpperCase();
+  constructor(private client: HttpClient) { }
 
+  getPoolGroups(pool: FormationPoolId): FormationPoolGroup[] {
+    return this._formations[pool].pools;
+  }
+
+  getFigure(pool: FormationPoolId, shape: FigureId): Figure {
     const selectedPool = this._formations[pool];
     if (!selectedPool)
       throw Error(`Pool '${pool}' does not exist.`);
 
-    const selectedShape = selectedPool[shape];
+    const selectedShape = selectedPool.figures.get(shape);
     if (!selectedShape)
       throw Error(`Shape '${shape}' does not exist in pool '${pool}'.`);
 
     return selectedShape;
   }
 
-  async load(url: string, mapAs?: string): Promise<FormationPool | null> {
-    const response = await fetch(url);
+  load(url: string, mapAs?: string): Observable<FormationPool | null> {
+    const request$ = this.client.get<FormationPoolDto>(url, { observe: 'response', responseType: 'json' })
+      .pipe(
+        map(response => response.body),
+        map(poolDto => {
+          if (!poolDto)
+            return null;
 
-    if (!response.ok) {
-      console.error(`Could not fetch pool at URL ${url}`);
-      return null;
-    }
+          const result: Map<FigureId, Figure> = new Map();
 
-    const pool = <FormationPool>await response.json();
+          for (const item of poolDto.figures) {
+            const id = `${item.id}`;
+            result.set(id, {
+              id: id,
+              name: item.name,
+              src: (() => {
+                const result =
+                  Array.isArray(item.src)
+                    ? item.src
+                    : [item.src];
 
-    const poolLookup: {
-      [key: FigureId]: Figure,
-    } = {};
+                if (!poolDto.baseUrl)
+                  return result;
 
-    for (const item of pool.figures) {
-      poolLookup[item.id] = {
-        id: item.id,
-        name: item.name,
-        src: (() => {
-          const result =
-            Array.isArray(item.src)
-              ? item.src
-              : [item.src];
+                return result.map(x => poolDto.baseUrl + x);
+              })(),
+            });
+          }
 
-          if (!pool.baseUrl)
-            return result;
+          let groups: FormationPoolGroupDto[];
+          if (poolDto.pools && poolDto.pools.length) {
+            groups = poolDto.pools;
+          }
+          else {
+            groups = [{
+              id: '0',
+              name: 'All figures',
+              figures: poolDto.figures.map(x => x.id),
+            }];
+          }
 
-          return result.map(x => pool.baseUrl + x);
-        })(),
-      };
-    }
+          mapAs ??= poolDto.id;
 
-    mapAs ??= pool.id;
-    this._formations[mapAs] = poolLookup;
+          return <FormationPool>{
+            id: mapAs,
+            name: poolDto.name,
+            pools: groups.map(group => (<FormationPoolGroup>{
+              id: group.id,
+              name: group.name,
+              figures: group.figures.map(figureId => result.get(figureId)),
+            })),
+            figures: result,
+          };
+        }),
+        share(),
+      );
 
-    console.log('Loaded pool', mapAs, poolLookup);
+    request$.subscribe(async pool => {
+      if (!pool)
+        return;
 
-    return pool;
+      this._formations[pool.id] = pool;
+
+      console.log('Loaded pool', mapAs, pool);
+    });
+
+    return request$;
   }
 }

@@ -42,7 +42,7 @@ export class SequenceComponent implements OnChanges {
 
     let idx = 1;
     for (const item of this.figures) {
-      const info = this.formationProvider.getFormation(this.pool, item);
+      const info = this.formationProvider.getFigure(this.pool, item);
 
       if (this.minimal) {
         cards.push([

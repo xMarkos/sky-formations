@@ -4,22 +4,16 @@ baseUrl: img/fs4/
 pools:
   - id: RRR
     name: Rookie
-    figures: &poolRRR [A, B, C, D, E, F, G, H, J, K, L, M, N, O, P, Q]
+    figures: [A, B, C, D, E, F, G, H, J, K, L, M, N, O, P, Q]
   - id: A
     name: A
-    figures: !flatten &poolA
-      - *poolRRR
-      - [2, 4, 6, 7, 8, 9, 19, 21]
+    figures: [2, 4, 6, 7, 8, 9, 19, 21]
   - id: AA
     name: AA/Junior
-    figures: !flatten &poolAA
-      - *poolA
-      - [1, 11, 13, 14, 15, 18, 20, 22]
+    figures: [1, 11, 13, 14, 15, 18, 20, 22]
   - id: AAA
     name: AAA
-    figures: !flatten
-      - *poolAA
-      - [3, 5, 10, 12, 16, 17]
+    figures: [3, 5, 10, 12, 16, 17]
 figures:
   - id: A
     name: Unipod
