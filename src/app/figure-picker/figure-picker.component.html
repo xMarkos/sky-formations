@@ -1,0 +1,7 @@
+<mat-tab-group>
+    @for(group of poolGroups; track group.id) {
+    <mat-tab [label]="group.name ?? group.id">
+        <sky-sequence [pool]="poolId" [figures]="group.figures | pluck:'id'" (cardClick)="handleCardClick($event)" />
+    </mat-tab>
+    }
+</mat-tab-group>

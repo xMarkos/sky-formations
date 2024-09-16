@@ -5,16 +5,22 @@ import { map, Observable, share } from 'rxjs';
 export type FormationPoolId = string;
 export type FigureId = string;
 
+interface FigureDto {
+  id: FigureId;
+  name?: string;
+  src: string | string[];
+};
+
 interface FormationPoolDto {
   id: FormationPoolId;
   name: string;
   baseUrl?: string;
   pools?: FormationPoolGroupDto[];
-  figures: Figure[];
+  figures: FigureDto[];
 }
 
 interface FormationPoolGroupDto {
-  id: string;
+  id: string | number;
   name?: string;
   figures: string[];
 }
@@ -22,7 +28,7 @@ interface FormationPoolGroupDto {
 export interface Figure {
   id: FigureId;
   name?: string;
-  src: string | string[];
+  src: string[];
 };
 
 export interface FormationPool {
@@ -113,9 +119,9 @@ export class FormationProviderService {
             id: mapAs,
             name: poolDto.name,
             pools: groups.map(group => (<FormationPoolGroup>{
-              id: group.id,
+              id: String(group.id),
               name: group.name,
-              figures: group.figures.map(figureId => result.get(figureId)),
+              figures: group.figures.map(figureId => result.get(String(figureId))),
             })),
             figures: result,
           };
