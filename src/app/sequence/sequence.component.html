@@ -1,16 +1,34 @@
+@if(headline) {
 <div class="title">{{ headline }}</div>
+}
 
-<div class="items" [class.minimal]="minimal">
-    @for (cardGroups of cards; track $index) {
+<div class="container">
+    <div class="items" [class.minimal]="minimal" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing"
+        (cdkDropListDropped)="drop($event)" cdkDropListOrientation="mixed">
+        @for (cardGroup of cards; track $index) {
 
-    <div *ngIf="cardGroups.length > 1; else tpl" class="multi">
-        <ng-container *ngTemplateOutlet="tpl"></ng-container>
-    </div>
-
-    <ng-template #tpl>
-        @for (card of cardGroups; track $index) {
-        <sky-card [minimal]="minimal" [id]="card.id" [name]="card.name" [src]="card.url!" [badge]="card.badge" />
+        <!-- <div [class.multi]="cardGroup.length > 1" cdkDrag>
+        @for (card of cardGroup; track $index) {
+        <sky-card [minimal]="minimal" [id]="card.id" [name]="card.name" [src]="card.url!" [badge]="card.badge"
+            (click)="handleCardClick($event, card.id)" />
         }
-    </ng-template>
+    </div> -->
+
+        <div *ngIf="cardGroup.length > 1; else tpl" class="multi" cdkDrag>
+            <ng-container *ngTemplateOutlet="tpl"></ng-container>
+        </div>
+
+        <ng-template #tpl>
+            @for (card of cardGroup; track $index) {
+            <sky-card [minimal]="minimal" [id]="card.id" [name]="card.name" [src]="card.url!" [badge]="card.badge"
+                (click)="handleCardClick($event, card.id)" cdkDrag [cdkDragDisabled]="cardGroup.length > 1" />
+            }
+        </ng-template>
+        }
+    </div>
+    @if(editing) {
+    <div class="add-new" (click)="cardAdding.emit()">
+        <img src="icons/add-cloud.svg" />
+    </div>
     }
 </div>

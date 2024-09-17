@@ -1,5 +1,5 @@
 import * as rxjs from 'rxjs';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CardComponent } from './card/card.component';
 import { SequenceComponent } from "./sequence/sequence.component";
@@ -8,6 +8,10 @@ import { FormsModule } from '@angular/forms';
 import { SequenceDecoder, FigureDescriptor } from './sequence-decoder';
 import { FormationProviderService } from './formation-provider.service';
 import { AsyncPipe } from '@angular/common';
+import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 interface Sequence {
   name?: string;
@@ -18,20 +22,22 @@ interface Sequence {
 @Component({
   selector: 'sky-root',
   standalone: true,
-  imports: [RouterOutlet, CardComponent, SequenceComponent, MatSlideToggleModule, FormsModule, AsyncPipe],
+  imports: [RouterOutlet, CardComponent, SequenceComponent, MatSlideToggleModule, FormsModule, AsyncPipe, FigurePickerComponent, CdkDropList, MatProgressSpinnerModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
   title = 'Sky Formations';
+
   minimalView: boolean = false;
+  editing: boolean = false;
 
   populatedSequences?: Sequence[];
   sequenceString?: string;
 
   appInitializer$: rxjs.Observable<any>;
 
-  constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
+  constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder, private bottomSheet: MatBottomSheet, private zone: NgZone) {
     this.appInitializer$ = rxjs.from(formationProvider.load('definitions/fs4.yaml'));
   }
 
@@ -123,5 +129,34 @@ export class AppComponent implements OnInit {
         },
       ];
     }
+  }
+
+  // card picking
+  @ViewChild('picker')
+  pickerRef!: TemplateRef<any>;
+
+  editingIdx: number = -1;
+
+  openPicker(idx: number = -1) {
+    if (!this.editing)
+      return;
+
+    this.editingIdx = idx;
+    this.bottomSheet.open(this.pickerRef, { data: idx });
+  }
+
+  handleCardClick({ poolId, figureId }: { poolId: string, figureId: string }) {
+    const sequence = this.populatedSequences![this.editingIdx >= 0 ? this.editingIdx : this.populatedSequences!.length - 1];
+    sequence.figures = [...sequence.figures, figureId];
+  }
+
+  // Dragging
+  cardDropped(event: CdkDragDrop<any>) {
+    const { container, previousContainer, currentIndex, previousIndex } = event;
+    const containerChanged = container !== previousContainer;
+
+    console.log('drop event; container changed: %s; index: %d->%d', containerChanged, previousIndex, currentIndex, event);
+
+    // moveItemInArray(this.movies, event.previousIndex, event.currentIndex);
   }
 }

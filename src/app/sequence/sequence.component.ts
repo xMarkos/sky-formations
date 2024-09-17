@@ -1,7 +1,9 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormationPoolId, FormationProviderService, FigureId } from '../formation-provider.service';
 import { CardComponent } from "../card/card.component";
 import { NgIf, NgTemplateOutlet } from '@angular/common';
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { MatIconModule } from '@angular/material/icon';
 
 interface Card {
   id: string;
@@ -15,7 +17,7 @@ type Cards = Card[];
 @Component({
   selector: 'sky-sequence',
   standalone: true,
-  imports: [CardComponent, NgTemplateOutlet, NgIf],
+  imports: [CardComponent, NgTemplateOutlet, NgIf, CdkDrag, CdkDropList, MatIconModule],
   templateUrl: './sequence.component.html',
   styleUrl: './sequence.component.scss'
 })
@@ -24,7 +26,7 @@ export class SequenceComponent implements OnChanges {
   headline?: string;
 
   @Input()
-  pool: FormationPoolId = 'FS4';
+  pool: FormationPoolId = 'fs4';
 
   @Input({ required: true })
   figures!: FigureId[];
@@ -32,9 +34,25 @@ export class SequenceComponent implements OnChanges {
   @Input()
   minimal: boolean = false;
 
+  @Input()
+  editing: boolean = false;
+
+  @Output()
+  cardClick = new EventEmitter<string>();
+
+  @Output()
+  cardAdding = new EventEmitter<never>();
+
   cards?: Cards[];
 
   constructor(private formationProvider: FormationProviderService) { }
+
+  handleCardClick(event: MouseEvent, id: string) {
+    if (this.cardClick.observed)
+      event.stopPropagation();
+
+    this.cardClick.emit(id);
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     const cards: Cards[] = [];
@@ -79,5 +97,9 @@ export class SequenceComponent implements OnChanges {
 
       idx++;
     }
+  }
+
+  drop(event: CdkDragDrop<number[]>) {
+    // moveItemInArray(this.movies, event.previousIndex, event.currentIndex);
   }
 }
