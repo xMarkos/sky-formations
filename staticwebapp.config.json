@@ -1,5 +1,10 @@
 {
     "navigationFallback": {
         "rewrite": "/index.html"
+    },
+    "mimeTypes": {
+        ".json": "application/json",
+        ".yaml": "application/yaml",
+        ".yml": "application/yaml"
     }
 }
