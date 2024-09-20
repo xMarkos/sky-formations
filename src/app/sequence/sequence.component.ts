@@ -2,7 +2,7 @@ import { Component, EventEmitter, HostBinding, Input, OnChanges, Output, SimpleC
 import { FormationPoolId, FormationProviderService, FigureId } from '../formation-provider.service';
 import { CardComponent } from "../card/card.component";
 import { NgIf, NgTemplateOutlet } from '@angular/common';
-import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
 
 interface Card {
@@ -17,7 +17,7 @@ type Cards = Card[];
 @Component({
   selector: 'sky-sequence',
   standalone: true,
-  imports: [CardComponent, NgTemplateOutlet, NgIf, CdkDrag, CdkDropList, MatIconModule],
+  imports: [CardComponent, NgTemplateOutlet, NgIf, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
   templateUrl: './sequence.component.html',
   styleUrl: './sequence.component.scss'
 })
