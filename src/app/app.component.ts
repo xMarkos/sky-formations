@@ -60,8 +60,15 @@ export class AppComponent implements OnInit {
       }
     }
 
-    this.sequenceString = this.decoder.encode(
-      this.populatedSequences.map(seq => {
+    this.sequenceString = this.encodeSequenceString(this.populatedSequences);
+  }
+
+  encodeSequenceString(sequences?: Sequence[]): string | undefined {
+    if (!sequences)
+      return;
+
+    return this.decoder.encode(
+      sequences.map(seq => {
         return seq.figures.map(fig => <FigureDescriptor>{
           poolId: seq.pool,
           figureId: fig,
@@ -148,6 +155,9 @@ export class AppComponent implements OnInit {
   cardPickerCardClicked({ poolId, figureId }: { poolId: string, figureId: string }) {
     const sequence = this.populatedSequences![this.editingIdx >= 0 ? this.editingIdx : this.populatedSequences!.length - 1];
     sequence.figures = [...sequence.figures, figureId];
+
+    this.sequenceString = this.encodeSequenceString(this.populatedSequences);
+    history.replaceState({}, '', '#' + (this.sequenceString ?? ''));
   }
 
   // Dragging
@@ -159,6 +169,9 @@ export class AppComponent implements OnInit {
 
     moveItemInArray(sequence.figures, previousIndex, currentIndex);
     sequence.figures = [...sequence.figures];
+
+    this.sequenceString = this.encodeSequenceString(this.populatedSequences);
+    history.replaceState({}, '', '#' + (this.sequenceString ?? ''));
   }
 
   cardRemoving(event: number[]) {

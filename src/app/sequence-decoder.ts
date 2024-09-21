@@ -20,7 +20,7 @@ export class SequenceDecoder implements ISequenceDecoder {
         let poolId: string = null!;
 
         let result = '';
-        
+
         for (const round of figures) {
             for (const figure of round) {
                 if (poolId !== figure.poolId) {
@@ -33,7 +33,7 @@ export class SequenceDecoder implements ISequenceDecoder {
                 if (/^\d+$/.test(figureId)) {
                     const value = parseInt(figureId);
                     if (value > 9)
-                        figureId = String.fromCharCode((value - 9) + 'a'.charCodeAt(0));
+                        figureId = String.fromCharCode((value - 10) + 'a'.charCodeAt(0));
                 }
 
                 result += figureId;
