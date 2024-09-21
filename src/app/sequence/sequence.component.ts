@@ -1,8 +1,8 @@
-import { Component, EventEmitter, HostBinding, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormationPoolId, FormationProviderService, FigureId } from '../formation-provider.service';
 import { CardComponent } from "../card/card.component";
 import { NgIf, NgTemplateOutlet } from '@angular/common';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
 
 interface Card {
@@ -43,6 +43,12 @@ export class SequenceComponent implements OnChanges {
   @Output()
   cardAdding = new EventEmitter<never>();
 
+  @Output()
+  cardRemoving = new EventEmitter<number[]>();
+
+  @Output()
+  cardMoving = new EventEmitter<CdkDragDrop<FigureId[], FigureId[], FigureId>>();
+
   cards?: Cards[];
 
   constructor(private formationProvider: FormationProviderService) { }
@@ -54,7 +60,15 @@ export class SequenceComponent implements OnChanges {
     this.cardClick.emit(id);
   }
 
+  handleCardDrop(event: CdkDragDrop<FigureId[], FigureId[], FigureId>) {
+    this.cardMoving.emit(event);
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
+    this.transformCards();
+  }
+
+  private transformCards() {
     const cards: Cards[] = [];
     this.cards = cards;
 
@@ -62,44 +76,23 @@ export class SequenceComponent implements OnChanges {
     for (const item of this.figures) {
       const info = this.formationProvider.getFigure(this.pool, item);
 
-      if (this.minimal) {
-        cards.push([
-          {
-            id: info.id,
-            name: info.name ?? info.id,
-          }]);
-      } else {
-        let subId = 'a'.charCodeAt(0);
-        function getBadge() {
-          let result = `${idx}`;
-          if (info.src.length > 1)
-            result += `${String.fromCharCode(subId++)}`;
+      let subId = 'a'.charCodeAt(0);
+      function getBadge() {
+        let result = `${idx}`;
+        if (info.src.length > 1)
+          result += `${String.fromCharCode(subId++)}`;
 
-          return result;
-        }
-
-        if (info.src.length === 1) {
-          cards.push([{
-            id: info.id,
-            name: info.name ?? info.id,
-            url: info.src[0],
-            badge: getBadge(),
-          }]);
-        } else {
-          cards.push((<string[]>info.src).map((url, i) => ({
-            id: info.id,
-            name: info.name ?? info.id,
-            url,
-            badge: getBadge(),
-          })));
-        }
+        return result;
       }
+
+      cards.push(info.src.map((url, i) => ({
+        id: info.id,
+        name: info.name ?? info.id,
+        url,
+        badge: getBadge(),
+      })));
 
       idx++;
     }
-  }
-
-  drop(event: CdkDragDrop<number[]>) {
-    // moveItemInArray(this.movies, event.previousIndex, event.currentIndex);
   }
 }

@@ -3,8 +3,10 @@
 }
 
 <div class="items" [class.minimal]="minimal" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing"
-    (cdkDropListDropped)="drop($event)" cdkDropListOrientation="mixed">
-    @for (cardGroup of cards; track $index) {
+    cdkDropListOrientation="mixed" [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
+    @for (cardGroup0 of cards; track $index) {
+
+    @let cardGroup = minimal ? [cardGroup0[0]] : cardGroup0;
 
     <div *ngIf="cardGroup.length > 1; else tpl" class="multi" cdkDrag cdkDragPreviewContainer="parent">
         <ng-container *ngTemplateOutlet="tpl"></ng-container>
@@ -14,7 +16,7 @@
         @for (card of cardGroup; track $index) {
         <sky-card [minimal]="minimal" [id]="card.id" [name]="card.name" [src]="card.url!" [badge]="card.badge"
             (click)="handleCardClick($event, card.id)" cdkDrag [cdkDragDisabled]="cardGroup.length > 1"
-            cdkDragPreviewContainer="parent">
+            cdkDragPreviewContainer="parent" [cdkDragData]="figures[$index]">
             @if(editing) {
             <div class="handle" cdkDragHandle>
                 <svg width="100%" fill="currentColor" viewBox="0 0 24 24">

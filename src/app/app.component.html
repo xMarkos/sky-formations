@@ -12,10 +12,9 @@
 @if(populatedSequences) {
 <div cdkDropListGroup>
     @for (item of populatedSequences; track $index) {
-    <!-- <sky-sequence [minimal]="minimalView" [headline]="item.name" [pool]="item.pool" [figures]="item.figures" cdkDropList
-        (cdkDropListDropped)="cardDropped($event)" [cdkDropListData]="item" (click)="openPicker($index)" /> -->
     <sky-sequence [minimal]="minimalView && !editing" [headline]="item.name" [pool]="item.pool" [figures]="item.figures"
-        [editing]="editing" (cardAdding)="openPicker($index)" />
+        [editing]="editing" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
+        (cardRemoving)="cardRemoving($event)" />
     }
 </div>
 }
@@ -23,7 +22,7 @@
 <div class="sequence-string">{{sequenceString}}</div>
 
 <ng-template #picker>
-    <sky-figure-picker (cardClick)="handleCardClick($event)" />
+    <sky-figure-picker (cardClick)="cardPickerCardClicked($event)" />
 </ng-template>
 
 <router-outlet />

@@ -1,12 +1,12 @@
 import * as rxjs from 'rxjs';
-import { ChangeDetectorRef, Component, HostListener, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, HostListener, NgZone, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CardComponent } from './card/card.component';
 import { SequenceComponent } from "./sequence/sequence.component";
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
 import { SequenceDecoder, FigureDescriptor } from './sequence-decoder';
-import { FormationProviderService } from './formation-provider.service';
+import { FigureId, FormationProviderService } from './formation-provider.service';
 import { AsyncPipe } from '@angular/common';
 import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -145,18 +145,23 @@ export class AppComponent implements OnInit {
     this.bottomSheet.open(this.pickerRef, { data: idx });
   }
 
-  handleCardClick({ poolId, figureId }: { poolId: string, figureId: string }) {
+  cardPickerCardClicked({ poolId, figureId }: { poolId: string, figureId: string }) {
     const sequence = this.populatedSequences![this.editingIdx >= 0 ? this.editingIdx : this.populatedSequences!.length - 1];
     sequence.figures = [...sequence.figures, figureId];
   }
 
   // Dragging
-  cardDropped(event: CdkDragDrop<any>) {
+  cardMoving(sequenceIdx: number, event: CdkDragDrop<FigureId[], FigureId[], FigureId>) {
     const { container, previousContainer, currentIndex, previousIndex } = event;
     const containerChanged = container !== previousContainer;
 
-    console.log('drop event; container changed: %s; index: %d->%d', containerChanged, previousIndex, currentIndex, event);
+    const sequence = this.populatedSequences![sequenceIdx];
 
-    // moveItemInArray(this.movies, event.previousIndex, event.currentIndex);
+    moveItemInArray(sequence.figures, previousIndex, currentIndex);
+    sequence.figures = [...sequence.figures];
+  }
+
+  cardRemoving(event: number[]) {
+
   }
 }
