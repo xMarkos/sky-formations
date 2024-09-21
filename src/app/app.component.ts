@@ -153,6 +153,8 @@ export class AppComponent implements OnInit {
   }
 
   cardPickerCardClicked({ poolId, figureId }: { poolId: string, figureId: string }) {
+    this.bottomSheet.dismiss();
+
     const sequence = this.populatedSequences![this.editingIdx >= 0 ? this.editingIdx : this.populatedSequences!.length - 1];
     sequence.figures = [...sequence.figures, figureId];
 
