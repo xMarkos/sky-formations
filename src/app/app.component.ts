@@ -17,7 +17,8 @@ import { FormationProviderService } from './formation-provider.service';
 @Component({
   selector: 'sky-root',
   standalone: true,
-  imports: [RouterOutlet, CardComponent, SequenceComponent, MatSlideToggleModule, FormsModule, AsyncPipe, FigurePickerComponent, CdkDropList, MatProgressSpinnerModule],
+  imports: [RouterOutlet, CardComponent, SequenceComponent, MatSlideToggleModule,
+    FormsModule, AsyncPipe, FigurePickerComponent, CdkDropList, MatProgressSpinnerModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -69,7 +70,7 @@ export class AppComponent implements OnInit {
   @ViewChild('lightbox')
   lightboxRef!: TemplateRef<any>;
 
-  openLightbox({ figure }: { figure: Figure, index: number }) {
+  openLightbox({ figure, subIndex }: { figure: Figure, index: number, subIndex: number }) {
     if (this.editing)
       return;
 
@@ -78,7 +79,7 @@ export class AppComponent implements OnInit {
       height: '90vmin',
       maxWidth: '90vw',
       maxHeight: '90vh',
-      data: this.formationProvider.getFigure(figure.pool, figure.figure).src,
+      data: this.formationProvider.getFigure(figure.pool, figure.figure).src[subIndex],
     });
   }
 }
