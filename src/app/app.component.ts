@@ -11,6 +11,8 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AppStateService, Figure } from './app-state.service';
+import { MatDialog } from '@angular/material/dialog';
+import { FormationProviderService } from './formation-provider.service';
 
 @Component({
   selector: 'sky-root',
@@ -27,7 +29,7 @@ export class AppComponent implements OnInit {
 
   initializing$: rxjs.Observable<boolean>;
 
-  constructor(public state: AppStateService, private bottomSheet: MatBottomSheet) {
+  constructor(public state: AppStateService, private bottomSheet: MatBottomSheet, private lightbox: MatDialog, private formationProvider: FormationProviderService) {
     this.initializing$ = state.initializing$;
   }
 
@@ -61,5 +63,22 @@ export class AppComponent implements OnInit {
 
   cardRemoving(sequenceIdx: number, event: number[]) {
     this.state.deleteFigures(sequenceIdx, event);
+  }
+
+  // Lightbox
+  @ViewChild('lightbox')
+  lightboxRef!: TemplateRef<any>;
+
+  openLightbox({ figure }: { figure: Figure, index: number }) {
+    if (this.editing)
+      return;
+
+    this.lightbox.open(this.lightboxRef, {
+      width: '90vmin',
+      height: '90vmin',
+      maxWidth: '90vw',
+      maxHeight: '90vh',
+      data: this.formationProvider.getFigure(figure.pool, figure.figure).src,
+    });
   }
 }

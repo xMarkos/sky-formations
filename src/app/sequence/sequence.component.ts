@@ -36,7 +36,7 @@ export class SequenceComponent implements OnChanges {
   editing: boolean = false;
 
   @Output()
-  cardClick = new EventEmitter<Figure>();
+  cardClick = new EventEmitter<{ figure: Figure, index: number }>();
 
   @Output()
   cardAdding = new EventEmitter<never>();
@@ -51,11 +51,11 @@ export class SequenceComponent implements OnChanges {
 
   constructor(private formationProvider: FormationProviderService) { }
 
-  handleCardClick(event: MouseEvent, figure: Figure) {
+  handleCardClick(event: MouseEvent, figure: Figure, index: number) {
     if (this.cardClick.observed)
       event.stopPropagation();
 
-    this.cardClick.emit(figure);
+    this.cardClick.emit({ figure, index });
   }
 
   handleCardDrop(event: CdkDragDrop<Figure[], Figure[], Figure>) {

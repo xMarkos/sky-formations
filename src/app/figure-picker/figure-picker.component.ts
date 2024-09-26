@@ -39,8 +39,7 @@ export class FigurePickerComponent {
       }));
   }
 
-  handleCardClick(figure: Figure) {
-    console.log('card clicked:', figure.figure);
+  handleCardClick({ figure }: { figure: Figure, index: number }) {
     this.cardClick.emit({
       figure,
       context: this.context,

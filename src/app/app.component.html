@@ -14,13 +14,17 @@
     @for (sequence of sequences; track $index) {
     <sky-sequence [minimal]="minimalView && !editing" [headline]="sequence.name" [figures]="sequence.figures"
         [editing]="editing" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
-        (cardRemoving)="cardRemoving($index, $event)" />
+        (cardRemoving)="cardRemoving($index, $event)" (cardClick)="openLightbox($event)" />
     }
 </div>
 }
 
 <ng-template #picker>
     <sky-figure-picker (cardClick)="cardPickerCardClicked($event)" />
+</ng-template>
+
+<ng-template #lightbox let-src>
+    <img [src]="src" />
 </ng-template>
 
 <router-outlet />
