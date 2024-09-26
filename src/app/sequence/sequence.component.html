@@ -4,16 +4,16 @@
 
 <div class="items" [class.minimal]="minimal" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing"
     cdkDropListOrientation="mixed" [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
-    @for (cardGroup0 of cards; track $index) {
+    @for (cardGroup0 of cards; track $index; let i = $index) {
 
     @let cardGroup = minimal ? [cardGroup0[0]] : cardGroup0;
     @let multi = cardGroup.length > 1;
 
-    <div [class.multi]="multi" cdkDrag cdkDragPreviewContainer="parent" [cdkDragData]="figures[$index]">
-        @for (card of cardGroup; track $index) {
+    <div [class.multi]="multi" cdkDrag cdkDragPreviewContainer="parent" [cdkDragData]="figures[i]">
+        @for (card of cardGroup; track $index; let j = $index) {
         <sky-card [minimal]="minimal" [id]="card.id" [name]="card.name" [src]="card.url!" [badge]="card.badge"
-            (click)="handleCardClick($event, card.id)">
-            @if(editing && $index === 0) {
+            (click)="handleCardClick($event, figures[i])">
+            @if(editing && j === 0) {
             <div class="handle" cdkDragHandle>
                 <svg width="100%" fill="currentColor" viewBox="0 0 24 24">
                     <path

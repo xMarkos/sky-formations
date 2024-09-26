@@ -5,7 +5,7 @@ import { map, Observable, share } from 'rxjs';
 export type FormationPoolId = string;
 export type FigureId = string;
 
-interface FigureDto {
+interface FigureDescriptorDto {
   id: FigureId;
   name?: string;
   src: string | string[];
@@ -16,7 +16,7 @@ interface FormationPoolDto {
   name: string;
   baseUrl?: string;
   pools?: FormationPoolGroupDto[];
-  figures: FigureDto[];
+  figures: FigureDescriptorDto[];
 }
 
 interface FormationPoolGroupDto {
@@ -25,7 +25,7 @@ interface FormationPoolGroupDto {
   figures: string[];
 }
 
-export interface Figure {
+export interface FigureDescriptor {
   id: FigureId;
   name?: string;
   src: string[];
@@ -35,13 +35,13 @@ export interface FormationPool {
   id: FormationPoolId;
   name: string;
   pools: FormationPoolGroup[];
-  figures: Map<FigureId, Figure>;
+  figures: Map<FigureId, FigureDescriptor>;
 }
 
 export interface FormationPoolGroup {
   id: string;
   name?: string;
-  figures: Figure[];
+  figures: FigureDescriptor[];
 }
 
 @Injectable({
@@ -60,7 +60,7 @@ export class FormationProviderService {
     return this._formations[pool].pools;
   }
 
-  getFigure(pool: FormationPoolId, shape: FigureId): Figure {
+  getFigure(pool: FormationPoolId, shape: FigureId): FigureDescriptor {
     const selectedPool = this._formations[pool];
     if (!selectedPool)
       throw Error(`Pool '${pool}' does not exist.`);
@@ -80,7 +80,7 @@ export class FormationProviderService {
           if (!poolDto)
             return null;
 
-          const result: Map<FigureId, Figure> = new Map();
+          const result: Map<FigureId, FigureDescriptor> = new Map();
 
           for (const item of poolDto.figures) {
             const id = `${item.id}`;

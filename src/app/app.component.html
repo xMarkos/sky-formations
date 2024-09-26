@@ -1,4 +1,4 @@
-@if(!(appInitializer$ | async)){
+@if(initializing$ | async){
 <mat-spinner></mat-spinner>
 }
 @else {
@@ -9,17 +9,15 @@
 <h1>{{title}}</h1>
 <div style="clear:both;"></div>
 
-@if(populatedSequences) {
+@if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
-    @for (item of populatedSequences; track $index) {
-    <sky-sequence [minimal]="minimalView && !editing" [headline]="item.name" [pool]="item.pool" [figures]="item.figures"
+    @for (sequence of sequences; track sequence) {
+    <sky-sequence [minimal]="minimalView && !editing" [headline]="sequence.name" [figures]="sequence.figures"
         [editing]="editing" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
-        (cardRemoving)="cardRemoving($event)" />
+        (cardRemoving)="cardRemoving($index, $event)" />
     }
 </div>
 }
-
-<div class="sequence-string">{{sequenceString}}</div>
 
 <ng-template #picker>
     <sky-figure-picker (cardClick)="cardPickerCardClicked($event)" />

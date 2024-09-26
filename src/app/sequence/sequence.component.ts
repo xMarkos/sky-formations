@@ -4,6 +4,7 @@ import { CardComponent } from "../card/card.component";
 import { NgIf, NgTemplateOutlet } from '@angular/common';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
+import { Figure, Sequence } from '../app-state.service';
 
 interface Card {
   id: string;
@@ -25,11 +26,8 @@ export class SequenceComponent implements OnChanges {
   @Input()
   headline?: string;
 
-  @Input()
-  pool: FormationPoolId = 'fs4';
-
   @Input({ required: true })
-  figures!: FigureId[];
+  figures!: Figure[];
 
   @Input()
   minimal: boolean = false;
@@ -38,7 +36,7 @@ export class SequenceComponent implements OnChanges {
   editing: boolean = false;
 
   @Output()
-  cardClick = new EventEmitter<string>();
+  cardClick = new EventEmitter<Figure>();
 
   @Output()
   cardAdding = new EventEmitter<never>();
@@ -47,20 +45,20 @@ export class SequenceComponent implements OnChanges {
   cardRemoving = new EventEmitter<number[]>();
 
   @Output()
-  cardMoving = new EventEmitter<CdkDragDrop<FigureId[], FigureId[], FigureId>>();
+  cardMoving = new EventEmitter<CdkDragDrop<Figure[], Figure[], Figure>>();
 
   cards?: Cards[];
 
   constructor(private formationProvider: FormationProviderService) { }
 
-  handleCardClick(event: MouseEvent, id: string) {
+  handleCardClick(event: MouseEvent, figure: Figure) {
     if (this.cardClick.observed)
       event.stopPropagation();
 
-    this.cardClick.emit(id);
+    this.cardClick.emit(figure);
   }
 
-  handleCardDrop(event: CdkDragDrop<FigureId[], FigureId[], FigureId>) {
+  handleCardDrop(event: CdkDragDrop<Figure[], Figure[], Figure>) {
     this.cardMoving.emit(event);
   }
 
@@ -74,7 +72,7 @@ export class SequenceComponent implements OnChanges {
 
     let idx = 1;
     for (const item of this.figures) {
-      const info = this.formationProvider.getFigure(this.pool, item);
+      const info = this.formationProvider.getFigure(item.pool, item.figure);
 
       let subId = 'a'.charCodeAt(0);
       function getBadge() {

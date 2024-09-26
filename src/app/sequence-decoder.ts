@@ -1,13 +1,9 @@
 import { Injectable } from "@angular/core";
-
-export interface FigureDescriptor {
-    poolId: string;
-    figureId: string;
-}
+import { Figure, Sequence } from "./app-state.service";
 
 export interface ISequenceDecoder {
-    encode(figures: FigureDescriptor[][]): string;
-    decode(stream: string): FigureDescriptor[][];
+    encode(sequences: Sequence[]): string;
+    decode(stream: string): Sequence[];
 }
 
 @Injectable({
@@ -16,19 +12,19 @@ export interface ISequenceDecoder {
 export class SequenceDecoder implements ISequenceDecoder {
     private static _defaultPoolId = 'fs4';
 
-    encode(figures: FigureDescriptor[][]): string {
+    encode(sequences: Sequence[]): string {
         let poolId: string = null!;
 
         let result = '';
 
-        for (const round of figures) {
-            for (const figure of round) {
-                if (poolId !== figure.poolId) {
-                    poolId = figure.poolId;
+        for (const sequence of sequences) {
+            for (const figure of sequence.figures) {
+                if (poolId !== figure.pool) {
+                    poolId = figure.pool;
                     result += `!${poolId}:`;
                 }
 
-                let figureId = figure.figureId;
+                let figureId = figure.figure;
 
                 if (/^\d+$/.test(figureId)) {
                     const value = parseInt(figureId);
@@ -45,10 +41,13 @@ export class SequenceDecoder implements ISequenceDecoder {
         return result.substring(0, result.length - 1);
     }
 
-    decode(stream: string): FigureDescriptor[][] {
-        const result: FigureDescriptor[][] = [];
+    decode(stream: string): Sequence[] {
+        const result: Sequence[] = [];
 
-        let sequence = <FigureDescriptor[]>[];
+        let sequence: Sequence = {
+            figures: [],
+        };
+
         result.push(sequence);
 
         let poolId = SequenceDecoder._defaultPoolId;
@@ -75,7 +74,10 @@ export class SequenceDecoder implements ISequenceDecoder {
                 figureId = num.toString();
             }
             else if (char === ',') {
-                sequence = <FigureDescriptor[]>[];
+                sequence = {
+                    figures: [],
+                };
+
                 result.push(sequence);
 
                 continue;
@@ -92,9 +94,9 @@ export class SequenceDecoder implements ISequenceDecoder {
                 continue;
             }
 
-            sequence.push({
-                poolId: poolId,
-                figureId: figureId,
+            sequence.figures.push({
+                pool: poolId,
+                figure: figureId,
             });
         }
 
