@@ -11,7 +11,7 @@
 
 @if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
-    @for (sequence of sequences; track sequence) {
+    @for (sequence of sequences; track $index) {
     <sky-sequence [minimal]="minimalView && !editing" [headline]="sequence.name" [figures]="sequence.figures"
         [editing]="editing" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
         (cardRemoving)="cardRemoving($index, $event)" />
