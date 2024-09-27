@@ -100,7 +100,15 @@ export class AppStateService implements AppState {
 
   private updateSequence(sequenceIdx: number, action: (arg0: Sequence) => Sequence) {
     const sequences = [...this.sequences.value];
-    sequences[sequenceIdx] = action(sequences[sequenceIdx]);
+
+    const sequence: Sequence = sequenceIdx === sequences.length
+      ? <Sequence>{
+        name: `Round ${sequences.length + 1}`,
+        figures: [],
+      }
+      : sequences[sequenceIdx];
+
+    sequences[sequenceIdx] = action(sequence);
     this.sequences.next(sequences);
 
     const sequenceString = this.encodeSequenceString(sequences);
