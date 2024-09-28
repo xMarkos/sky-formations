@@ -19,16 +19,21 @@
         gap: 0;
         justify-content: start;
 
-        >.multi {
+        &:not(.minimal)>.container {
             display: flex;
-            grid-column-start: span 3;
             width: fit-content;
+
+            @for $i from 1 through 5 {
+                &.span-#{$i} {
+                    grid-column-start: span $i;
+                    min-width: calc($i * var(--min-size));
+                    max-width: calc($i * var(--max-size));
+                    aspect-ratio: $i/1;
+                }
+            }
         }
 
-        &:not(.minimal) sky-card {
-            min-width: var(--min-size);
-            max-width: var(--max-size);
-            aspect-ratio: 1/1;
+        sky-card {
             position: relative;
 
             .handle {
