@@ -1,4 +1,5 @@
-<mat-tab-group>
+<mat-tab-group [(selectedIndex)]="selectedTabIndex" (touchstart)="handleTouchEvent($event)"
+    (touchmove)="handleTouchEvent($event)">
     @for(group of poolGroups; track group.id) {
     <mat-tab [label]="group.name ?? group.id">
         <sky-sequence [figures]="group.figures" (cardClick)="handleCardClick($event)" />
