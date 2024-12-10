@@ -1,10 +1,10 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { FormationPoolId, FormationProviderService, FigureId } from '../formation-provider.service';
+import { FormationProviderService } from '../formation-provider.service';
 import { CardComponent } from "../card/card.component";
 import { NgIf, NgTemplateOutlet } from '@angular/common';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
-import { Figure, Sequence } from '../app-state.service';
+import { Figure } from '../app-state.service';
 
 interface Card {
   id: string;
