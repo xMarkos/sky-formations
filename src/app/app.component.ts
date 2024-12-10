@@ -13,6 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AppStateService, Figure } from './app-state.service';
 import { MatDialog } from '@angular/material/dialog';
 import { FormationProviderService } from './formation-provider.service';
+import { SwipeHelper } from '../touch/SwipeHelper';
 
 @Component({
   selector: 'sky-root',
@@ -44,11 +45,28 @@ export class AppComponent implements OnInit {
     if (!this.editing)
       return;
 
-    this.bottomSheet.open(this.pickerRef, {
-      data: { sequenceIdx: idx },
-      closeOnNavigation: true,
-      hasBackdrop: true,
-    });
+    const bottomSheet =
+      this.bottomSheet.open(this.pickerRef, {
+        data: { sequenceIdx: idx },
+        closeOnNavigation: true,
+        hasBackdrop: true,
+      });
+
+    const swipeHelper = new SwipeHelper();
+    swipeHelper.onSwiped = direction => {
+      if (direction === 'down')
+        bottomSheet.dismiss();
+    };
+
+    const elBottomSheetContainer: Element = (<any>bottomSheet.containerInstance)._elementRef.nativeElement;
+    
+    elBottomSheetContainer.addEventListener('touchstart', touchEventCallback);
+    elBottomSheetContainer.addEventListener('touchmove', touchEventCallback);
+
+    function touchEventCallback(ev: Event) {
+      if (elBottomSheetContainer.scrollTop === 0)
+        swipeHelper.handleTouchEvent(<TouchEvent>ev);
+    }
   }
 
   cardPickerCardClicked({ figure, context }: { figure: Figure, context: { sequenceIdx: number } }) {
