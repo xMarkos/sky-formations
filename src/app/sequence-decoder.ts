@@ -85,10 +85,14 @@ export class SequenceDecoder implements ISequenceDecoder {
             else {
                 // control char or unknown
 
-                const match = /^\!([a-zA-Z0-9]+)\:/.exec(stream);
+                // pool selector: !fs4:
+                const rxPoolSelector = /\!([a-zA-Z0-9]+)\:/y;
+                rxPoolSelector.lastIndex = i;
+
+                const match = rxPoolSelector.exec(stream);
                 if (match) {
                     poolId = match[1];
-                    i += match[0].length - 1;
+                    i = rxPoolSelector.lastIndex - 1;
                 }
 
                 continue;
