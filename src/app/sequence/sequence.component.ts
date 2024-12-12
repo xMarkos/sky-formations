@@ -1,10 +1,13 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { FormationProviderService } from '../formation-provider.service';
+import { FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../formation-provider.service';
 import { CardComponent } from "../card/card.component";
 import { NgIf, NgTemplateOutlet } from '@angular/common';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
 import { Figure } from '../app-state.service';
+
+const subIdPool = 'abcdefghijklmnopqrstuvwxyz';
+const EMPTY_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
 interface Card {
   id: string;
@@ -72,13 +75,19 @@ export class SequenceComponent implements OnChanges {
 
     let idx = 1;
     for (const item of this.figures) {
+      if (item.pool === POOL_SYSTEM) {
+        if (item.figure === SYSTEM_FIGURE_SPACER)
+          cards.push([]);
+
+        continue;
+      }
+
       const info = this.formationProvider.getFigure(item.pool, item.figure);
 
-      let subId = 'a'.charCodeAt(0);
-      function getBadge() {
+      function getBadge(subId: string) {
         let result = `${idx}`;
         if (info.src.length > 1)
-          result += `${String.fromCharCode(subId++)}`;
+          result += subId;
 
         return result;
       }
@@ -87,7 +96,7 @@ export class SequenceComponent implements OnChanges {
         id: info.id,
         name: info.name ?? info.id,
         url,
-        badge: getBadge(),
+        badge: getBadge(subIdPool[i]),
       })));
 
       idx++;

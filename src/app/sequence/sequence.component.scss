@@ -21,14 +21,14 @@
 
         &:not(.minimal)>.container {
             display: flex;
-            width: fit-content;
+            aspect-ratio: 1;    // for empty container (e.g. a spacer)
 
             @for $i from 1 through 5 {
                 &.span-#{$i} {
                     grid-column-start: span $i;
                     min-width: calc($i * var(--min-size));
                     max-width: calc($i * var(--max-size));
-                    aspect-ratio: $i/1;
+                    aspect-ratio: $i;
                 }
             }
         }
@@ -59,7 +59,7 @@
             align-self: stretch;
             min-width: var(--min-size);
             max-width: var(--max-size);
-            aspect-ratio: 1/1;
+            aspect-ratio: 1;
             box-sizing: border-box;
 
             >mat-icon,

@@ -11,11 +11,11 @@ export class CardComponent {
   @Input({ required: true })
   id!: string;
 
-  @Input({ required: true })
-  name!: string;
+  @Input()
+  name?: string;
 
-  @Input({ required: true })
-  src!: string;
+  @Input()
+  src?: string;
 
   @Input()
   badge?: string;

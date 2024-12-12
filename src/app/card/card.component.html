@@ -2,7 +2,9 @@
 <span>{{id}}</span>: {{name}}
 }
 @else {
-<img [title]="name" [src]="src" />
+@if(src) {
+<img [attr.title]="name" [src]="src" />
+}
 @if(badge) {
 <div class="badge">{{badge}}</div>
 }

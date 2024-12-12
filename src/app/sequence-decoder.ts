@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
-import { Figure, Sequence } from "./app-state.service";
+import { Sequence } from "./app-state.service";
+import { POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from "./formation-provider.service";
 
 export interface ISequenceDecoder {
     encode(sequences: Sequence[]): string;
@@ -19,17 +20,29 @@ export class SequenceDecoder implements ISequenceDecoder {
 
         for (const sequence of sequences) {
             for (const figure of sequence.figures) {
-                if (poolId !== figure.pool) {
-                    poolId = figure.pool;
-                    result += `!${poolId}:`;
+                let figureId;
+                if (figure.pool === POOL_SYSTEM) {
+                    switch (figure.figure) {
+                        case SYSTEM_FIGURE_SPACER:
+                            figureId = '~';
+                            break;
+                        default:
+                            throw new Error(`Unknown figure ${figure.pool}:${figure.figure}`);
+                    }
                 }
+                else {
+                    if (poolId !== figure.pool) {
+                        poolId = figure.pool;
+                        result += `!${poolId}:`;
+                    }
 
-                let figureId = figure.figure;
+                    figureId = figure.figure;
 
-                if (/^\d+$/.test(figureId)) {
-                    const value = parseInt(figureId);
-                    if (value > 9)
-                        figureId = String.fromCharCode((value - 10) + 'a'.charCodeAt(0));
+                    if (/^\d+$/.test(figureId)) {
+                        const value = parseInt(figureId);
+                        if (value > 9)
+                            figureId = String.fromCharCode((value - 10) + 'a'.charCodeAt(0));
+                    }
                 }
 
                 result += figureId;
@@ -79,6 +92,14 @@ export class SequenceDecoder implements ISequenceDecoder {
                 };
 
                 result.push(sequence);
+
+                continue;
+            }
+            else if (char === '~') {
+                sequence.figures.push({
+                    pool: POOL_SYSTEM,
+                    figure: SYSTEM_FIGURE_SPACER,
+                });
 
                 continue;
             }

@@ -5,6 +5,9 @@ import { map, Observable, share } from 'rxjs';
 export type FormationPoolId = string;
 export type FigureId = string;
 
+export const POOL_SYSTEM = 'SYSTEM';
+export const SYSTEM_FIGURE_SPACER = 'spacer';
+
 interface FigureDescriptorDto {
   id: FigureId;
   name?: string;
