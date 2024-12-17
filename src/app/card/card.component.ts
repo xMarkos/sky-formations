@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'sky-card',
@@ -7,7 +7,7 @@ import { Component, Input } from '@angular/core';
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss'
 })
-export class CardComponent {
+export class CardComponent implements OnChanges {
   @Input({ required: true })
   id!: string;
 
@@ -22,4 +22,12 @@ export class CardComponent {
 
   @Input()
   minimal: boolean = false;
+
+  cssUrl?: string;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if ('src' in changes) {
+      this.cssUrl = this.src ? `url(${CSS.escape(this.src)})` : undefined;
+    }
+  }
 }

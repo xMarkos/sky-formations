@@ -14,14 +14,18 @@
 
     >.items {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(var(--min-size), max-content));
+        grid-template-columns: repeat(auto-fit, minmax(var(--min-size), 1fr));
         grid-auto-rows: 1fr;
         gap: 0;
         justify-content: start;
 
         &:not(.minimal)>.container {
             display: flex;
-            aspect-ratio: 1;    // for empty container (e.g. a spacer)
+            position: relative;
+
+            &.span-0 {
+                aspect-ratio: 1;
+            }
 
             @for $i from 1 through 5 {
                 &.span-#{$i} {
@@ -31,10 +35,6 @@
                     aspect-ratio: $i;
                 }
             }
-        }
-
-        sky-card {
-            position: relative;
 
             .handle {
                 position: absolute;

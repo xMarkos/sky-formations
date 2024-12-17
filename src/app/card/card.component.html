@@ -3,7 +3,7 @@
 }
 @else {
 @if(src) {
-<img [attr.title]="name" [src]="src" />
+<div class="img" [style.backgroundImage]="cssUrl"></div>
 }
 @if(badge) {
 <div class="badge">{{badge}}</div>
