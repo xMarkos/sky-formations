@@ -36,13 +36,17 @@ export class SequenceDecoder implements ISequenceDecoder {
                         result += `!${poolId}:`;
                     }
 
-                    figureId = figure.figure;
+                    const parts = figure.figure.split(/(\d+)/).filter(x => !!x);
+                    figureId = parts[0];
 
                     if (/^\d+$/.test(figureId)) {
                         const value = parseInt(figureId);
                         if (value > 9)
                             figureId = String.fromCharCode((value - 10) + 'a'.charCodeAt(0));
                     }
+
+                    if (parts.length === 2)
+                        figureId += '@' + parts[1];
                 }
 
                 result += figureId;
@@ -73,6 +77,11 @@ export class SequenceDecoder implements ISequenceDecoder {
          * a-z: numbers 10+
          * -_.~?()'!*:@,;: reserved
          * else: unsafe
+         * 
+         * Special characters:
+         *  , end of sequence
+         *  ~ spacer
+         *  @ id extension
          */
         for (let i = 0; i < stream.length; i++) {
             const char = stream[i];
@@ -117,6 +126,17 @@ export class SequenceDecoder implements ISequenceDecoder {
                 }
 
                 continue;
+            }
+
+            {
+                const rxExtensionMatcher = /@([a-zA-Z0-9])/y;
+                rxExtensionMatcher.lastIndex = i + 1;
+
+                const match = rxExtensionMatcher.exec(stream);
+                if (match) {
+                    figureId += match[1];
+                    i = rxExtensionMatcher.lastIndex - 1;
+                }
             }
 
             sequence.figures.push({
