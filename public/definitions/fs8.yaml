@@ -1,0 +1,320 @@
+id: fs8
+name: Formation skydiving 8-way
+baseUrl: img/fs8/
+pools:
+  - id: Randoms
+    name: Randoms
+    figures: [A, A2, B, C, D, E, E2, F, G, H, J, J2, K, L, M, N, O, P, P2, Q, Q2]
+  - id: Blocks
+    name: Blocks
+    figures: [1a, 1b, 1c, 1d, 2, 3, 4, 5, 6, 7, 8, 9, 10a, 10b, 11a, 11b, 12, 13, 14, 15a, 15b, 16, 17a, 17b, 18, 19, 20a, 20b, 21, 22a, 22b]
+  - id: Outside
+    name: Alternatives
+    figures: [17c, 20c]
+figures:
+  - id: A
+    name: Cater 
+    src: A.png
+  - id: A2
+    name: Cater (left)
+    src: A-left.png
+  - id: B
+    name: Step Diamond
+    src: B.png
+  - id: C
+    name: Hourglass 
+    src: C.png
+  - id: D
+    name: Impossible 
+    src: D.png
+  - id: E
+    name: Rubick
+    src: E.png
+  - id: E2
+    name: Rubick (bis) 
+    src: E-bis.png
+  - id: F
+    name: Opposite Diamond
+    src: F.png
+  - id: F2
+    name: Opposite Diamond (bis)
+    src: F-bis.png
+  - id: G
+    name: Arrow
+    src: G.png
+  - id: H
+    name: Iroquis
+    src: H.png
+  - id: J
+    name: Springbok
+    src: J.png
+  - id: J2
+    name: Springbok (left)
+    src: J-left.png
+  - id: K
+    name: Double Crossbow
+    src: K.png
+  - id: L
+    name: Open-facing Diamond
+    src: L.png
+  - id: M
+    name: Double Spiders
+    src: M.png
+  - id: N
+    name: Zipper Flake
+    src: N.png
+  - id: O
+    name: Compressed Accordion
+    src: O.png
+  - id: P
+    name: Venus
+    src: P.png
+  - id: P2
+    name: Venus (bis)
+    src: P-bis.png
+  - id: Q
+    name: Compass
+    src: Q.png
+  - id: Q2
+    name: Compass (bis)
+    src: Q-bis.png
+
+  - id: 1a
+    name: Donut flake to Donut flake (1)
+    src:
+      - 01-1-a.png
+      - 01-1-b.png
+      - 01-1-c.png
+      - 01-1-d.png
+  - id: 1b
+    name: Donut flake to Donut flake (2)
+    src:
+      - 01-2-a.png
+      - 01-2-b.png
+      - 01-2-c.png
+  - id: 1c
+    name: Donut flake to Donut flake (3)
+    src:
+      - 01-3-a.png
+      - 01-3-b.png
+      - 01-3-c.png
+  - id: 1c
+    name: Donut flake to Donut flake (3)
+    src:
+      - 01-3-a.png
+      - 01-3-b.png
+      - 01-3-c.png
+  - id: 1d
+    name: Donut flake to Donut flake (4)
+    src:
+      - 01-4-a.png
+      - 01-4-b.png
+      - 01-4-c.png
+  - id: 2
+    name: Swiss bear to Swiss bear
+    src:
+      - 02-a.png
+      - 02-b.png
+      - 02-c.png
+      - 02-d.png
+  - id: 3
+    name: Double chinese Ts to Double donuts
+    src:
+      - 03-a.png
+      - 03-b.png
+      - 03-c.png
+  - id: 4
+    name: Snow flake to In and out
+    src:
+      - 04-a.png
+      - 04-b.png
+      - 04-c.png
+      - 04-d.png
+  - id: 5
+    name: Side buddies 360
+    src:
+      - 05.png
+  - id: 6
+    name: Star buddy 360
+    src:
+      - 06-a.png
+      - 06-b.png
+      - 06-c.png
+      - 06-d.png
+      - 06-e.png
+  - id: 7
+    name: Diamond buddies 360
+    src:
+      - 07.png
+  - id: 8
+    name: Frisbee to Frisbee
+    src:
+      - 08-a.png
+      - 08-b.png
+      - 08-c.png
+      - 08-d.png
+      - 08-e.png
+  - id: 9
+    name: Taj Mahal
+    src:
+      - 09-a.png
+      - 09-b.png
+      - 09-c.png
+      - 09-d.png
+      - 09-e.png
+  - id: 10a
+    name: Donut 360 (left)
+    src:
+      - 10-left-a.png
+      - 10-left-b.png
+      - 10-left-c.png
+      - 10-left-d.png
+  - id: 10b
+    name: Donut 360 (right)
+    src:
+      - 10-right-a.png
+      - 10-right-b.png
+      - 10-right-c.png
+      - 10-right-d.png
+  - id: 11a
+    name: Norwegian box to Norwegian donut (left)
+    src:
+      - 11-left-a.png
+      - 11-left-b.png
+      - 11-left-c.png
+      - 11-left-d.png
+  - id: 11b
+    name: Norwegian box to Norwegian donut (right)
+    src:
+      - 11-right-a.png
+      - 11-right-b.png
+      - 11-right-c.png
+      - 11-right-d.png
+  - id: 12
+    name: Stereo bipole
+    src:
+      - 12-a.png
+      - 12-b.png
+      - 12-c.png
+      - 12-d.png
+  - id: 13
+    name: Satellite to Satellite
+    src:
+      - 13-a.png
+      - 13-b.png
+      - 13-c.png
+      - 13-d.png
+      - 13-e.png
+  - id: 14
+    name: Opal-Opal
+    src:
+      - 14-a.png
+      - 14-b.png
+      - 14-c.png
+      - 14-d.png
+      - 14-e.png
+  - id: 15a
+    name: Zipper to Double yuan (A)
+    src:
+      - 15-1-a.png
+      - 15-1-b.png
+      - 15-1-c.png
+  - id: 15b
+    name: Zipper to Double yuan (B)
+    src:
+      - 15-2-a.png
+      - 15-2-b.png
+      - 15-2-c.png
+  - id: 16
+    name: Double canadian Ts to Monopods
+    src:
+      - 16-a.png
+      - 16-b.png
+      - 16-c.png
+      - 16-d.png
+  - id: 17a
+    name: Buzzard to Buzzard (A)
+    src:
+      - 17-in1-a.png
+      - 17-in1-b.png
+      - 17-in1-c.png
+      - 17-in1-d.png
+  - id: 17b
+    name: Buzzard to Buzzard (B)
+    src:
+      - 17-in2-a.png
+      - 17-in2-b.png
+      - 17-in2-c.png
+      - 17-in2-d.png
+  - id: 17c
+    name: Buzzard to Buzzard (Outside)
+    src:
+      - 17-out-a.png
+      - 17-out-b.png
+      - 17-out-c.png
+      - 17-out-d.png
+      - 17-out-e.png
+  - id: 18a
+    name: Side buddy donut 360 (Pair)
+    src:
+      - 18-a.png
+      - 18-b.png
+      - 18-c.png
+      - 18-d.png
+      - 18-e.png
+  - id: 18b
+    name: Side buddy donut 360 (Mixed)
+    src:
+      - 18-2.png
+  - id: 19
+    name: Double diamond 360
+    src:
+      - 19-a.png
+      - 19-b.png
+      - 19-c.png
+      - 19-d.png
+      - 19-e.png
+  - id: 20a
+    name: Cat diamond to Cat accord (A)
+    src:
+      - 20-in1-a.png
+      - 20-in1-b.png
+      - 20-in1-c.png
+      - 20-in1-d.png
+      - 20-in1-e.png
+  - id: 20b
+    name: Cat diamond to Cat accord (B)
+    src:
+      - 20-in2-a.png
+      - 20-in2-b.png
+      - 20-in2-c.png
+      - 20-in2-d.png
+      - 20-in2-e.png
+  - id: 20c
+    name: Cat diamond to Cat accord (Outside)
+    src:
+      - 20-out-a.png
+      - 20-out-b.png
+      - 20-out-c.png
+      - 20-out-d.png
+  - id: 21
+    name: Free bear to Eye
+    src:
+      - 21-a.png
+      - 21-b.png
+      - 21-c.png
+      - 21-d.png
+      - 21-e.png
+      - 21-f.png
+  - id: 22a
+    name: Old bone to Compressed stairstep diamond (A)
+    src:
+      - 22-1-a.png
+      - 22-1-b.png
+      - 22-1-c.png
+      - 22-1-d.png
+  - id: 22b
+    name: Old bone to Compressed stairstep diamond (B)
+    src:
+      - 22-2-a.png
+      - 22-2-b.png

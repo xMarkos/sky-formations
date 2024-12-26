@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, forkJoin } from 'rxjs';
 import { FormationProviderService } from './formation-provider.service';
 import { SequenceDecoder } from './sequence-decoder';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
@@ -39,10 +39,12 @@ export class AppStateService implements AppState {
   public readonly sequences$: Observable<Sequence[]> = this.sequences.asObservable();
 
   constructor(private formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
-    formationProvider.load('definitions/fs4.yaml')
-      .subscribe(_ => {
-        this.initializing.next(false);
-      });
+    forkJoin([
+      formationProvider.load('definitions/fs4.yaml'),
+      formationProvider.load('definitions/fs8.yaml'),
+    ]).subscribe(_ => {
+      this.initializing.next(false);
+    });
 
     addEventListener('hashchange', ev => this.handleHashChange(ev.newURL));
     this.handleHashChange(window.location.hash);
