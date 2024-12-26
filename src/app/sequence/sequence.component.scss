@@ -27,7 +27,7 @@
                 aspect-ratio: 1;
             }
 
-            @for $i from 1 through 5 {
+            @for $i from 1 through 8 {
                 &.span-#{$i} {
                     grid-column-start: span $i;
                     min-width: calc($i * var(--min-size));
