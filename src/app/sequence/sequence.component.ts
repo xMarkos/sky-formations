@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../formation-provider.service';
 import { CardComponent } from "../card/card.component";
-import { NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
 import { Figure } from '../app-state.service';
@@ -13,6 +13,7 @@ interface Card {
   name: string;
   url?: string;
   badge?: string;
+  style?: string;
 }
 
 type Cards = Card[];
@@ -20,7 +21,7 @@ type Cards = Card[];
 @Component({
   selector: 'sky-sequence',
   standalone: true,
-  imports: [CardComponent, NgTemplateOutlet, NgIf, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
+  imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
   templateUrl: './sequence.component.html',
   styleUrl: './sequence.component.scss'
 })
@@ -50,6 +51,7 @@ export class SequenceComponent implements OnChanges {
   cardMoving = new EventEmitter<CdkDragDrop<Figure[], Figure[], Figure>>();
 
   cards?: Cards[];
+  style?: string;
 
   constructor(private formationProvider: FormationProviderService) { }
 
@@ -83,6 +85,8 @@ export class SequenceComponent implements OnChanges {
 
       const info = this.formationProvider.getFigure(item.pool, item.figure);
 
+      this.style = info.styles?.sequence;
+
       function getBadge(subId: string) {
         let result = `${idx}`;
         if (info.src.length > 1)
@@ -96,6 +100,7 @@ export class SequenceComponent implements OnChanges {
         name: info.name ?? info.id,
         url,
         badge: getBadge(subIdPool[i]),
+        style: info.styles?.card,
       })));
 
       idx++;

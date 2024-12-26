@@ -18,8 +18,8 @@ import { SwipeHelper } from '../touch/SwipeHelper';
 @Component({
   selector: 'sky-root',
   standalone: true,
-  imports: [RouterOutlet, CardComponent, SequenceComponent, MatSlideToggleModule,
-    FormsModule, AsyncPipe, FigurePickerComponent, CdkDropList, MatProgressSpinnerModule],
+  imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
+    FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

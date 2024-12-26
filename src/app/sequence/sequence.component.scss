@@ -36,6 +36,11 @@
                 }
             }
 
+            .card-bordered {
+                border: 1px solid black;
+                box-sizing: border-box;
+            }
+
             .handle {
                 position: absolute;
                 cursor: move;

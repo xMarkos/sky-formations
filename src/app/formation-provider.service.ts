@@ -18,6 +18,7 @@ interface FormationPoolDto {
   id: FormationPoolId;
   name: string;
   baseUrl?: string;
+  styles?: { card?: string; sequence?: string };
   pools?: FormationPoolGroupDto[];
   figures: FigureDescriptorDto[];
 }
@@ -32,6 +33,10 @@ export interface FigureDescriptor {
   id: FigureId;
   name?: string;
   src: string[];
+  styles?: {
+    card?: string;
+    sequence?: string;
+  };
 };
 
 export interface FormationPool {
@@ -101,6 +106,7 @@ export class FormationProviderService {
 
                 return result.map(x => poolDto.baseUrl + x);
               })(),
+              styles: poolDto.styles,
             });
           }
 
