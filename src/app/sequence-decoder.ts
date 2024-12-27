@@ -36,17 +36,22 @@ export class SequenceDecoder implements ISequenceDecoder {
                         result += `!${poolId}:`;
                     }
 
-                    const parts = figure.figure.split(/(\d+)/).filter(x => !!x);
-                    figureId = parts[0];
+                    // const parts = figure.figure.split(/(\d+)/).filter(x => !!x);
+                    // figureId = parts[0];
+
+                    figureId = figure.figure;
 
                     if (/^\d+$/.test(figureId)) {
                         const value = parseInt(figureId);
                         if (value > 9)
                             figureId = String.fromCharCode((value - 10) + 'a'.charCodeAt(0));
                     }
+                    else if (!/^[A-Z]$/.test(figureId)) {
+                        figureId = `(${figureId})`;
+                    }
 
-                    if (parts.length === 2)
-                        figureId += '@' + parts[1];
+                    // if (parts.length === 2)
+                    //     figureId += '@' + parts[1];
                 }
 
                 result += figureId;
@@ -59,6 +64,10 @@ export class SequenceDecoder implements ISequenceDecoder {
     }
 
     decode(stream: string): Sequence[] {
+        const rxBracketedMatcher = /\((?<id>([^\)])*)\)/y;
+        const rxPoolSelector = /\!([a-zA-Z0-9]+)\:/y;
+        const rxExtensionMatcher = /@([a-zA-Z0-9])/y;
+
         const result: Sequence[] = [];
 
         let sequence: Sequence = {
@@ -82,12 +91,23 @@ export class SequenceDecoder implements ISequenceDecoder {
          *  , end of sequence
          *  ~ spacer
          *  @ id extension
+         *  (...) multikey ID
+         *  () spacer
          */
         for (let i = 0; i < stream.length; i++) {
             const char = stream[i];
             let figureId: string;
 
-            if ('A' <= char && char <= 'Z'
+            let match: RegExpExecArray | null;
+
+            if (match = execRegex(rxBracketedMatcher)) {
+                figureId = match.groups!['id'];
+                if (!figureId.length) {
+                    addSpacer();
+                    continue;
+                }
+            }
+            else if ('A' <= char && char <= 'Z'
                 || '0' <= char && char <= '9') {
                 figureId = char;
             }
@@ -101,35 +121,23 @@ export class SequenceDecoder implements ISequenceDecoder {
                 };
 
                 result.push(sequence);
-
                 continue;
             }
             else if (char === '~') {
-                sequence.figures.push({
-                    pool: POOL_SYSTEM,
-                    figure: SYSTEM_FIGURE_SPACER,
-                });
-
+                addSpacer();
                 continue;
             }
             else {
                 // control char or unknown
 
                 // pool selector: !fs4:
-                const rxPoolSelector = /\!([a-zA-Z0-9]+)\:/y;
-                rxPoolSelector.lastIndex = i;
-
-                const match = rxPoolSelector.exec(stream);
-                if (match) {
+                if (match = execRegex(rxPoolSelector))
                     poolId = match[1];
-                    i = rxPoolSelector.lastIndex - 1;
-                }
 
                 continue;
             }
 
             {
-                const rxExtensionMatcher = /@([a-zA-Z0-9])/y;
                 rxExtensionMatcher.lastIndex = i + 1;
 
                 const match = rxExtensionMatcher.exec(stream);
@@ -143,6 +151,24 @@ export class SequenceDecoder implements ISequenceDecoder {
                 pool: poolId,
                 figure: figureId,
             });
+
+
+            function execRegex(rx: RegExp) {
+                rx.lastIndex = i;
+                const match = rx.exec(stream);
+                if (!match)
+                    return null;
+
+                i = rx.lastIndex - 1;
+                return match;
+            }
+
+            function addSpacer() {
+                sequence.figures.push({
+                    pool: POOL_SYSTEM,
+                    figure: SYSTEM_FIGURE_SPACER,
+                });
+            }
         }
 
         return result;
