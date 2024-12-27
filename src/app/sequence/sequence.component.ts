@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../formation-provider.service';
 import { CardComponent } from "../card/card.component";
-import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatIconModule } from '@angular/material/icon';
 import { Figure } from '../app-state.service';
@@ -17,6 +17,12 @@ interface Card {
 }
 
 type Cards = Card[];
+
+export type CardClickEvent = {
+  figure: Figure;
+  index: number;
+  subIndex: number;
+};
 
 @Component({
   selector: 'sky-sequence',
@@ -39,7 +45,7 @@ export class SequenceComponent implements OnChanges {
   editing: boolean = false;
 
   @Output()
-  cardClick = new EventEmitter<{ figure: Figure, index: number, subIndex: number }>();
+  cardClick = new EventEmitter<CardClickEvent>();
 
   @Output()
   cardAdding = new EventEmitter<never>();

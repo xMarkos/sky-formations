@@ -2,7 +2,7 @@ import * as rxjs from 'rxjs';
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CardComponent } from './card/card.component';
-import { SequenceComponent } from "./sequence/sequence.component";
+import { CardClickEvent, SequenceComponent } from "./sequence/sequence.component";
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
@@ -59,7 +59,7 @@ export class AppComponent implements OnInit {
     };
 
     const elBottomSheetContainer: Element = (<any>bottomSheet.containerInstance)._elementRef.nativeElement;
-    
+
     elBottomSheetContainer.addEventListener('touchstart', touchEventCallback);
     elBottomSheetContainer.addEventListener('touchmove', touchEventCallback);
 
@@ -88,7 +88,7 @@ export class AppComponent implements OnInit {
   @ViewChild('lightbox')
   lightboxRef!: TemplateRef<any>;
 
-  openLightbox({ figure, subIndex }: { figure: Figure, index: number, subIndex: number }) {
+  openLightbox({ figure, subIndex }: CardClickEvent) {
     if (this.editing)
       return;
 
