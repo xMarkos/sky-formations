@@ -15,7 +15,7 @@
             (click)="handleCardClick($event, i, figures[i], j)">
         </sky-card>
         }
-        @if(editing) {
+        @if(editing && n > 0) {
         <mat-icon svgIcon="drag-handle" class="handle" cdkDragHandle />
         }
     </div>
