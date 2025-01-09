@@ -14,7 +14,7 @@
 
     >.items {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(var(--min-size), 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(var(--min-size), max-content));
         grid-auto-rows: 1fr;
         gap: 0;
         justify-content: start;
@@ -24,7 +24,11 @@
             position: relative;
 
             &.span-0 {
-                aspect-ratio: 1;
+                // Fixed width ensures that spacer scales well horizontally
+                //  and aspect-ratio 0 ensures that no additional vertical space is consumed.
+                grid-column-start: span 1;
+                width: var(--max-size);
+                aspect-ratio: 0;
             }
 
             @for $i from 1 through 8 {
@@ -55,6 +59,10 @@
         &.minimal {
             display: flex;
             flex-flow: column;
+        }
+
+        sky-card {
+            width: var(--max-size);
         }
 
         >.add-new {
