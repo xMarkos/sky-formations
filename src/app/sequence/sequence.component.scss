@@ -23,21 +23,29 @@
             display: flex;
             position: relative;
 
-            &.span-0 {
-                // Fixed width ensures that spacer scales well horizontally
-                //  and aspect-ratio 0 ensures that no additional vertical space is consumed.
-                grid-column-start: span 1;
-                width: var(--max-size);
-                aspect-ratio: 0;
+            @for $i from 0 through 8 {
+                $n: max($i, 1);
+
+                &.span-#{$i} {
+                    grid-column-start: span $n;
+                    min-width: calc($n * var(--min-size));
+                    max-width: calc($n * var(--max-size));
+                    aspect-ratio: $n;
+
+                    @if $i==0 {
+
+                        // Container MUST have an element with width, otherwise it does not shrink correctly
+                        //  to fit its grid slot.
+                        &::before {
+                            content: '';
+                        }
+                    }
+                }
             }
 
-            @for $i from 1 through 8 {
-                &.span-#{$i} {
-                    grid-column-start: span $i;
-                    min-width: calc($i * var(--min-size));
-                    max-width: calc($i * var(--max-size));
-                    aspect-ratio: $i;
-                }
+            &::before,
+            >sky-card {
+                width: var(--max-size);
             }
 
             .card-bordered {
@@ -59,10 +67,6 @@
         &.minimal {
             display: flex;
             flex-flow: column;
-        }
-
-        sky-card {
-            width: var(--max-size);
         }
 
         >.add-new {
