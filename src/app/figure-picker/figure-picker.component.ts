@@ -1,10 +1,22 @@
-import { Component, EventEmitter, Inject, Output } from '@angular/core';
+import { Component, ComponentRef, ElementRef, EventEmitter, Inject, Output, ViewChild } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { FormationProviderService } from '../formation-provider.service';
 import { CardClickEvent, SequenceComponent } from "../sequence/sequence.component";
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { Figure } from '../app-state.service';
-import { OrtogonalDirection, SwipeHelper } from '../../touch/SwipeHelper';
+import { SwipeHelper } from '../../touch/SwipeHelper';
+
+interface Pool {
+  id: string,
+  name?: string,
+  groups: PoolGroup[],
+}
+
+interface PoolGroup {
+  id: string,
+  name?: string,
+  figures: Figure[],
+}
 
 @Component({
   selector: 'sky-figure-picker',
@@ -15,35 +27,52 @@ import { OrtogonalDirection, SwipeHelper } from '../../touch/SwipeHelper';
 })
 export class FigurePickerComponent {
 
-  poolGroups: {
-    id: string,
-    name?: string,
-    figures: Figure[],
-  }[];
-
-  selectedTabIndex: number;
-  private swipeHelper: SwipeHelper = new SwipeHelper();
+  pools: Pool[];
+  selectedTabIndexes: number[] = [0, 0];
 
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
-  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: any) {
-    const pool = 'fs4';
+  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: any, elementRef: ElementRef) {
+    this.pools = [];
 
-    this.poolGroups = formationProvider.getPoolGroups(pool)
-      .map(poolGroup => ({
-        id: poolGroup.id,
-        name: poolGroup.name,
-        figures: poolGroup.figures.map(descriptor => <Figure>{
-          pool,
-          figure: descriptor.id,
-        })
-      }));
+    for (const [_, pool] of formationProvider.getPools()) {
+      this.pools.push(<Pool>{
+        id: pool.id,
+        name: pool.name,
+        groups: pool.pools.map(poolGroup => (<PoolGroup>{
+          id: poolGroup.id,
+          name: poolGroup.name,
+          figures: poolGroup.figures.map(descriptor => (<Figure>{
+            pool: pool.id,
+            figure: descriptor.id,
+          })),
+        })),
+      });
+    }
 
-    this.selectedTabIndex = 0;
+    const swipeHelper = new SwipeHelper();
+    swipeHelper.onSwiped = direction => {
+      switch (direction) {
+        case 'right':
+          this.selectedTabIndexes[1] = Math.max(0, this.selectedTabIndexes[1] - 1);
+          break;
+        case 'left':
+          const currentPool = this.pools[this.selectedTabIndexes[0]];
+          this.selectedTabIndexes[1] = Math.min(currentPool.groups.length - 1, this.selectedTabIndexes[1] + 1);
+          break;
+        default:
+          break;
+      }
+    };
 
-    this.swipeHelper = new SwipeHelper();
-    this.swipeHelper.onSwiped = direction => this.handleSwipeEvent(direction);
+    const elSwipeTarget: Element = elementRef.nativeElement;
+    elSwipeTarget.addEventListener('touchstart', touchEventCallback);
+    elSwipeTarget.addEventListener('touchmove', touchEventCallback);
+
+    function touchEventCallback(ev: Event) {
+      swipeHelper.handleTouchEvent(<TouchEvent>ev);
+    }
   }
 
   handleCardClick({ figure }: CardClickEvent) {
@@ -53,20 +82,12 @@ export class FigurePickerComponent {
     });
   }
 
-  handleSwipeEvent(direction: OrtogonalDirection) {
-    switch (direction) {
-      case 'right':
-        this.selectedTabIndex = Math.max(0, this.selectedTabIndex - 1);
-        break;
-      case 'left':
-        this.selectedTabIndex = Math.min(this.poolGroups.length - 1, this.selectedTabIndex + 1);
-        break;
-      default:
-        break;
-    }
-  }
+  handleTabIndexChange(index: number, level: number) {
+    this.selectedTabIndexes[level] = index;
 
-  handleTouchEvent(ev: TouchEvent) {
-    this.swipeHelper.handleTouchEvent(ev);
+    // Reset deeper level selected indexes
+    for (let i = level + 1, l = this.selectedTabIndexes.length; i < l; i++) {
+      this.selectedTabIndexes[i] = 0;
+    }
   }
 }

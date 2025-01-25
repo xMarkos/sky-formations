@@ -46,6 +46,9 @@ export interface FormationPool {
   figures: Map<FigureId, FigureDescriptor>;
 }
 
+export interface FormationPools extends ReadonlyMap<FormationPoolId, FormationPool> {
+}
+
 export interface FormationPoolGroup {
   id: string;
   name?: string;
@@ -58,18 +61,24 @@ export interface FormationPoolGroup {
 })
 export class FormationProviderService {
 
-  private _formations: {
-    [key: FormationPoolId]: FormationPool,
-  } = {};
+  private _formationPools = new Map<FormationPoolId, FormationPool>();
 
   constructor(private client: HttpClient) { }
 
-  getPoolGroups(pool: FormationPoolId): FormationPoolGroup[] {
-    return this._formations[pool].pools;
+  getPools(): FormationPools {
+    return this._formationPools;
+  }
+
+  getPool(pool: FormationPoolId): FormationPool | null {
+    return this._formationPools.get(pool) ?? null;
+  }
+
+  getPoolGroups(pool: FormationPoolId): FormationPoolGroup[] | null {
+    return this.getPool(pool)?.pools ?? null;
   }
 
   getFigure(pool: FormationPoolId, shape: FigureId): FigureDescriptor {
-    const selectedPool = this._formations[pool];
+    const selectedPool = this.getPool(pool);
     if (!selectedPool)
       throw Error(`Pool '${pool}' does not exist.`);
 
@@ -142,7 +151,7 @@ export class FormationProviderService {
       if (!pool)
         return;
 
-      this._formations[pool.id] = pool;
+      this._formationPools.set(pool.id, pool);
 
       console.log('Loaded pool', mapAs, pool);
     });

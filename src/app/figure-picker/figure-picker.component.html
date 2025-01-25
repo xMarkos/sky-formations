@@ -1,8 +1,13 @@
-<mat-tab-group [(selectedIndex)]="selectedTabIndex" (touchstart)="handleTouchEvent($event)"
-    (touchmove)="handleTouchEvent($event)">
-    @for(group of poolGroups; track group.id) {
-    <mat-tab [label]="group.name ?? group.id">
-        <sky-sequence [figures]="group.figures" (cardClick)="handleCardClick($event)" />
+<mat-tab-group [selectedIndex]="selectedTabIndexes[0]" (selectedIndexChange)="handleTabIndexChange($event, 0)">
+    @for (pool of pools; track pool.id) {
+    <mat-tab [label]="pool.name ?? pool.id">
+        <mat-tab-group [(selectedIndex)]="selectedTabIndexes[1]">
+            @for(group of pool.groups; track group.id) {
+            <mat-tab [label]="group.name ?? group.id">
+                <sky-sequence [figures]="group.figures" (cardClick)="handleCardClick($event)" />
+            </mat-tab>
+            }
+        </mat-tab-group>
     </mat-tab>
     }
 </mat-tab-group>

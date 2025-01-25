@@ -1,7 +1,6 @@
 import * as rxjs from 'rxjs';
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { CardComponent } from './card/card.component';
 import { CardClickEvent, SequenceComponent } from "./sequence/sequence.component";
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
@@ -60,10 +59,14 @@ export class AppComponent implements OnInit {
 
     const elBottomSheetContainer: Element = (<any>bottomSheet.containerInstance)._elementRef.nativeElement;
 
-    elBottomSheetContainer.addEventListener('touchstart', touchEventCallback);
-    elBottomSheetContainer.addEventListener('touchmove', touchEventCallback);
+    // Passive events needed to block pull-down that refreses the page
+    elBottomSheetContainer.addEventListener('touchstart', touchEventCallback, { passive: false });
+    elBottomSheetContainer.addEventListener('touchmove', touchEventCallback, { passive: false });
 
     function touchEventCallback(ev: Event) {
+      // Block pull-down page refresh
+      ev.preventDefault();
+
       if (elBottomSheetContainer.scrollTop === 0)
         swipeHelper.handleTouchEvent(<TouchEvent>ev);
     }
