@@ -59,17 +59,22 @@ export class AppComponent implements OnInit {
 
     const elBottomSheetContainer: Element = (<any>bottomSheet.containerInstance)._elementRef.nativeElement;
 
-    // Passive events needed to block pull-down that refreses the page
-    elBottomSheetContainer.addEventListener('touchstart', touchEventCallback, { passive: false });
-    elBottomSheetContainer.addEventListener('touchmove', touchEventCallback, { passive: false });
+    elBottomSheetContainer.addEventListener('touchstart', touchEventCallback);
+    elBottomSheetContainer.addEventListener('touchmove', touchEventCallback);
 
     function touchEventCallback(ev: Event) {
-      // Block pull-down page refresh
-      ev.preventDefault();
 
       if (elBottomSheetContainer.scrollTop === 0)
         swipeHelper.handleTouchEvent(<TouchEvent>ev);
     }
+
+    bottomSheet.afterOpened().subscribe(() => {
+      document.documentElement.style.overscrollBehavior = 'none';
+    });
+
+    bottomSheet.afterDismissed().subscribe(() => {
+      document.documentElement.style.overscrollBehavior = '';
+    });
   }
 
   cardPickerCardClicked({ figure, context }: { figure: Figure, context: { sequenceIdx: number } }) {
