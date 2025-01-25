@@ -9,7 +9,7 @@ pools:
     figures: [A, A2, B, C, D, E, E2, F, G, H, J, J2, K, L, M, N, O, P, P2, Q, Q2]
   - id: Blocks
     name: Blocks
-    figures: [1a, 1b, 1c, 1d, 2, 3, 4, 5, 6, 7, 8, 9, 10a, 10b, 11a, 11b, 12, 13, 14, 15a, 15b, 16, 17a, 17b, 18, 19, 20a, 20b, 21, 22a, 22b]
+    figures: [1a, 1b, 1c, 1d, 2, 3, 4, 5, 6, 7, 8, 9, 10a, 10b, 11a, 11b, 12, 13, 14, 15a, 15b, 16, 17a, 17b, 18a, 18b, 19, 20a, 20b, 21, 22a, 22b]
   - id: Outside
     name: Alternatives
     figures: [17c, 20c]
