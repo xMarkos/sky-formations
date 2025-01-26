@@ -1,18 +1,18 @@
-import * as rxjs from 'rxjs';
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { CardClickEvent, SequenceComponent } from "./sequence/sequence.component";
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { FormsModule } from '@angular/forms';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
-import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
+import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { AppStateService, Figure } from './app-state.service';
 import { MatDialog } from '@angular/material/dialog';
-import { FormationProviderService } from './formation-provider.service';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { RouterOutlet } from '@angular/router';
+import * as rxjs from 'rxjs';
 import { SwipeHelper } from '../touch/SwipeHelper';
+import { AppStateService, Figure } from './app-state.service';
+import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
+import { FormationProviderService } from './formation-provider.service';
+import { CardClickEvent, SequenceComponent } from "./sequence/sequence.component";
 
 @Component({
   selector: 'sky-root',

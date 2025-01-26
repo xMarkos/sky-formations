@@ -1,8 +1,8 @@
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, forkJoin } from 'rxjs';
 import { FormationProviderService } from './formation-provider.service';
 import { SequenceDecoder } from './sequence-decoder';
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 
 export interface Figure {
   pool: string;

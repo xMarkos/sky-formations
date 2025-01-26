@@ -1,10 +1,10 @@
-import { Component, ComponentRef, ElementRef, EventEmitter, Inject, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, Output } from '@angular/core';
+import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatTabsModule } from '@angular/material/tabs';
+import { SwipeHelper } from '../../touch/SwipeHelper';
+import { Figure } from '../app-state.service';
 import { FormationProviderService } from '../formation-provider.service';
 import { CardClickEvent, SequenceComponent } from "../sequence/sequence.component";
-import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
-import { Figure } from '../app-state.service';
-import { SwipeHelper } from '../../touch/SwipeHelper';
 
 interface Pool {
   id: string,
