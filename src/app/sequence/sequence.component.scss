@@ -40,6 +40,64 @@
                             content: '';
                         }
                     }
+
+                    .name-badge {
+                        --size: 30%;
+
+                        position: absolute;
+                        background-color: rgba($color: black, $alpha: 0.15);
+                        color: black;
+                        font-weight: bolder;
+                        left: 10px;
+                        top: 10px;
+                        width: calc(var(--size) / $n - 20px);
+                        height: calc(var(--size) - 20px);
+                        text-align: center;
+                        container-type: size;
+
+                        &>span {
+                            font-size: 70cqw;
+                            vertical-align: middle;
+                            user-select: none;
+                        }
+
+                        &::before {
+                            content: "";
+                            display: inline-block;
+                            height: 100%;
+                            vertical-align: middle;
+                            font-size: 0;
+                        }
+                    }
+
+                    .handle {
+                        position: absolute;
+                        cursor: move;
+                        color: #ccc;
+                        bottom: 10px;
+                        right: 10px;
+                        width: calc(50% / $n - 20px);
+                        height: calc(50% - 20px);
+                    }
+
+                    .swap {
+                        position: absolute;
+                        color: goldenrod;
+                        cursor: pointer;
+                        bottom: 10px;
+                        left: 10px;
+                        width: calc(30% / $n - 20px);
+                        height: calc(30% - 20px);
+                    }
+
+                    .delete {
+                        position: absolute;
+                        cursor: pointer;
+                        top: 10px;
+                        right: 10px;
+                        width: calc(30% / $n - 20px);
+                        height: calc(30% - 20px);
+                    }
                 }
             }
 
@@ -51,16 +109,6 @@
             .card-bordered {
                 border: 1px solid black;
                 box-sizing: border-box;
-            }
-
-            .handle {
-                position: absolute;
-                cursor: move;
-                color: #ccc;
-                bottom: 10px;
-                right: 10px;
-                width: calc(50% - 20px);
-                height: calc(50% - 20px);
             }
         }
 

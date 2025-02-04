@@ -11,7 +11,9 @@ export const SYSTEM_FIGURE_SPACER = 'spacer';
 interface FigureDescriptorDto {
   id: FigureId;
   name?: string;
+  badge?: boolean | string;
   src: string | string[];
+  alt: string | string[];
 };
 
 interface FormationPoolDto {
@@ -19,6 +21,7 @@ interface FormationPoolDto {
   name: string;
   baseUrl?: string;
   styles?: { card?: string; sequence?: string };
+  badges?: boolean,
   pools?: FormationPoolGroupDto[];
   figures: FigureDescriptorDto[];
 }
@@ -32,7 +35,9 @@ interface FormationPoolGroupDto {
 export interface FigureDescriptor {
   id: FigureId;
   name?: string;
+  badge?: string;
   src: string[];
+  alt: string[];
   styles?: {
     card?: string;
     sequence?: string;
@@ -104,7 +109,34 @@ export class FormationProviderService {
             result.set(id, {
               id: id,
               name: item.name,
+              badge: (() => {
+                let result: string | undefined = undefined;
+
+                // Setting from root of the file is taken first. It can be overwritten on individual figure level.
+                // By default, the Id is taken, but 'badge' can also be string which could override this.
+                if (poolDto.badges)
+                  result = id;
+
+                if (item.badge !== undefined) {
+                  if (item.badge === null || item.badge === false) {
+                    result = undefined;
+                  }
+                  else if (item.badge === true) {
+                    result = id;
+                  }
+                  else {
+                    result = item.badge;
+                  }
+                }
+
+                return result;
+              })(),
               src: (() => {
+                if (item.src == null) {
+                  console.error('Pool definition contains null url; pool: %s, figure: %s', url, item.id);
+                  return null!;
+                }
+
                 const result =
                   Array.isArray(item.src)
                     ? item.src
@@ -114,6 +146,31 @@ export class FormationProviderService {
                   return result;
 
                 return result.map(x => poolDto.baseUrl + x);
+              })(),
+              alt: (() => {
+                if (item.alt == null)
+                  return [];
+
+                let result = item.alt;
+                if (!Array.isArray(result))
+                  result = [result];
+
+                if (result.length) {
+                  if (result.some(x => x == null))
+                    console.warn('Pool definition contains invalid alt reference; pool: %s, figure: %s, alt: %O', url, item.id, item.alt);
+
+                  const containsSelf = result.some(x => x == item.id);
+
+                  // Add self to the list of alts (only if other alts exist).
+                  // Self will only ever be contained with other alts. If only self was specified, alts are removed.
+                  if (result.length === 1 && containsSelf) {
+                    result = [];
+                  } else if (!containsSelf) {
+                    result.push(item.id);
+                  }
+                }
+
+                return result;
               })(),
               styles: poolDto.styles,
             });

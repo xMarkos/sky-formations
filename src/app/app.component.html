@@ -13,8 +13,9 @@
 <div cdkDropListGroup>
     @for(sequence of sequences; track $index) {
     <sky-sequence [minimal]="minimalView && !editing" [headline]="sequence.name" [figures]="sequence.figures"
-        [editing]="editing" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
-        (cardRemoving)="cardRemoving($index, $event)" (cardClick)="openLightbox($event)" />
+        [showSequenceBadges]="true" [editing]="editing" (cardAdding)="openPicker($index)"
+        (cardMoving)="cardMoving($index, $event)" (cardRemoving)="cardRemoving($index, $event)"
+        (cardClick)="openLightbox($event)" />
     }
 
     @if(editing) {

@@ -9,14 +9,19 @@ import { FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../
 const subIdPool = 'abcdefghijklmnopqrstuvwxyz';
 
 interface Card {
-  id: string;
-  name: string;
   url?: string;
   badge?: string;
   style?: string;
 }
 
-type Cards = Card[];
+interface CardGroup {
+  id: string;
+  name: string;
+  nameBadge?: string;
+  cards: Card[];
+  style?: string;
+  hasAlts: boolean;
+}
 
 export type CardClickEvent = {
   figure: Figure;
@@ -44,6 +49,9 @@ export class SequenceComponent implements OnChanges {
   @Input()
   editing: boolean = false;
 
+  @Input()
+  showSequenceBadges: boolean = false;
+
   @Output()
   cardClick = new EventEmitter<CardClickEvent>();
 
@@ -56,10 +64,17 @@ export class SequenceComponent implements OnChanges {
   @Output()
   cardMoving = new EventEmitter<CdkDragDrop<Figure[], Figure[], Figure>>();
 
-  cards?: Cards[];
-  style?: string;
+  cards?: CardGroup[];
 
   constructor(private formationProvider: FormationProviderService) { }
+
+  handleCardDelete(index: number) {
+    this.cardRemoving.emit([index]);
+  }
+
+  handleCardSwap(index: number) {
+    // TODO implement card swap selector
+  }
 
   handleCardClick(event: MouseEvent, index: number, figure: Figure, subIndex: number) {
     if (this.cardClick.observed)
@@ -77,21 +92,26 @@ export class SequenceComponent implements OnChanges {
   }
 
   private transformCards() {
-    const cards: Cards[] = [];
+    const cards: CardGroup[] = [];
     this.cards = cards;
 
     let idx = 1;
     for (const item of this.figures) {
       if (item.pool === POOL_SYSTEM) {
-        if (item.figure === SYSTEM_FIGURE_SPACER)
-          cards.push([]);
+        if (item.figure === SYSTEM_FIGURE_SPACER) {
+          cards.push({
+            id: '~',
+            name: 'spacer',
+            nameBadge: undefined,
+            hasAlts: false,
+            cards: [],
+          });
+        }
 
         continue;
       }
 
       const info = this.formationProvider.getFigure(item.pool, item.figure);
-
-      this.style = info.styles?.sequence;
 
       function getBadge(subId: string) {
         let result = `${idx}`;
@@ -101,13 +121,18 @@ export class SequenceComponent implements OnChanges {
         return result;
       }
 
-      cards.push(info.src.map((url, i) => ({
+      cards.push(<CardGroup>{
         id: info.id,
-        name: info.name ?? info.id,
-        url,
-        badge: getBadge(subIdPool[i]),
-        style: info.styles?.card,
-      })));
+        name: info.name,
+        nameBadge: info.badge,
+        hasAlts: info.alt.length > 0,
+        style: info.styles?.sequence,
+        cards: info.src.map((url, i) => ({
+          url,
+          badge: getBadge(subIdPool[i]),
+          style: info.styles?.card,
+        })),
+      });
 
       idx++;
     }

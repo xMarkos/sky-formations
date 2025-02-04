@@ -18,6 +18,11 @@ export function provideIcons() {
             return () => {
                 registry.addSvgIconLiteral('drag-handle', sanitizer.bypassSecurityTrustHtml(DRAG_HANDLE_ICON));
                 registry.addSvgIcon('add-new', sanitizer.bypassSecurityTrustResourceUrl('icons/add-cloud.svg'));
+                registry.addSvgIcon('swap-alt', sanitizer.bypassSecurityTrustResourceUrl('icons/alt-swap.svg'));
+                registry.addSvgIcon('swap', sanitizer.bypassSecurityTrustResourceUrl('icons/swap.svg'));
+                registry.addSvgIcon('swap-ab', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-ab.svg'));
+                registry.addSvgIcon('swap-horizontal', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-horizontal.svg'));
+                registry.addSvgIcon('delete', sanitizer.bypassSecurityTrustResourceUrl('icons/delete-trashcan.svg'));
             };
         },
         multi: true,

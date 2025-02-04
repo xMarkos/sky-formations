@@ -6,18 +6,32 @@
     cdkDropListOrientation="mixed" [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
     @for (cardGroup0 of cards; track $index; let i = $index) {
 
-    @let cardGroup = minimal && cardGroup0.length > 1 ? [cardGroup0[0]] : cardGroup0;
+    @let cardGroup = minimal && cardGroup0.cards.length > 1 ? [cardGroup0.cards[0]] : cardGroup0.cards;
     @let n = cardGroup.length;
 
-    <div class="container span-{{n}}" [ngClass]="style" cdkDrag cdkDragPreviewContainer="parent"
+    <div class="container span-{{n}}" [ngClass]="cardGroup0.style" cdkDrag cdkDragPreviewContainer="parent"
         [cdkDragData]="figures[i]" [cdkDragDisabled]="n === 0">
         @for (card of cardGroup; track $index; let j = $index) {
-        <sky-card [minimal]="minimal" [id]="card.id" [name]="card.name" [src]="card.url" [badge]="card.badge"
-            [ngClass]="card.style" (click)="handleCardClick($event, i, figures[i], j)">
+        <sky-card [minimal]="minimal" [id]="cardGroup0.id" [name]="cardGroup0.name" [src]="card.url"
+            [badge]="showSequenceBadges ? card.badge : undefined" [ngClass]="card.style"
+            (click)="handleCardClick($event, i, figures[i], j)">
         </sky-card>
         }
-        @if(editing && n > 0) {
+
+        @if(cardGroup0.nameBadge) {
+        <div class="name-badge"><span>{{cardGroup0.nameBadge}}</span></div>
+        }
+
+        @if(editing) {
+        <mat-icon svgIcon="delete" class="delete" (click)="handleCardDelete(i)" />
+
+        @if(n > 0) {
         <mat-icon svgIcon="drag-handle" class="handle" cdkDragHandle />
+
+        @if(cardGroup0.hasAlts) {
+        <mat-icon svgIcon="swap-ab" class="swap" (click)="handleCardSwap(i)" />
+        }
+        }
         }
     </div>
     }

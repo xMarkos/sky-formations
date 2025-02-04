@@ -3,6 +3,7 @@ name: FS 8-way
 baseUrl: img/fs8/
 styles:
   card: card-bordered
+badges: true
 pools:
   - id: Randoms
     name: Randoms
@@ -17,9 +18,12 @@ figures:
   - id: A
     name: Cater 
     src: A.png
+    alt: A2
   - id: A2
     name: Cater (left)
+    badge: A
     src: A-left.png
+    alt: A
   - id: B
     name: Step Diamond
     src: B.png
@@ -32,15 +36,20 @@ figures:
   - id: E
     name: Rubick
     src: E.png
+    alt: E2
   - id: E2
     name: Rubick (bis) 
+    badge: E
     src: E-bis.png
+    alt: E
   - id: F
     name: Opposite Diamond
     src: F.png
+    alt: F2
   - id: F2
     name: Opposite Diamond (bis)
     src: F-bis.png
+    alt: F
   - id: G
     name: Arrow
     src: G.png
@@ -50,9 +59,12 @@ figures:
   - id: J
     name: Springbok
     src: J.png
+    alt: J2
   - id: J2
     name: Springbok (left)
+    badge: J
     src: J-left.png
+    alt: J
   - id: K
     name: Double Crossbow
     src: K.png
@@ -71,47 +83,55 @@ figures:
   - id: P
     name: Venus
     src: P.png
+    alt: P2
   - id: P2
     name: Venus (bis)
+    badge: P
     src: P-bis.png
+    alt: P
   - id: Q
     name: Compass
     src: Q.png
+    alt: Q2
   - id: Q2
     name: Compass (bis)
+    badge: Q
     src: Q-bis.png
+    alt: Q
 
   - id: 1a
     name: Donut flake to Donut flake (1)
+    badge: 1
     src:
       - 01-1-a.png
       - 01-1-b.png
       - 01-1-c.png
       - 01-1-d.png
+    alt: [1a, 1b, 1c, 1d]
   - id: 1b
     name: Donut flake to Donut flake (2)
+    badge: 1
     src:
       - 01-2-a.png
       - 01-2-b.png
       - 01-2-c.png
+    alt: [1a, 1b, 1c, 1d]
   - id: 1c
     name: Donut flake to Donut flake (3)
+    badge: 1
     src:
       - 01-3-a.png
       - 01-3-b.png
       - 01-3-c.png
-  - id: 1c
-    name: Donut flake to Donut flake (3)
-    src:
-      - 01-3-a.png
-      - 01-3-b.png
-      - 01-3-c.png
+    alt: [1a, 1b, 1c, 1d]
   - id: 1d
     name: Donut flake to Donut flake (4)
+    badge: 1
     src:
       - 01-4-a.png
       - 01-4-b.png
       - 01-4-c.png
+    alt: [1a, 1b, 1c, 1d]
   - id: 2
     name: Swiss bear to Swiss bear
     src:
@@ -166,32 +186,40 @@ figures:
       - 09-e.png
   - id: 10a
     name: Donut 360 (left)
+    badge: 10
     src:
       - 10-left-a.png
       - 10-left-b.png
       - 10-left-c.png
       - 10-left-d.png
+    alt: [10a, 10b]
   - id: 10b
     name: Donut 360 (right)
+    badge: 10
     src:
       - 10-right-a.png
       - 10-right-b.png
       - 10-right-c.png
       - 10-right-d.png
+    alt: [10a, 10b]
   - id: 11a
     name: Norwegian box to Norwegian donut (left)
+    badge: 11
     src:
       - 11-left-a.png
       - 11-left-b.png
       - 11-left-c.png
       - 11-left-d.png
+    alt: [11a, 11b]
   - id: 11b
     name: Norwegian box to Norwegian donut (right)
+    badge: 11
     src:
       - 11-right-a.png
       - 11-right-b.png
       - 11-right-c.png
       - 11-right-d.png
+    alt: [11a, 11b]
   - id: 12
     name: Stereo bipole
     src:
@@ -217,16 +245,20 @@ figures:
       - 14-e.png
   - id: 15a
     name: Zipper to Double yuan (A)
+    badge: 15
     src:
       - 15-1-a.png
       - 15-1-b.png
       - 15-1-c.png
+    alt: [15a, 15b]
   - id: 15b
     name: Zipper to Double yuan (B)
+    badge: 15
     src:
       - 15-2-a.png
       - 15-2-b.png
       - 15-2-c.png
+    alt: [15a, 15b]
   - id: 16
     name: Double canadian Ts to Monopods
     src:
@@ -236,38 +268,48 @@ figures:
       - 16-d.png
   - id: 17a
     name: Buzzard to Buzzard (A)
+    badge: 17
     src:
       - 17-in1-a.png
       - 17-in1-b.png
       - 17-in1-c.png
       - 17-in1-d.png
+    alt: [17a, 17b, 17c]
   - id: 17b
     name: Buzzard to Buzzard (B)
+    badge: 17
     src:
       - 17-in2-a.png
       - 17-in2-b.png
       - 17-in2-c.png
       - 17-in2-d.png
+    alt: [17a, 17b, 17c]
   - id: 17c
     name: Buzzard to Buzzard (Outside)
+    badge: 17
     src:
       - 17-out-a.png
       - 17-out-b.png
       - 17-out-c.png
       - 17-out-d.png
       - 17-out-e.png
+    alt: [17a, 17b, 17c]
   - id: 18a
     name: Side buddy donut 360 (Pair)
+    badge: 18
     src:
       - 18-a.png
       - 18-b.png
       - 18-c.png
       - 18-d.png
       - 18-e.png
+    alt: [18a, 18b]
   - id: 18b
     name: Side buddy donut 360 (Mixed)
+    badge: 18
     src:
       - 18-2.png
+    alt: [18a, 18b]
   - id: 19
     name: Double diamond 360
     src:
@@ -278,27 +320,33 @@ figures:
       - 19-e.png
   - id: 20a
     name: Cat diamond to Cat accord (A)
+    badge: 20
     src:
       - 20-in1-a.png
       - 20-in1-b.png
       - 20-in1-c.png
       - 20-in1-d.png
       - 20-in1-e.png
+    alt: [20a, 20b, 20c]
   - id: 20b
     name: Cat diamond to Cat accord (B)
+    badge: 20
     src:
       - 20-in2-a.png
       - 20-in2-b.png
       - 20-in2-c.png
       - 20-in2-d.png
       - 20-in2-e.png
+    alt: [20a, 20b, 20c]
   - id: 20c
     name: Cat diamond to Cat accord (Outside)
+    badge: 20
     src:
       - 20-out-a.png
       - 20-out-b.png
       - 20-out-c.png
       - 20-out-d.png
+    alt: [20a, 20b, 20c]
   - id: 21
     name: Free bear to Eye
     src:
@@ -310,13 +358,17 @@ figures:
       - 21-f.png
   - id: 22a
     name: Old bone to Compressed stairstep diamond (A)
+    badge: 22
     src:
       - 22-1-a.png
       - 22-1-b.png
       - 22-1-c.png
       - 22-1-d.png
+    alt: [22a, 22b]
   - id: 22b
     name: Old bone to Compressed stairstep diamond (B)
+    badge: 22
     src:
       - 22-2-a.png
       - 22-2-b.png
+    alt: [22a, 22b]
