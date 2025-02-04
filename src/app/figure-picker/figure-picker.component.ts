@@ -1,8 +1,9 @@
-import { Component, ElementRef, EventEmitter, Inject, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatTabsModule } from '@angular/material/tabs';
+import { Observable, Subscription } from 'rxjs';
 import { SwipeHelper } from '../../touch/SwipeHelper';
-import { Figure } from '../app-state.service';
+import { AppStateService, Figure } from '../app-state.service';
 import { FormationProviderService } from '../formation-provider.service';
 import { CardClickEvent, SequenceComponent } from "../sequence/sequence.component";
 
@@ -25,15 +26,17 @@ interface PoolGroup {
   templateUrl: './figure-picker.component.html',
   styleUrl: './figure-picker.component.scss'
 })
-export class FigurePickerComponent {
+export class FigurePickerComponent implements OnDestroy {
 
   pools: Pool[];
-  selectedTabIndexes: number[] = [0, 0];
+  selectedTabIndexes!: number[];
+
+  private readonly subscriptions: Subscription[] = [];
 
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
-  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: any, elementRef: ElementRef) {
+  constructor(private appState: AppStateService, formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: any, elementRef: ElementRef) {
     this.pools = [];
 
     for (const [_, pool] of formationProvider.getPools()) {
@@ -51,15 +54,17 @@ export class FigurePickerComponent {
       });
     }
 
+    this.subscriptions.push(appState.cardPickerSelectedIndex$.subscribe(x => this.selectedTabIndexes = x));
+
     const swipeHelper = new SwipeHelper();
     swipeHelper.onSwiped = direction => {
       switch (direction) {
         case 'right':
-          this.selectedTabIndexes[1] = Math.max(0, this.selectedTabIndexes[1] - 1);
+          this.appState.selectCardPickerTab(1, Math.max(0, this.selectedTabIndexes[1] - 1));
           break;
         case 'left':
           const currentPool = this.pools[this.selectedTabIndexes[0]];
-          this.selectedTabIndexes[1] = Math.min(currentPool.groups.length - 1, this.selectedTabIndexes[1] + 1);
+          this.appState.selectCardPickerTab(1, Math.min(currentPool.groups.length - 1, this.selectedTabIndexes[1] + 1));
           break;
         default:
           break;
@@ -75,6 +80,11 @@ export class FigurePickerComponent {
     }
   }
 
+  ngOnDestroy(): void {
+    this.subscriptions.forEach(x => x.unsubscribe());
+    this.subscriptions.splice(0, this.subscriptions.length);
+  }
+
   handleCardClick({ figure }: CardClickEvent) {
     this.cardClick.emit({
       figure,
@@ -83,11 +93,6 @@ export class FigurePickerComponent {
   }
 
   handleTabIndexChange(index: number, level: number) {
-    this.selectedTabIndexes[level] = index;
-
-    // Reset deeper level selected indexes
-    for (let i = level + 1, l = this.selectedTabIndexes.length; i < l; i++) {
-      this.selectedTabIndexes[i] = 0;
-    }
+    this.appState.selectCardPickerTab(index, level);
   }
 }
