@@ -6,7 +6,6 @@
     <mat-slide-toggle [(ngModel)]="minimalView" labelPosition="before">Minimal view</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="editing" labelPosition="before">Edit</mat-slide-toggle>
 </div>
-<h1>{{title}}</h1>
 <div style="clear:both;"></div>
 
 @if(state.sequences$ | async; as sequences) {

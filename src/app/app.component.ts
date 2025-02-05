@@ -24,8 +24,6 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
-  title = 'Sky Formations';
-
   minimalView: boolean = false;
   editing: boolean = false;
 

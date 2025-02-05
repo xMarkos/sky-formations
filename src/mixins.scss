@@ -1,0 +1,4 @@
+@mixin text-label-colors {
+    color: var(--label-text-color);
+    background-color: var(--label-background-color);
+}
