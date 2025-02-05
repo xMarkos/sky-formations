@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
 import * as rxjs from 'rxjs';
 import { SwipeHelper } from '../touch/SwipeHelper';
@@ -26,6 +26,11 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence
 export class AppComponent implements OnInit {
   minimalView: boolean = false;
   editing: boolean = false;
+  fullScreenAvailable = document.fullscreenEnabled;
+
+  get fullScreen() {
+    return document.fullscreenElement != null;
+  };
 
   initializing$: rxjs.Observable<boolean>;
 
@@ -110,5 +115,15 @@ export class AppComponent implements OnInit {
       maxHeight: '90vh',
       data: this.formationProvider.getFigure(figure.pool, figure.figure).src[subIndex],
     });
+  }
+
+  async handleFullScreenChange({ checked }: MatSlideToggleChange) {
+    if (checked) {
+      await document.body.requestFullscreen({
+        navigationUI: 'hide',
+      });
+    } else {
+      await document.exitFullscreen();
+    }
   }
 }

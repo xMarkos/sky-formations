@@ -9,6 +9,10 @@ body {
     margin: 0;
     font-family: Roboto, "Helvetica Neue", sans-serif;
 
+    &::backdrop {
+        background-color: transparent;
+    }
+
     --text-color: black;
     --label-text-color: var(--text-color);
     --label-background-color: #{rgba($color: black, $alpha: 0.15)};
