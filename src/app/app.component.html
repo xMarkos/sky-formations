@@ -17,7 +17,7 @@
         (cardClick)="openLightbox($event)" (cardSwapping)="cardSwapping($index, $event)" />
     }
 
-    @if(editing) {
+    @if(editing && sequences[sequences.length - 1].figures.length > 0) {
     <sky-sequence [editing]="true" [figures]="[]" headline="New round" (cardAdding)="openPicker(sequences.length)" />
     }
 </div>
