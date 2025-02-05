@@ -120,6 +120,8 @@ export class AppComponent implements OnInit {
 
   async handleFullScreenChange({ checked }: MatSlideToggleChange) {
     if (checked) {
+      this.editing = false;
+
       await document.body.requestFullscreen({
         navigationUI: 'hide',
       });
