@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewEncapsulation } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Figure } from '../app-state.service';
 import { CardComponent } from "../card/card.component";
@@ -29,9 +29,15 @@ export type CardClickEvent = {
   subIndex: number;
 };
 
+export type CardSwappingEvent = {
+  figure: Figure;
+  index: number;
+};
+
 @Component({
   selector: 'sky-sequence',
   standalone: true,
+  encapsulation: ViewEncapsulation.ShadowDom,
   imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
   templateUrl: './sequence.component.html',
   styleUrl: './sequence.component.scss'
@@ -64,6 +70,9 @@ export class SequenceComponent implements OnChanges {
   @Output()
   cardMoving = new EventEmitter<CdkDragDrop<Figure[], Figure[], Figure>>();
 
+  @Output()
+  cardSwapping = new EventEmitter<CardSwappingEvent>();
+
   cards?: CardGroup[];
 
   constructor(private formationProvider: FormationProviderService) { }
@@ -72,8 +81,8 @@ export class SequenceComponent implements OnChanges {
     this.cardRemoving.emit([index]);
   }
 
-  handleCardSwap(index: number) {
-    // TODO implement card swap selector
+  handleCardSwap(index: number, figure: Figure) {
+    this.cardSwapping.emit({ figure, index });
   }
 
   handleCardClick(event: MouseEvent, index: number, figure: Figure, subIndex: number) {

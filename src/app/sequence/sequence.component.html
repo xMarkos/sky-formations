@@ -29,7 +29,7 @@
         <mat-icon svgIcon="drag-handle" class="handle" cdkDragHandle />
 
         @if(cardGroup0.hasAlts) {
-        <mat-icon svgIcon="swap-ab" class="swap" (click)="handleCardSwap(i)" />
+        <mat-icon svgIcon="swap-ab" class="swap" (click)="handleCardSwap(i, figures[i])" />
         }
         }
         }

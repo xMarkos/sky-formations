@@ -1,6 +1,6 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -12,11 +12,12 @@ import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
 import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
 import { FormationProviderService } from './formation-provider.service';
-import { CardClickEvent, SequenceComponent } from "./sequence/sequence.component";
+import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence/sequence.component";
 
 @Component({
   selector: 'sky-root',
   standalone: true,
+  encapsulation: ViewEncapsulation.ShadowDom,
   imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
     FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule],
   templateUrl: './app.component.html',
@@ -90,6 +91,10 @@ export class AppComponent implements OnInit {
 
   cardRemoving(sequenceIdx: number, event: number[]) {
     this.state.deleteFigures(sequenceIdx, event);
+  }
+
+  cardSwapping(sequenceIdx: number, event: CardSwappingEvent) {
+    // TODO
   }
 
   // Lightbox

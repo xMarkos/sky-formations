@@ -15,7 +15,7 @@
     <sky-sequence [minimal]="minimalView && !editing" [headline]="sequence.name" [figures]="sequence.figures"
         [showSequenceBadges]="true" [editing]="editing" (cardAdding)="openPicker($index)"
         (cardMoving)="cardMoving($index, $event)" (cardRemoving)="cardRemoving($index, $event)"
-        (cardClick)="openLightbox($event)" />
+        (cardClick)="openLightbox($event)" (cardSwapping)="cardSwapping($index, $event)" />
     }
 
     @if(editing) {

@@ -1,8 +1,9 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ViewEncapsulation } from '@angular/core';
 
 @Component({
   selector: 'sky-card',
   standalone: true,
+  encapsulation: ViewEncapsulation.ShadowDom,
   imports: [],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss'

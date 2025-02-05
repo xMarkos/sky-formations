@@ -1,7 +1,7 @@
-import { Component, ElementRef, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, OnDestroy, Output, ViewEncapsulation } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatTabsModule } from '@angular/material/tabs';
-import { Observable, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { SwipeHelper } from '../../touch/SwipeHelper';
 import { AppStateService, Figure } from '../app-state.service';
 import { FormationProviderService } from '../formation-provider.service';
@@ -22,6 +22,7 @@ interface PoolGroup {
 @Component({
   selector: 'sky-figure-picker',
   standalone: true,
+  encapsulation: ViewEncapsulation.ShadowDom,
   imports: [MatTabsModule, SequenceComponent],
   templateUrl: './figure-picker.component.html',
   styleUrl: './figure-picker.component.scss'
