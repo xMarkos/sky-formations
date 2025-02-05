@@ -1,6 +1,6 @@
 id: fs8
 name: FS 8-way
-baseUrl: img/fs8/
+baseUrl: img/fs8/4bpp/
 styles:
   card: card-bordered
 badges: true

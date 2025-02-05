@@ -1,0 +1,3 @@
+Optimized images:
+Palette: 256 colors with alpha channel
+Optimized by optipng: optipng -dir conv -o7 *.png

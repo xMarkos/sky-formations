@@ -1,6 +1,6 @@
 id: fs4
 name: FS 4-way
-baseUrl: img/fs4/
+baseUrl: img/fs4/8bpp/
 pools:
   - id: RRR
     name: Rookie
