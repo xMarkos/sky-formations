@@ -13,7 +13,8 @@ interface FigureDescriptorDto {
   name?: string;
   badge?: boolean | string;
   src: string | string[];
-  alt: string | string[];
+  compress?: number | number[];
+  alt?: string | string[];
 };
 
 interface FormationPoolDto {
@@ -37,6 +38,7 @@ export interface FigureDescriptor {
   name?: string;
   badge?: string;
   src: string[];
+  compress: number[];
   alt: string[];
   styles?: {
     card?: string;
@@ -146,6 +148,30 @@ export class FormationProviderService {
                   return result;
 
                 return result.map(x => poolDto.baseUrl + x);
+              })(),
+              compress: (() => {
+                if (item.compress == null)
+                  return [];
+
+                if (!Array.isArray(item.compress))
+                  item.compress = [item.compress];
+
+                let result: number[] = [];
+
+                let hasError = false;
+                for (const id of item.compress) {
+                  if (typeof id !== 'number' || id < 0 || id >= item.src.length) {
+                    hasError = true;
+                    continue;
+                  }
+
+                  result.push(id);
+                }
+
+                if (hasError)
+                  console.warn('Pool definition contains invalid compress reference; pool: %s, figure: %s, compress: %O', url, item.id, item.compress);
+
+                return result;
               })(),
               alt: (() => {
                 if (item.alt == null)

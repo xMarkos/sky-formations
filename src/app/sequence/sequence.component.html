@@ -2,7 +2,7 @@
     cdkDropListOrientation="mixed" [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
     @for (cardGroup0 of cards; track $index; let i = $index) {
 
-    @let cardGroup = minimal && cardGroup0.cards.length > 1 ? [cardGroup0.cards[0]] : cardGroup0.cards;
+    @let cardGroup = refineCardGroup(cardGroup0);
     @let n = cardGroup.length;
 
     <div class="container span-{{n}}" [ngClass]="cardGroup0.style" cdkDrag cdkDragPreviewContainer="parent"
@@ -14,7 +14,7 @@
         </sky-card>
         }
 
-        @if(cardGroup0.nameBadge) {
+        @if(cardGroup0.nameBadge && !minimal) {
         <div class="name-badge"><span>{{cardGroup0.nameBadge}}</span></div>
         }
 

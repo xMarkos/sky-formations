@@ -25,6 +25,7 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence
 })
 export class AppComponent implements OnInit {
   minimalView: boolean = false;
+  compress: boolean = false;
   editing: boolean = false;
   fullScreenAvailable = document.fullscreenEnabled;
 

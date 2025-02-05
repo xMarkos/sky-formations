@@ -107,6 +107,7 @@ figures:
       - 01-1-b.png
       - 01-1-c.png
       - 01-1-d.png
+    compress: [0]
     alt: [1a, 1b, 1c, 1d]
   - id: 1b
     name: Donut flake to Donut flake (2)
@@ -139,12 +140,14 @@ figures:
       - 02-b.png
       - 02-c.png
       - 02-d.png
+    compress: [0]
   - id: 3
     name: Double chinese Ts to Double donuts
     src:
       - 03-a.png
       - 03-b.png
       - 03-c.png
+    compress: [1]
   - id: 4
     name: Snow flake to In and out
     src:
@@ -152,6 +155,7 @@ figures:
       - 04-b.png
       - 04-c.png
       - 04-d.png
+    compress: [0, 2]
   - id: 5
     name: Side buddies 360
     src:
@@ -164,6 +168,7 @@ figures:
       - 06-c.png
       - 06-d.png
       - 06-e.png
+    compress: [0, 2]
   - id: 7
     name: Diamond buddies 360
     src:
@@ -176,6 +181,7 @@ figures:
       - 08-c.png
       - 08-d.png
       - 08-e.png
+    compress: [0, 3]
   - id: 9
     name: Taj Mahal
     src:
@@ -184,6 +190,7 @@ figures:
       - 09-c.png
       - 09-d.png
       - 09-e.png
+    compress: [0, 2, 3]
   - id: 10a
     name: Donut 360 (left)
     badge: 10
@@ -192,6 +199,7 @@ figures:
       - 10-left-b.png
       - 10-left-c.png
       - 10-left-d.png
+    compress: [0]
     alt: [10a, 10b]
   - id: 10b
     name: Donut 360 (right)
@@ -210,6 +218,7 @@ figures:
       - 11-left-b.png
       - 11-left-c.png
       - 11-left-d.png
+    compress: [0]
     alt: [11a, 11b]
   - id: 11b
     name: Norwegian box to Norwegian donut (right)
@@ -219,6 +228,7 @@ figures:
       - 11-right-b.png
       - 11-right-c.png
       - 11-right-d.png
+    compress: [0]
     alt: [11a, 11b]
   - id: 12
     name: Stereo bipole
@@ -227,6 +237,7 @@ figures:
       - 12-b.png
       - 12-c.png
       - 12-d.png
+    compress: [0]
   - id: 13
     name: Satellite to Satellite
     src:
@@ -235,6 +246,7 @@ figures:
       - 13-c.png
       - 13-d.png
       - 13-e.png
+    compress: [0, 2, 3]
   - id: 14
     name: Opal-Opal
     src:
@@ -243,6 +255,7 @@ figures:
       - 14-c.png
       - 14-d.png
       - 14-e.png
+    compress: [1, 3]
   - id: 15a
     name: Zipper to Double yuan (A)
     badge: 15
@@ -266,6 +279,7 @@ figures:
       - 16-b.png
       - 16-c.png
       - 16-d.png
+    compress: [0, 2]
   - id: 17a
     name: Buzzard to Buzzard (A)
     badge: 17
@@ -274,6 +288,7 @@ figures:
       - 17-in1-b.png
       - 17-in1-c.png
       - 17-in1-d.png
+    compress: [1]
     alt: [17a, 17b, 17c]
   - id: 17b
     name: Buzzard to Buzzard (B)
@@ -283,6 +298,7 @@ figures:
       - 17-in2-b.png
       - 17-in2-c.png
       - 17-in2-d.png
+    compress: [1]
     alt: [17a, 17b, 17c]
   - id: 17c
     name: Buzzard to Buzzard (Outside)
@@ -293,6 +309,7 @@ figures:
       - 17-out-c.png
       - 17-out-d.png
       - 17-out-e.png
+    compress: [0, 3]
     alt: [17a, 17b, 17c]
   - id: 18a
     name: Side buddy donut 360 (Pair)
@@ -303,6 +320,7 @@ figures:
       - 18-c.png
       - 18-d.png
       - 18-e.png
+    compress: [0, 2, 3, 4]
     alt: [18a, 18b]
   - id: 18b
     name: Side buddy donut 360 (Mixed)
@@ -318,6 +336,7 @@ figures:
       - 19-c.png
       - 19-d.png
       - 19-e.png
+    compress: [0, 2, 3]
   - id: 20a
     name: Cat diamond to Cat accord (A)
     badge: 20
@@ -327,6 +346,7 @@ figures:
       - 20-in1-c.png
       - 20-in1-d.png
       - 20-in1-e.png
+    compress: [1, 2, 3]
     alt: [20a, 20b, 20c]
   - id: 20b
     name: Cat diamond to Cat accord (B)
@@ -337,6 +357,7 @@ figures:
       - 20-in2-c.png
       - 20-in2-d.png
       - 20-in2-e.png
+    compress: [1, 2, 3]
     alt: [20a, 20b, 20c]
   - id: 20c
     name: Cat diamond to Cat accord (Outside)
@@ -346,6 +367,7 @@ figures:
       - 20-out-b.png
       - 20-out-c.png
       - 20-out-d.png
+    compress: [0]
     alt: [20a, 20b, 20c]
   - id: 21
     name: Free bear to Eye
@@ -356,6 +378,7 @@ figures:
       - 21-d.png
       - 21-e.png
       - 21-f.png
+    compress: [1, 3, 4]
   - id: 22a
     name: Old bone to Compressed stairstep diamond (A)
     badge: 22
@@ -364,6 +387,7 @@ figures:
       - 22-1-b.png
       - 22-1-c.png
       - 22-1-d.png
+    compress: [0, 2]
     alt: [22a, 22b]
   - id: 22b
     name: Old bone to Compressed stairstep diamond (B)

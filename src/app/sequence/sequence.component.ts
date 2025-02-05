@@ -12,6 +12,7 @@ interface Card {
   url?: string;
   badge?: string;
   style?: string;
+  compress: boolean;
 }
 
 interface CardGroup {
@@ -51,6 +52,9 @@ export class SequenceComponent implements OnChanges {
 
   @Input()
   editing: boolean = false;
+
+  @Input()
+  compress: boolean = false;
 
   @Input()
   showSequenceBadges: boolean = false;
@@ -133,14 +137,24 @@ export class SequenceComponent implements OnChanges {
         nameBadge: info.badge,
         hasAlts: info.alt.length > 0,
         style: info.styles?.sequence,
-        cards: info.src.map((url, i) => ({
+        cards: info.src.map((url, i) => (<Card>{
           url,
           badge: getBadge(subIdPool[i]),
           style: info.styles?.card,
+          compress: i in info.compress,
         })),
       });
 
       idx++;
     }
+  }
+
+  refineCardGroup(group: CardGroup) {
+    let result = this.minimal && group.cards.length > 1 ? [group.cards[0]] : group.cards;
+
+    if (this.compress && !this.minimal)
+      result = result.filter(x => !x.compress);
+
+    return result;
   }
 }
