@@ -3,9 +3,11 @@
 }
 @else {
 <div class="toggles">
+    @if(!fullScreen) {
     <mat-slide-toggle [(ngModel)]="minimalView" labelPosition="before">Minimal view</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="compress" labelPosition="before">Compress</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="editing" labelPosition="before">Edit</mat-slide-toggle>
+    }
 
     @if(fullScreenAvailable){
     <mat-slide-toggle [checked]="fullScreen" (change)="handleFullScreenChange($event)" labelPosition="before">
