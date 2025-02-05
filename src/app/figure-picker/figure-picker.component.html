@@ -4,7 +4,7 @@
         <mat-tab-group [selectedIndex]="selectedTabIndexes[1]" (selectedIndexChange)="handleTabIndexChange($event, 1)">
             @for(group of pool.groups; track group.id) {
             <mat-tab [label]="group.name ?? group.id">
-                <sky-sequence [figures]="group.figures" (cardClick)="handleCardClick($event)" />
+                <sky-sequence [compress]="true" [figures]="group.figures" (cardClick)="handleCardClick($event)" />
             </mat-tab>
             }
         </mat-tab-group>
