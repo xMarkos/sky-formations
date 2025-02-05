@@ -43,9 +43,6 @@ export type CardSwappingEvent = {
   styleUrl: './sequence.component.scss'
 })
 export class SequenceComponent implements OnChanges {
-  @Input()
-  headline?: string;
-
   @Input({ required: true })
   figures!: Figure[];
 

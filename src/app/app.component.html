@@ -11,14 +11,14 @@
 @if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
     @for(sequence of sequences; track $index) {
-    <sky-sequence [minimal]="minimalView && !editing" [headline]="sequence.name" [figures]="sequence.figures"
+    <sky-sequence [minimal]="minimalView && !editing" [figures]="sequence.figures"
         [showSequenceBadges]="true" [editing]="editing" (cardAdding)="openPicker($index)"
         (cardMoving)="cardMoving($index, $event)" (cardRemoving)="cardRemoving($index, $event)"
         (cardClick)="openLightbox($event)" (cardSwapping)="cardSwapping($index, $event)" />
     }
 
     @if(editing && sequences[sequences.length - 1].figures.length > 0) {
-    <sky-sequence [editing]="true" [figures]="[]" headline="New round" (cardAdding)="openPicker(sequences.length)" />
+    <sky-sequence [editing]="true" [figures]="[]" (cardAdding)="openPicker(sequences.length)" />
     }
 </div>
 }

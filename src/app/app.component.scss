@@ -26,3 +26,11 @@ mat-spinner {
     top: 50%;
     transform: translate(-50%, -50%);
 }
+
+sky-sequence {
+    border: 2px dotted lightblue;
+}
+
+sky-sequence:nth-of-type(2n) {
+    border-color: lightgray;
+}
