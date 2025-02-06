@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnChanges, Output, SimpleChanges, ViewEncapsulation } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Figure } from '../app-state.service';
 import { CardComponent } from "../card/card.component";
@@ -48,6 +48,7 @@ export class SequenceComponent implements OnChanges {
   figures!: Figure[];
 
   @Input()
+  @HostBinding('class.minimal')
   minimal: boolean = false;
 
   @Input()
@@ -150,9 +151,8 @@ export class SequenceComponent implements OnChanges {
   }
 
   refineCardGroup(group: CardGroup) {
-    let result = this.minimal && group.cards.length > 1 ? [group.cards[0]] : group.cards;
-
-    if (this.compress && !this.minimal)
+    let result = group.cards;
+    if (this.compress)
       result = result.filter(x => !x.compress);
 
     return result;

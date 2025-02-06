@@ -21,9 +21,6 @@ export class CardComponent implements OnChanges {
   @Input()
   badge?: string;
 
-  @Input()
-  minimal: boolean = false;
-
   cssUrl?: string;
 
   ngOnChanges(changes: SimpleChanges): void {

@@ -1,7 +1,3 @@
-@if(minimal) {
-<span>{{id}}</span>: {{name}}
-}
-@else {
 @if(src) {
 <div class="img" [attr.title]="name" [style.backgroundImage]="cssUrl"></div>
 }
@@ -9,4 +5,3 @@
 <div class="badge">{{badge}}</div>
 }
 <ng-content></ng-content>
-}

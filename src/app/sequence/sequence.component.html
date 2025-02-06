@@ -1,5 +1,5 @@
-<div class="items" [class.minimal]="minimal" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing"
-    cdkDropListOrientation="mixed" [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
+<div class="items" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing" cdkDropListOrientation="mixed"
+    [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
     @for (cardGroup0 of cards; track $index; let i = $index) {
 
     @let cardGroup = refineCardGroup(cardGroup0);
@@ -8,13 +8,13 @@
     <div class="container span-{{n}}" [ngClass]="cardGroup0.style" cdkDrag cdkDragPreviewContainer="parent"
         [cdkDragData]="figures[i]" [cdkDragDisabled]="n === 0">
         @for (card of cardGroup; track $index; let j = $index) {
-        <sky-card [minimal]="minimal" [id]="cardGroup0.id" [name]="cardGroup0.name" [src]="card.url"
+        <sky-card [id]="cardGroup0.id" [name]="cardGroup0.name" [src]="card.url"
             [badge]="showSequenceBadges ? card.badge : undefined" [ngClass]="card.style"
             (click)="handleCardClick($event, i, figures[i], j)">
         </sky-card>
         }
 
-        @if(cardGroup0.nameBadge && !minimal) {
+        @if(cardGroup0.nameBadge) {
         <div class="name-badge"><span>{{cardGroup0.nameBadge}}</span></div>
         }
 
