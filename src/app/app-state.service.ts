@@ -14,22 +14,14 @@ export interface Sequence {
   figures: Figure[];
 }
 
-interface SelectedIndex {
-  selected: number;
-  substates: SelectedIndex[];
-}
-
 export interface AppState {
   initializing$: Observable<boolean>;
   urlFragment$: Observable<string>;
   sequences$: Observable<Sequence[]>;
-  cardPickerSelectedIndex$: Observable<number[]>;
 
   deleteFigures(sequenceIdx: number, figureIndexes: number[]): void;
   addFigures(sequenceIdx: number, figures: Figure[]): void;
   moveFigure(sequenceIdx: number, oldIndex: number, newIndex: number): void;
-
-  selectCardPickerTab(index: number, level: number): void;
 }
 
 @Injectable({
@@ -46,11 +38,7 @@ export class AppStateService implements AppState {
   private readonly sequences = new BehaviorSubject<Sequence[]>([]);
   public readonly sequences$: Observable<Sequence[]> = this.sequences.asObservable();
 
-  private readonly cardPickerIndexes: SelectedIndex;
-  private readonly cardPickerSelectedIndex: BehaviorSubject<number[]>;
-  public readonly cardPickerSelectedIndex$: Observable<number[]>;
-
-  constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
+  constructor(private formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
     forkJoin([
       formationProvider.load('definitions/fs4.yaml'),
       formationProvider.load('definitions/fs8.yaml'),
@@ -60,50 +48,6 @@ export class AppStateService implements AppState {
 
     addEventListener('hashchange', ev => this.handleHashChange(ev.newURL));
     this.handleHashChange(window.location.hash);
-
-    this.cardPickerIndexes = {
-      selected: 0,
-      substates: [
-        {
-          selected: 0,
-          substates: [],
-        }
-      ],
-    };
-
-    this.cardPickerSelectedIndex = new BehaviorSubject<number[]>(this.getCardPickerIndexes());
-    this.cardPickerSelectedIndex$ = this.cardPickerSelectedIndex.asObservable();
-  }
-
-  selectCardPickerTab(index: number, level: number): void {
-    let cur = this.cardPickerIndexes;
-
-    for (let curLevel = 0; level > curLevel; curLevel++) {
-      this.ensureCardPickerIndex(cur);
-      cur = cur.substates[cur.selected];
-    }
-
-    cur.selected = index;
-
-    this.cardPickerSelectedIndex.next(this.getCardPickerIndexes());
-  }
-
-  private getCardPickerIndexes(): number[] {
-    const result: number[] = [];
-
-    let cur = this.cardPickerIndexes;
-    while (cur) {
-      result.push(cur.selected);
-      cur = cur.substates[cur.selected];
-    }
-
-    return result;
-  }
-
-  private ensureCardPickerIndex(cur: SelectedIndex) {
-    while (cur.selected >= cur.substates.length) {
-      cur.substates.push({ selected: 0, substates: [] });
-    }
   }
 
   private handleHashChange(url: string) {
