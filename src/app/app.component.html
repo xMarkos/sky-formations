@@ -10,7 +10,7 @@
     }
 
     @if(fullScreenAvailable){
-    <mat-slide-toggle [checked]="fullScreen" (change)="handleFullScreenChange($event)" labelPosition="before">
+    <mat-slide-toggle [checked]="fullScreen" (change)="handleFullScreenSwitchChange($event)" labelPosition="before">
         Full screen
     </mat-slide-toggle>
     }

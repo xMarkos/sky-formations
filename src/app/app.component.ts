@@ -1,6 +1,6 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
-import { Component, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,23 +23,32 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   minimalView: boolean = false;
   compress: boolean = false;
   editing: boolean = false;
   fullScreenAvailable = document.fullscreenEnabled;
 
+  private _fullScreen!: boolean;
   get fullScreen() {
-    return document.fullscreenElement != null;
+    return this._fullScreen;
   };
 
   initializing$: rxjs.Observable<boolean>;
 
   constructor(public state: AppStateService, private bottomSheet: MatBottomSheet, private lightbox: MatDialog, private formationProvider: FormationProviderService) {
     this.initializing$ = state.initializing$;
+    this.handleFullScreenChange = this.handleFullScreenChange.bind(this);
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    document.addEventListener('fullscreenchange', this.handleFullScreenChange);
+    this.handleFullScreenChange();
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('fullscreenchange', this.handleFullScreenChange);
+  }
 
   // card picking
   @ViewChild('picker')
@@ -79,6 +88,8 @@ export class AppComponent implements OnInit {
 
     bottomSheet.afterDismissed().subscribe(() => {
       document.documentElement.style.overscrollBehavior = '';
+      elBottomSheetContainer.removeEventListener('touchstart', touchEventCallback);
+      elBottomSheetContainer.removeEventListener('touchmove', touchEventCallback);
     });
   }
 
@@ -118,7 +129,11 @@ export class AppComponent implements OnInit {
     });
   }
 
-  async handleFullScreenChange({ checked }: MatSlideToggleChange) {
+  private handleFullScreenChange(ev: Event | null = null) {
+    this._fullScreen = document.fullscreenElement != null;
+  }
+
+  async handleFullScreenSwitchChange({ checked }: MatSlideToggleChange) {
     if (checked) {
       this.editing = false;
 
