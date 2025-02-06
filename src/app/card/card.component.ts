@@ -1,11 +1,12 @@
 import { Component, Input, OnChanges, SimpleChanges, ViewEncapsulation } from '@angular/core';
 
 @Component({
-    selector: 'sky-card',
-    encapsulation: ViewEncapsulation.ShadowDom,
-    imports: [],
-    templateUrl: './card.component.html',
-    styleUrl: './card.component.scss'
+  selector: 'sky-card',
+  // It looks like drag'n'drop preview does not work with shadow DOM (the "copied" template element is empty) -> must use emulated mode.
+  encapsulation: ViewEncapsulation.Emulated,
+  imports: [],
+  templateUrl: './card.component.html',
+  styleUrl: './card.component.scss'
 })
 export class CardComponent implements OnChanges {
   @Input({ required: true })

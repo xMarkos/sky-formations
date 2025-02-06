@@ -16,12 +16,12 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence
 import { MatIcon } from '@angular/material/icon';
 
 @Component({
-    selector: 'sky-root',
-    encapsulation: ViewEncapsulation.ShadowDom,
-    imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
-        FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
-    templateUrl: './app.component.html',
-    styleUrl: './app.component.scss'
+  selector: 'sky-root',
+  encapsulation: ViewEncapsulation.ShadowDom,
+  imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
+    FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, OnDestroy {
   minimalView: boolean = false;
