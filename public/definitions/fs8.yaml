@@ -11,10 +11,11 @@ pools:
   - id: Blocks
     name: Blocks
     figures: [1a, 1b, 1c, 1d, 2, 3, 4, 5, 6, 7, 8, 9, 10a, 10b, 11a, 11b, 12, 13, 14, 15a, 15b, 16, 17a, 17b, 18a, 18b, 19, 20a, 20b, 21, 22a, 22b]
-  - id: Outside
-    name: Alternatives
-    figures: [17c, 20c]
+  - id: Extra
+    name: Specials
+    figures: [X1, X1b, X2, X2b, X15, X17, 17c, 20c]
 figures:
+  # Randoms
   - id: A
     name: Cater 
     src: A.png
@@ -99,6 +100,7 @@ figures:
     src: Q-bis.png
     alt: Q
 
+  # Blocks
   - id: 1a
     name: Donut flake to Donut flake (1)
     badge: 1
@@ -396,3 +398,35 @@ figures:
       - 22-2-a.png
       - 22-2-b.png
     alt: [22a, 22b]
+  
+  # Exits
+  - id: X1
+    name: Exit standard
+    badge: "!1"
+    src: exit-standard.png
+    alt: [X1, X1b, X2, X2b, X15, X17]
+  - id: X1b
+    name: Exit standard (mirrored)
+    badge: "!1'"
+    src: exit-standard-mirror.png
+    alt: [X1, X1b, X2, X2b, X15, X17]
+  - id: X2
+    name: Exit bunyip
+    badge: "!2"
+    src: exit-bunyip.png
+    alt: [X1, X1b, X2, X2b, X15, X17]
+  - id: X2b
+    name: Exit bunyip (mirrored)
+    badge: "!2'"
+    src: exit-bunyip-mirror.png
+    alt: [X1, X1b, X2, X2b, X15, X17]
+  - id: X15
+    name: Exit 15
+    badge: "!15"
+    src: exit-15.png
+    alt: [X1, X1b, X2, X2b, X15, X17]
+  - id: X17
+    name: Exit 17
+    badge: "!17"
+    src: exit-17.png
+    alt: [X1, X1b, X2, X2b, X15, X17]
