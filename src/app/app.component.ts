@@ -137,7 +137,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (checked) {
       this.editing = false;
 
-      await document.body.requestFullscreen({
+      await document.documentElement.requestFullscreen({
         navigationUI: 'hide',
       });
     } else {
