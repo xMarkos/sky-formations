@@ -28,7 +28,10 @@ interface PoolGroup {
 export class FigurePickerComponent {
 
   pools: Pool[];
-  selectedTabIndexes: number[] = [0, 0];
+
+  // Used as a temporary workaround for remembering tab indexes between component instances
+  static s_selectedTabIndexes: number[] = [0, 0];
+  selectedTabIndexes = FigurePickerComponent.s_selectedTabIndexes;
 
   @Input()
   compress: boolean = false;
@@ -91,6 +94,6 @@ export class FigurePickerComponent {
     // Reset deeper level selected indexes
     for (let i = level + 1, l = this.selectedTabIndexes.length; i < l; i++) {
       this.selectedTabIndexes[i] = 0;
-  }
+    }
   }
 }
