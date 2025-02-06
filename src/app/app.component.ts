@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
 import * as rxjs from 'rxjs';
 import { SwipeHelper } from '../touch/SwipeHelper';
@@ -13,13 +13,14 @@ import { AppStateService, Figure } from './app-state.service';
 import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
 import { FormationProviderService } from './formation-provider.service';
 import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence/sequence.component";
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'sky-root',
   standalone: true,
   encapsulation: ViewEncapsulation.ShadowDom,
   imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
-    FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule],
+    FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -133,14 +134,14 @@ export class AppComponent implements OnInit, OnDestroy {
     this._fullScreen = document.fullscreenElement != null;
   }
 
-  async handleFullScreenSwitchChange({ checked }: MatSlideToggleChange) {
-    if (checked) {
+  async handleFullScreenRequest(enabled: boolean) {
+    if (enabled) {
       this.editing = false;
 
       await document.documentElement.requestFullscreen({
         navigationUI: 'hide',
       });
-    } else {
+    } else if (this.fullScreen) {
       await document.exitFullscreen();
     }
   }

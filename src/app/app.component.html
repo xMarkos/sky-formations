@@ -2,20 +2,23 @@
 <mat-spinner></mat-spinner>
 }
 @else {
+
+@if(!fullScreen) {
 <div class="toggles">
-    @if(!fullScreen) {
     <mat-slide-toggle [(ngModel)]="minimalView" labelPosition="before">Minimal view</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="compress" labelPosition="before">Compress</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="editing" labelPosition="before">Edit</mat-slide-toggle>
-    }
-
-    @if(fullScreenAvailable){
-    <mat-slide-toggle [checked]="fullScreen" (change)="handleFullScreenSwitchChange($event)" labelPosition="before">
-        Full screen
-    </mat-slide-toggle>
-    }
 </div>
-<div style="clear:both;"></div>
+}
+
+@if(fullScreenAvailable){
+@if(fullScreen) {
+<mat-icon svgIcon="fullscreen-exit" class="icon-fullscreen" (click)="handleFullScreenRequest(false)" />
+}
+@else {
+<mat-icon svgIcon="fullscreen-enter" class="icon-fullscreen" (click)="handleFullScreenRequest(true)" />
+}
+}
 
 @if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
@@ -33,7 +36,7 @@
 }
 
 <ng-template #picker>
-    <sky-figure-picker (cardClick)="cardPickerCardClicked($event)" />
+    <sky-figure-picker [compress]="compress" (cardClick)="cardPickerCardClicked($event)" />
 </ng-template>
 
 <ng-template #lightbox let-src>

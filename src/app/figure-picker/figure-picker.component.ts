@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Inject, OnDestroy, Output, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, Input, OnDestroy, Output, ViewEncapsulation } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Subscription } from 'rxjs';
@@ -33,6 +33,9 @@ export class FigurePickerComponent implements OnDestroy {
   selectedTabIndexes!: number[];
 
   private readonly subscriptions: Subscription[] = [];
+
+  @Input()
+  compress: boolean = false;
 
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();

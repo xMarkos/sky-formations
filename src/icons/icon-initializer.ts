@@ -23,6 +23,8 @@ export function provideIcons() {
                 registry.addSvgIcon('swap-ab', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-ab.svg'));
                 registry.addSvgIcon('swap-horizontal', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-horizontal.svg'));
                 registry.addSvgIcon('delete', sanitizer.bypassSecurityTrustResourceUrl('icons/delete-trashcan.svg'));
+                registry.addSvgIcon('fullscreen-enter', sanitizer.bypassSecurityTrustResourceUrl('icons/fullscreen-enter.svg'));
+                registry.addSvgIcon('fullscreen-exit', sanitizer.bypassSecurityTrustResourceUrl('icons/fullscreen-exit.svg'));
             };
         },
         multi: true,
