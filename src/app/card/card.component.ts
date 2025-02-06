@@ -1,12 +1,11 @@
 import { Component, Input, OnChanges, SimpleChanges, ViewEncapsulation } from '@angular/core';
 
 @Component({
-  selector: 'sky-card',
-  standalone: true,
-  encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [],
-  templateUrl: './card.component.html',
-  styleUrl: './card.component.scss'
+    selector: 'sky-card',
+    encapsulation: ViewEncapsulation.ShadowDom,
+    imports: [],
+    templateUrl: './card.component.html',
+    styleUrl: './card.component.scss'
 })
 export class CardComponent implements OnChanges {
   @Input({ required: true })

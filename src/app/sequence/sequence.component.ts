@@ -36,12 +36,11 @@ export type CardSwappingEvent = {
 };
 
 @Component({
-  selector: 'sky-sequence',
-  standalone: true,
-  encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
-  templateUrl: './sequence.component.html',
-  styleUrl: './sequence.component.scss'
+    selector: 'sky-sequence',
+    encapsulation: ViewEncapsulation.ShadowDom,
+    imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
+    templateUrl: './sequence.component.html',
+    styleUrl: './sequence.component.scss'
 })
 export class SequenceComponent implements OnChanges {
   @Input({ required: true })

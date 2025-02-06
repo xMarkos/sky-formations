@@ -20,12 +20,11 @@ interface PoolGroup {
 }
 
 @Component({
-  selector: 'sky-figure-picker',
-  standalone: true,
-  encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [MatTabsModule, SequenceComponent],
-  templateUrl: './figure-picker.component.html',
-  styleUrl: './figure-picker.component.scss'
+    selector: 'sky-figure-picker',
+    encapsulation: ViewEncapsulation.ShadowDom,
+    imports: [MatTabsModule, SequenceComponent],
+    templateUrl: './figure-picker.component.html',
+    styleUrl: './figure-picker.component.scss'
 })
 export class FigurePickerComponent implements OnDestroy {
 
