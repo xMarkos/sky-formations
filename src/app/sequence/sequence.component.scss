@@ -52,15 +52,15 @@
         }
 
         .name-badge {
-            --size: 30%;
+            --size: 25%;
 
             @include text-label-colors;
             position: absolute;
             font-weight: bolder;
             left: 10px;
             top: 10px;
-            width: calc(var(--size) / var(--colspan) - 20px);
-            height: calc(var(--size) - 20px);
+            width: calc(var(--size) / var(--colspan));
+            height: var(--size);
             text-align: center;
             container-type: size;
 
@@ -85,8 +85,8 @@
             color: #ccc;
             bottom: 10px;
             right: 10px;
-            width: calc(50% / var(--colspan) - 20px);
-            height: calc(50% - 20px);
+            width: calc(40% / var(--colspan));
+            height: 40%;
         }
 
         .swap {
@@ -95,8 +95,8 @@
             cursor: pointer;
             bottom: 10px;
             left: 10px;
-            width: calc(30% / var(--colspan) - 20px);
-            height: calc(30% - 20px);
+            width: calc(20% / var(--colspan));
+            height: 20%;
         }
 
         .delete {
@@ -104,8 +104,8 @@
             cursor: pointer;
             top: 10px;
             right: 10px;
-            width: calc(30% / var(--colspan) - 20px);
-            height: calc(30% - 20px);
+            width: calc(20% / var(--colspan));
+            height: 20%;
         }
 
         &::before,
