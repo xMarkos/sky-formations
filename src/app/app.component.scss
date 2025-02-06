@@ -35,9 +35,13 @@ mat-spinner {
 }
 
 sky-sequence {
-    border: 2px dotted lightblue;
+    $color: turquoise;
+    border: 2px dotted $color;
+    background-color: rgba($color, 0.15);
 }
 
 sky-sequence:nth-of-type(2n) {
-    border-color: lightgray;
+    $color: rgb(248, 205, 212);
+    border-color: $color;
+    background-color: rgba($color, 0.15);
 }
