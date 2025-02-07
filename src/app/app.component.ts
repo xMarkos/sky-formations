@@ -24,7 +24,7 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, OnDestroy {
-  minimalView: boolean = false;
+  minimal: boolean = false;
   compress: boolean = false;
   editing: boolean = false;
   fullScreenAvailable = document.fullscreenEnabled;

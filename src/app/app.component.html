@@ -5,7 +5,7 @@
 
 @if(!fullScreen) {
 <div class="toggles">
-    <mat-slide-toggle [(ngModel)]="minimalView" labelPosition="before">Minimal view</mat-slide-toggle>
+    <mat-slide-toggle [(ngModel)]="minimal" labelPosition="before">Minimal view</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="compress" labelPosition="before">Compress</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="editing" labelPosition="before">Edit</mat-slide-toggle>
 </div>
@@ -23,7 +23,7 @@
 @if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
     @for(sequence of sequences; track $index) {
-    <sky-sequence [minimal]="minimalView && !editing" [figures]="sequence.figures" [showSequenceBadges]="true"
+    <sky-sequence [minimal]="minimal" [figures]="sequence.figures" [showSequenceBadges]="true"
         [editing]="editing" [compress]="compress" (cardAdding)="openPicker($index)"
         (cardMoving)="cardMoving($index, $event)" (cardRemoving)="cardRemoving($index, $event)"
         (cardClick)="openLightbox($event)" (cardSwapping)="cardSwapping($index, $event)" />
