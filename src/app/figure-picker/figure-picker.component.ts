@@ -18,6 +18,11 @@ interface PoolGroup {
   figures: Figure[],
 }
 
+export interface FigurePickerContext {
+  callbackContext: any;
+  showAltsOf: Figure;
+}
+
 @Component({
   selector: 'sky-figure-picker',
   encapsulation: ViewEncapsulation.ShadowDom,
@@ -39,8 +44,32 @@ export class FigurePickerComponent {
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
-  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: any, elementRef: ElementRef) {
+  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: FigurePickerContext, elementRef: ElementRef) {
     this.pools = [];
+
+    if (context.showAltsOf) {
+      let { pool: poolId, figure: shapeId } = context.showAltsOf;
+      let contextFigure = formationProvider.getFigure(poolId, shapeId);
+
+      if (contextFigure.alt.length) {
+        this.selectedTabIndexes.splice(0, 2, 0, 0);
+
+        this.pools.push(<Pool>{
+          id: 'alts',
+          name: 'Alternatives',
+          groups: [
+            <PoolGroup>{
+              id: 'alts',
+              name: `Alts of ${contextFigure.badge ?? contextFigure.name} (${contextFigure.name})`,
+              figures: contextFigure.alt.map(x => (<Figure>{
+                pool: poolId,
+                figure: formationProvider.getFigure(poolId, x).id,
+              })),
+            }
+          ],
+        });
+      }
+    }
 
     for (const [_, pool] of formationProvider.getPools()) {
       this.pools.push(<Pool>{
@@ -84,7 +113,7 @@ export class FigurePickerComponent {
   handleCardClick({ figure }: CardClickEvent) {
     this.cardClick.emit({
       figure,
-      context: this.context,
+      context: this.context.callbackContext,
     });
   }
 

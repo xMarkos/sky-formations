@@ -14,20 +14,10 @@ export interface Sequence {
   figures: Figure[];
 }
 
-export interface AppState {
-  initializing$: Observable<boolean>;
-  urlFragment$: Observable<string>;
-  sequences$: Observable<Sequence[]>;
-
-  deleteFigures(sequenceIdx: number, figureIndexes: number[]): void;
-  addFigures(sequenceIdx: number, figures: Figure[]): void;
-  moveFigure(sequenceIdx: number, oldIndex: number, newIndex: number): void;
-}
-
 @Injectable({
   providedIn: 'root'
 })
-export class AppStateService implements AppState {
+export class AppStateService {
 
   private readonly initializing = new BehaviorSubject<boolean>(true);
   public readonly initializing$ = this.initializing.asObservable();
@@ -83,11 +73,17 @@ export class AppStateService implements AppState {
     });
   }
 
-  addFigures(sequenceIdx: number, figures: Figure[]): void {
+  addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replace = true): void {
     this.updateSequence(sequenceIdx, sequence => {
+      let result = [...sequence.figures];
+      if (cardIdx === -1)
+        cardIdx = result.length;
+
+      result.splice(cardIdx, replace ? 1 : 0, ...figures);
+
       return {
         ...sequence,
-        figures: [...sequence.figures, ...figures],
+        figures: result,
       };
     });
   }

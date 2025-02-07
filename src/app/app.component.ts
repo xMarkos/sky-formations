@@ -4,16 +4,16 @@ import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewEncapsulation
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
 import * as rxjs from 'rxjs';
 import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
-import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
+import { FigurePickerComponent, FigurePickerContext } from "./figure-picker/figure-picker.component";
 import { FormationProviderService } from './formation-provider.service';
 import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence/sequence.component";
-import { MatIcon } from '@angular/material/icon';
 
 @Component({
   selector: 'sky-root',
@@ -54,13 +54,19 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('picker')
   pickerRef!: TemplateRef<any>;
 
-  openPicker(idx: number = -1) {
+  openPicker(sequenceIdx: number, cardIdx: number = -1, showAltsOf: Figure | null = null) {
     if (!this.editing)
       return;
 
     const bottomSheet =
       this.bottomSheet.open(this.pickerRef, {
-        data: { sequenceIdx: idx },
+        data: <FigurePickerContext>{
+          callbackContext: {
+            sequenceIdx,
+            cardIdx,
+          },
+          showAltsOf,
+        },
         closeOnNavigation: true,
         hasBackdrop: true,
       });
@@ -93,9 +99,9 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
-  cardPickerCardClicked({ figure, context }: { figure: Figure, context: { sequenceIdx: number } }) {
+  cardPickerCardClicked({ figure, context }: { figure: Figure, context: { sequenceIdx: number, cardIdx: number } }) {
     this.bottomSheet.dismiss();
-    this.state.addFigures(context.sequenceIdx, [figure]);
+    this.state.addFigures([figure], context.sequenceIdx, context.cardIdx);
   }
 
   // Dragging
@@ -109,7 +115,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   cardSwapping(sequenceIdx: number, event: CardSwappingEvent) {
-    // TODO
+    this.openPicker(sequenceIdx, event.index, event.figure);
   }
 
   // Lightbox
