@@ -141,7 +141,7 @@ export class SequenceComponent implements OnChanges {
           url,
           badge: getBadge(subIdPool[i]),
           style: info.styles?.card,
-          compress: i in info.compress,
+          compress: info.compress.includes(i),
         })),
       });
 

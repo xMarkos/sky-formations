@@ -211,6 +211,7 @@ figures:
       - 10-right-b.png
       - 10-right-c.png
       - 10-right-d.png
+    compress: [0]
     alt: [10a, 10b]
   - id: 11a
     name: Norwegian box to Norwegian donut (left)
