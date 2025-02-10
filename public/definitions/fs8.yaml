@@ -306,7 +306,7 @@ figures:
     alt: [17a, 17b, 17c]
   - id: 17c
     name: Buzzard to Buzzard (Outside)
-    badge: 17
+    badge: "17\u0366"
     src:
       - 17-out-a.png
       - 17-out-b.png
@@ -365,7 +365,7 @@ figures:
     alt: [20a, 20b, 20c]
   - id: 20c
     name: Cat diamond to Cat accord (Outside)
-    badge: 20
+    badge: "20\u0366"
     src:
       - 20-out-a.png
       - 20-out-b.png
@@ -402,33 +402,46 @@ figures:
     alt: [22a, 22b]
   
   # Exits
+  # combining characters: https://en.wikipedia.org/wiki/Combining_character
+  # Top chars: stacking and order matters
+  # Bot chars: stacking
+  #  \u0364 e top
+  #  \u036c r top
+  #  \u0366 o top
+  #  \u036b m top
+  #  \u0303 ~ top
+  #  \u033e ~ top rotated
+  #  \u1dca r bot
+  #  \u0359 * bot
+  #  \ufeff zw-nbsp can be used to offset these chars to the right for some letters
+  # 1\u1dca\u0364 -> 1᷊ͤ 
   - id: X1
     name: Exit standard
-    badge: "!1"
+    badge: "1\u0364"
     src: exit-standard.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X1b
     name: Exit standard (mirrored)
-    badge: "!1'"
+    badge: "1\u1dca\u0364"
     src: exit-standard-mirror.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X2
     name: Exit bunyip
-    badge: "!2"
+    badge: "2\u0364"
     src: exit-bunyip.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X2b
     name: Exit bunyip (mirrored)
-    badge: "!2'"
+    badge: "2\u1dca\u0364"
     src: exit-bunyip-mirror.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X15
     name: Exit 15
-    badge: "!15"
+    badge: "15\u0364"
     src: exit-15.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X17
     name: Exit 17
-    badge: "!17"
+    badge: "17\u0364"
     src: exit-17.png
     alt: [X1, X1b, X2, X2b, X15, X17]
