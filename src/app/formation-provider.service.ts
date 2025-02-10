@@ -108,109 +108,48 @@ export class FormationProviderService {
 
           for (const item of poolDto.figures) {
             const id = `${item.id}`;
+            const itemContext = <FigureConversionContext>{
+              pool: poolDto,
+              figure: item,
+              url,
+              figureId: id,
+            };
+
             result.set(id, {
               id: id,
               name: item.name,
-              badge: (() => {
-                let result: string | undefined = undefined;
-
-                // Setting from root of the file is taken first. It can be overwritten on individual figure level.
-                // By default, the Id is taken, but 'badge' can also be string which could override this.
-                if (poolDto.badges)
-                  result = id;
-
-                if (item.badge !== undefined) {
-                  if (item.badge === null || item.badge === false) {
-                    result = undefined;
-                  }
-                  else if (item.badge === true) {
-                    result = id;
-                  }
-                  else {
-                    result = item.badge;
-                  }
-                }
-
-                return result;
-              })(),
-              src: (() => {
-                if (item.src == null) {
-                  console.error('Pool definition contains null url; pool: %s, figure: %s', url, item.id);
-                  return null!;
-                }
-
-                const result =
-                  Array.isArray(item.src)
-                    ? item.src
-                    : [item.src];
-
-                if (!poolDto.baseUrl)
-                  return result;
-
-                return result.map(x => poolDto.baseUrl + x);
-              })(),
-              compress: (() => {
-                if (item.compress == null)
-                  return [];
-
-                if (!Array.isArray(item.compress))
-                  item.compress = [item.compress];
-
-                let result: number[] = [];
-
-                let hasError = false;
-                for (const id of item.compress) {
-                  if (typeof id !== 'number' || id < 0 || id >= item.src.length) {
-                    hasError = true;
-                    continue;
-                  }
-
-                  result.push(id);
-                }
-
-                if (hasError)
-                  console.warn('Pool definition contains invalid compress reference; pool: %s, figure: %s, compress: %O', url, item.id, item.compress);
-
-                return result;
-              })(),
-              alt: (() => {
-                if (item.alt == null)
-                  return [];
-
-                let result = item.alt;
-                if (!Array.isArray(result))
-                  result = [result];
-
-                if (result.length) {
-                  if (result.some(x => x == null))
-                    console.warn('Pool definition contains invalid alt reference; pool: %s, figure: %s, alt: %O', url, item.id, item.alt);
-
-                  const containsSelf = result.some(x => x == item.id);
-
-                  // Add self to the list of alts (only if other alts exist).
-                  // Self will only ever be contained with other alts. If only self was specified, alts are removed.
-                  if (result.length === 1 && containsSelf) {
-                    result = [];
-                  } else if (!containsSelf) {
-                    result.push(item.id);
-                  }
-                }
-
-                return result;
-              })(),
+              badge: convertBadge(itemContext),
+              src: convertSrc(itemContext),
+              compress: convertCompress(itemContext),
+              alt: convertAlt(itemContext),
               styles: poolDto.styles,
             });
           }
 
-          let groups: FormationPoolGroupDto[];
+          let groups: FormationPoolGroup[];
           if (poolDto.pools && poolDto.pools.length) {
-            groups = poolDto.pools;
+            groups = poolDto.pools.map(group => (<FormationPoolGroup>{
+              id: String(group.id),
+              name: group.name,
+              figures: group.figures.map(figureId => result.get(String(figureId))),
+            }));
+
+            // Sanity check of the data
+            const allFigures = new Set(result.values());
+            for (const group of groups) {
+              for (const figure of group.figures) {
+                allFigures.delete(figure);
+              }
+            }
+
+            if (allFigures.size)
+              console.warn('Pool definition contains unreferenced figures; pool: %s, figures: [%s]', url, [...allFigures].map(x => x.id));
           }
           else {
-            groups = [{
+            groups = [<FormationPoolGroup>{
               id: '0',
               name: 'All figures',
-              figures: poolDto.figures.map(x => x.id),
+              figures: poolDto.figures.map(x => result.get(String(x.id))),
             }];
           }
 
@@ -219,11 +158,7 @@ export class FormationProviderService {
           return <FormationPool>{
             id: mapAs,
             name: poolDto.name,
-            pools: groups.map(group => (<FormationPoolGroup>{
-              id: String(group.id),
-              name: group.name,
-              figures: group.figures.map(figureId => result.get(String(figureId))),
-            })),
+            pools: groups,
             figures: result,
           };
         }),
@@ -241,4 +176,105 @@ export class FormationProviderService {
 
     return request$;
   }
+}
+
+interface FigureConversionContext {
+  readonly pool: FormationPoolDto,
+  readonly figure: FigureDescriptorDto,
+  readonly figureId: string,
+  readonly url: string,
+}
+
+function convertAlt({ figure, url }: FigureConversionContext) {
+  if (figure.alt == null)
+    return [];
+
+  let result = ensureArray(figure.alt);
+
+  if (result.length) {
+    if (result.some(x => x == null))
+      console.warn('Pool definition contains invalid alt reference; pool: %s, figure: %s, alt: %O', url, figure.id, figure.alt);
+
+    const containsSelf = result.some(x => x == figure.id);
+
+    // Add self to the list of alts (only if other alts exist).
+    // Self will only ever be contained with other alts. If only self was specified, alts are removed.
+    if (result.length === 1 && containsSelf) {
+      result = [];
+    } else if (!containsSelf) {
+      result.push(figure.id);
+    }
+  }
+
+  return result;
+}
+
+function convertBadge({ pool, figure, figureId }: FigureConversionContext): string | undefined {
+  let result: string | undefined = undefined;
+
+  // Setting from root of the file is taken first. It can be overwritten on individual figure level.
+  // By default, the Id is taken, but 'badge' can also be string which could override this.
+  if (pool.badges)
+    result = figureId;
+
+  if (figure.badge !== undefined) {
+    if (figure.badge === null || figure.badge === false) {
+      result = undefined;
+    }
+    else if (figure.badge === true) {
+      result = figureId;
+    }
+    else {
+      result = figure.badge;
+    }
+  }
+
+  return result;
+}
+
+function convertCompress({ figure, url }: FigureConversionContext) {
+  if (figure.compress == null)
+    return [];
+
+  let compress = ensureArray(figure.compress);
+  let result: number[] = [];
+
+  let hasError = false;
+  for (const id of compress) {
+    if (typeof id !== 'number' || id < 0 || id >= figure.src.length) {
+      hasError = true;
+      continue;
+    }
+
+    result.push(id);
+  }
+
+  if (hasError)
+    console.warn('Pool definition contains invalid compress reference; pool: %s, figure: %s, compress: %O', url, figure.id, figure.compress);
+
+  return result;
+}
+
+function convertSrc({ pool, figure, url }: FigureConversionContext) {
+  if (figure.src == null) {
+    console.error('Pool definition contains null url; pool: %s, figure: %s', url, figure.id);
+    return null!;
+  }
+
+  const result = ensureArray(figure.src);
+
+  if (!pool.baseUrl)
+    return result;
+
+  return result.map(x => pool.baseUrl + x);
+}
+
+function ensureArray<T>(value: T[] | T | undefined | null): T[] {
+  if (Array.isArray(value))
+    return value;
+
+  if (value == null)
+    return [];
+
+  return [value];
 }
