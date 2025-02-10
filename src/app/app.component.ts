@@ -54,13 +54,13 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('picker')
   pickerRef!: TemplateRef<any>;
 
-  openPicker(sequenceIdx: number, cardIdx: number = -1, showAltsOf: Figure | null = null) {
+  openPicker(sequenceIdx: number, cardIdx: number = -1, showAltsOf: Figure | undefined = undefined) {
     if (!this.editing)
       return;
 
     const bottomSheet =
-      this.bottomSheet.open(this.pickerRef, {
-        data: <FigurePickerContext>{
+      this.bottomSheet.open<any, FigurePickerContext>(this.pickerRef, {
+        data: {
           callbackContext: {
             sequenceIdx,
             cardIdx,

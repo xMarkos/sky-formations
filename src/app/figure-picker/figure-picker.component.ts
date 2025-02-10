@@ -20,7 +20,7 @@ interface PoolGroup {
 
 export interface FigurePickerContext {
   callbackContext: any;
-  showAltsOf: Figure;
+  showAltsOf?: Figure;
 }
 
 @Component({
