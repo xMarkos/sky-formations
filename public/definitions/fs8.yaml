@@ -414,34 +414,40 @@ figures:
   #  \u1dca r bot
   #  \u0359 * bot
   #  \ufeff zw-nbsp can be used to offset these chars to the right for some letters
+  #  \u2060 word joiner - replaces wz-nbsp in unicode spec; &nobreak;
+  #  \u2007 figure space - nb-monospace; &numsp;
+  #  \u202f narrow-nbsp
   # 1\u1dca\u0364 -> 1᷊ͤ 
+  # Note that some devices render top/bot chars always above/below the char and some devices
+  #  render them next to them for longer chars (such as numbers). Therefore for consistency,
+  #  it's safer to always use zw-nbsp after numbers.
   - id: X1
     name: Exit standard
-    badge: "1\u0364"
+    badge: "1\u202f\u0364"
     src: exit-standard.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X1b
     name: Exit standard (mirrored)
-    badge: "1\u1dca\u0364"
+    badge: "1\u202f\u1dca\u0364"
     src: exit-standard-mirror.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X2
     name: Exit bunyip
-    badge: "2\u0364"
+    badge: "2\u202f\u0364"
     src: exit-bunyip.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X2b
     name: Exit bunyip (mirrored)
-    badge: "2\u1dca\u0364"
+    badge: "2\u202f\u1dca\u0364"
     src: exit-bunyip-mirror.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X15
     name: Exit 15
-    badge: "15\u0364"
+    badge: "15\u202f\u0364"
     src: exit-15.png
     alt: [X1, X1b, X2, X2b, X15, X17]
   - id: X17
     name: Exit 17
-    badge: "17\u0364"
+    badge: "17\u202f\u0364"
     src: exit-17.png
     alt: [X1, X1b, X2, X2b, X15, X17]
