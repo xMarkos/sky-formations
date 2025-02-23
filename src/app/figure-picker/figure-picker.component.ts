@@ -44,7 +44,7 @@ export class FigurePickerComponent {
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
-  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: FigurePickerContext, elementRef: ElementRef) {
+  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: FigurePickerContext, private elementRef: ElementRef) {
     this.pools = [];
 
     if (context.showAltsOf) {
@@ -86,28 +86,36 @@ export class FigurePickerComponent {
       });
     }
 
-    const swipeHelper = new SwipeHelper();
+    function isScrolledToSide(el: HTMLElement): [boolean, boolean] {
+      const isLeft = el.scrollLeft === 0;
+      const isRight = el.scrollLeft === (el.scrollWidth - el.offsetWidth);
+      return [isLeft, isRight];
+    }
+
+    const swipeHelper = new SwipeHelper({
+      condition: (ev: TouchEvent) => {
+        const el = this.findActiveTabScrollableContainer()!;
+        return isScrolledToSide(el).includes(true);
+      },
+    });
+
+    swipeHelper.register(elementRef.nativeElement);
     swipeHelper.onSwiped = direction => {
-      switch (direction) {
-        case 'right':
-          this.selectedTabIndexes[1] = Math.max(0, this.selectedTabIndexes[1] - 1);
-          break;
-        case 'left':
-          const currentPool = this.pools[this.selectedTabIndexes[0]];
-          this.selectedTabIndexes[1] = Math.min(currentPool.groups.length - 1, this.selectedTabIndexes[1] + 1);
-          break;
-        default:
-          break;
+      const el = this.findActiveTabScrollableContainer()!;
+      const [isLeft, isRight] = isScrolledToSide(el);
+
+      if (direction === 'right' && isLeft) {
+        this.selectedTabIndexes[1] = Math.max(0, this.selectedTabIndexes[1] - 1);
+      }
+      else if (direction === 'left' && isRight) {
+        const currentPool = this.pools[this.selectedTabIndexes[0]];
+        this.selectedTabIndexes[1] = Math.min(currentPool.groups.length - 1, this.selectedTabIndexes[1] + 1);
       }
     };
+  }
 
-    const elSwipeTarget: Element = elementRef.nativeElement;
-    elSwipeTarget.addEventListener('touchstart', touchEventCallback);
-    elSwipeTarget.addEventListener('touchmove', touchEventCallback);
-
-    function touchEventCallback(ev: Event) {
-      swipeHelper.handleTouchEvent(<TouchEvent>ev);
-    }
+  private findActiveTabScrollableContainer(): HTMLElement | null {
+    return (<HTMLElement>this.elementRef.nativeElement).shadowRoot?.querySelector('.mat-mdc-tab-group .mat-mdc-tab-group mat-tab-body[aria-hidden="false"] [cdkscrollable]') ?? null;
   }
 
   handleCardClick({ figure }: CardClickEvent) {

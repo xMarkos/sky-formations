@@ -71,22 +71,18 @@ export class AppComponent implements OnInit, OnDestroy {
         hasBackdrop: true,
       });
 
-    const swipeHelper = new SwipeHelper();
+    const elBottomSheetContainer: Element = (<any>bottomSheet.containerInstance)._elementRef.nativeElement;
+
+    const swipeHelper = new SwipeHelper({
+      condition(ev: TouchEvent) {
+        return elBottomSheetContainer.scrollTop === 0;
+      }
+    });
+    swipeHelper.register(elBottomSheetContainer);
     swipeHelper.onSwiped = direction => {
       if (direction === 'down')
         bottomSheet.dismiss();
     };
-
-    const elBottomSheetContainer: Element = (<any>bottomSheet.containerInstance)._elementRef.nativeElement;
-
-    elBottomSheetContainer.addEventListener('touchstart', touchEventCallback);
-    elBottomSheetContainer.addEventListener('touchmove', touchEventCallback);
-
-    function touchEventCallback(ev: Event) {
-
-      if (elBottomSheetContainer.scrollTop === 0)
-        swipeHelper.handleTouchEvent(<TouchEvent>ev);
-    }
 
     bottomSheet.afterOpened().subscribe(() => {
       document.documentElement.style.overscrollBehavior = 'none';
@@ -94,8 +90,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     bottomSheet.afterDismissed().subscribe(() => {
       document.documentElement.style.overscrollBehavior = '';
-      elBottomSheetContainer.removeEventListener('touchstart', touchEventCallback);
-      elBottomSheetContainer.removeEventListener('touchmove', touchEventCallback);
+      swipeHelper.unregister(elBottomSheetContainer);
     });
   }
 

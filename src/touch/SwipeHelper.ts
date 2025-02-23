@@ -6,24 +6,64 @@ export interface SwipeInfo {
     distance: number;
 }
 
+export interface SwipeHelperOptions {
+    condition?(ev: TouchEvent): boolean;
+}
+
 export class SwipeHelper {
+    private readonly _handlerObject: EventListenerObject;
+    private readonly _condition: (ev: TouchEvent) => boolean = () => true;
+
+    private _swipeInfo: SwipeInfo | null = null;
+
     swipeDistanceTreshold = 60;
-    swipeInfo: SwipeInfo | null = null;
     onSwiped?: (direction: OrtogonalDirection) => void;
+
+    constructor(options: SwipeHelperOptions | null = null) {
+        this._handlerObject = {
+            handleEvent: (object: Event) => {
+                this.handleTouchEvent(<TouchEvent>object);
+            },
+        };
+
+        if (options) {
+            if (options.condition)
+                this._condition = options.condition;
+        }
+    }
+
+    register(element: Element) {
+        element.addEventListener('touchstart', this._handlerObject);
+        element.addEventListener('touchmove', this._handlerObject);
+        element.addEventListener('touchend', this._handlerObject);
+        element.addEventListener('touchcancel', this._handlerObject);
+    }
+
+    unregister(element: Element) {
+        element.removeEventListener('touchstart', this._handlerObject);
+        element.removeEventListener('touchmove', this._handlerObject);
+        element.removeEventListener('touchend', this._handlerObject);
+        element.removeEventListener('touchcancel', this._handlerObject);
+    }
 
     handleTouchEvent(ev: TouchEvent) {
         const { type, changedTouches } = ev;
         const { clientX: x, clientY: y } = changedTouches[0];
 
         if (type === 'touchstart') {
-            this.swipeInfo = {
-                start: [x, y],
-                direction: null,
-                distance: 0,
-            };
+            if (this._condition(ev)) {
+                this._swipeInfo = {
+                    start: [x, y],
+                    direction: null,
+                    distance: 0,
+                };
+            }
         }
-        else if (type === 'touchmove' && this.swipeInfo) {
-            const [x0, y0] = this.swipeInfo.start;
+        else if (type === 'touchend' || type === 'touchcancel') {
+            this._swipeInfo = null;
+        }
+        else if (type === 'touchmove' && this._swipeInfo) {
+            const [x0, y0] = this._swipeInfo.start;
             const delta_x = x - x0;
             const delta_y = y0 - y;
 
@@ -47,20 +87,20 @@ export class SwipeHelper {
                 }
             }
 
-            if (distance < this.swipeInfo.distance) {
+            if (distance < this._swipeInfo.distance) {
                 // distance is smaller
-                this.swipeInfo = null;
+                this._swipeInfo = null;
             } else {
-                this.swipeInfo.distance = distance;
+                this._swipeInfo.distance = distance;
 
-                if (this.swipeInfo.direction === null) {
+                if (this._swipeInfo.direction === null) {
                     // initial movement
-                    this.swipeInfo.direction = <any>direction;
-                } else if (this.swipeInfo.direction !== direction) {
+                    this._swipeInfo.direction = <any>direction;
+                } else if (this._swipeInfo.direction !== direction) {
                     // direction changed
-                    this.swipeInfo = null;
+                    this._swipeInfo = null;
                 } else if (distance > this.swipeDistanceTreshold) {
-                    this.swipeInfo = null;
+                    this._swipeInfo = null;
                     this.onSwiped?.call(this, direction);
                 }
             }
