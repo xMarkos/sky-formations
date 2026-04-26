@@ -15,6 +15,10 @@ import { FigurePickerComponent, FigurePickerContext } from "./figure-picker/figu
 import { FormationProviderService } from './formation-provider.service';
 import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence/sequence.component";
 
+// Wakelock set to 45 minutes (i.e. 15 minute session ×2 + extra for delays)
+const WakelockDuration = 2700000;
+// const WakelockDuration = 20000;
+
 @Component({
   selector: 'sky-root',
   encapsulation: ViewEncapsulation.ShadowDom,
@@ -48,9 +52,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     document.removeEventListener('fullscreenchange', this.handleFullScreenChange);
+
+    // Clear timer and wakelock; Note that handleWakeLockReleased() is called on release and clears both.
+    if (this._wakelockSentinel)
+      this._wakelockSentinel.release();
   }
 
-  // card picking
+  // Card picking
   @ViewChild('picker')
   pickerRef!: TemplateRef<any>;
 
@@ -130,19 +138,83 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
-  private handleFullScreenChange(ev: Event | null = null) {
+  private async handleFullScreenChange(ev: Event | null = null) {
     this._fullScreen = document.fullscreenElement != null;
+
+    if (this._fullScreen) {
+      // Note: wakelock cannot be automatically requested here as it must come from user action.
+    } else if (this._wakelockSentinel) {
+      await this._wakelockSentinel.release();
+    }
   }
+
+  // Fullscreen and wakelock
+  private _wakelockSentinel: WakeLockSentinel | null = null;
+  get wakelockRequested() {
+    return !!(this._wakelockSentinel && !this._wakelockSentinel.released);
+  }
+
+  private _wakelockTimer: number = 0;
 
   async handleFullScreenRequest(enabled: boolean) {
     if (enabled) {
       this.editing = false;
+
+      await this.requestWakeLock();
 
       await document.documentElement.requestFullscreen({
         navigationUI: 'hide',
       });
     } else if (this.fullScreen) {
       await document.exitFullscreen();
+    }
+  }
+
+  private async requestWakeLock() {
+    if (this._wakelockSentinel != null && !this._wakelockSentinel.released)
+      return;
+
+    navigator.permissions.query({ name: 'screen-wake-lock' }).then((permissionStatus) => {
+      console.log(`Wake lock permission state: ${permissionStatus.state}`);
+
+      permissionStatus.onchange = () => {
+        console.log(`Permission changed to: ${permissionStatus.state}`);
+      };
+    });
+
+    try {
+      this._wakelockSentinel = await navigator.wakeLock.request('screen');
+    } catch (e) {
+      // It can fail for various reasons like low battery or stubborn browsers not allowing it at all (like Opera on Android)
+      console.error('Could not acquire wakelock', e);
+      return;
+    }
+
+    this._wakelockSentinel.addEventListener('release', () => this.handleWakeLockReleased());
+
+    // Disable wakelock in specified time
+    if (this._wakelockTimer)
+      clearTimeout(this._wakelockTimer);
+
+    this._wakelockTimer = setTimeout(() => {
+      this._wakelockTimer = 0;
+
+      if (this._wakelockSentinel)
+        this._wakelockSentinel.release();
+    }, WakelockDuration);
+
+    console.log('Wake lock requested');
+  }
+
+  private handleWakeLockReleased() {
+    if (this._wakelockSentinel != null && this._wakelockSentinel.released) {
+      this._wakelockSentinel = null;
+      console.log('Wake lock released');
+    }
+
+    if (this._wakelockTimer) {
+      clearTimeout(this._wakelockTimer);
+      this._wakelockTimer = 0;
     }
   }
 }
