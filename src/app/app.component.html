@@ -13,7 +13,7 @@
 
 @if(fullScreenAvailable){
 @if(fullScreen) {
-<mat-icon svgIcon="fullscreen-exit" class="icon-fullscreen" (click)="handleFullScreenRequest(false)" />
+<mat-icon svgIcon="fullscreen-exit" class="icon-fullscreen" [class.highlight]="wakelockRequested" (click)="handleFullScreenRequest(false)" />
 }
 @else {
 <mat-icon svgIcon="fullscreen-enter" class="icon-fullscreen" (click)="handleFullScreenRequest(true)" />
@@ -23,10 +23,10 @@
 @if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
     @for(sequence of sequences; track $index) {
-    <sky-sequence [minimal]="minimal" [figures]="sequence.figures" [showSequenceBadges]="true"
-        [editing]="editing" [compress]="compress" (cardAdding)="openPicker($index)"
-        (cardMoving)="cardMoving($index, $event)" (cardRemoving)="cardRemoving($index, $event)"
-        (cardClick)="openLightbox($event)" (cardSwapping)="cardSwapping($index, $event)" />
+    <sky-sequence [minimal]="minimal" [figures]="sequence.figures" [showSequenceBadges]="true" [editing]="editing"
+        [compress]="compress" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
+        (cardRemoving)="cardRemoving($index, $event)" (cardClick)="openLightbox($event)"
+        (cardSwapping)="cardSwapping($index, $event)" />
     }
 
     @if(editing && (!sequences.length || sequences[sequences.length - 1].figures.length > 0)) {

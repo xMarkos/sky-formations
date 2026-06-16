@@ -138,6 +138,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Fullscreen and wakelock
   private async handleFullScreenChange(ev: Event | null = null) {
     this._fullScreen = document.fullscreenElement != null;
 
@@ -148,13 +149,12 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Fullscreen and wakelock
   private _wakelockSentinel: WakeLockSentinel | null = null;
+  private _wakelockTimer: number = 0;
+
   get wakelockRequested() {
     return !!(this._wakelockSentinel && !this._wakelockSentinel.released);
   }
-
-  private _wakelockTimer: number = 0;
 
   async handleFullScreenRequest(enabled: boolean) {
     if (enabled) {

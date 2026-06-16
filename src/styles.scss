@@ -16,4 +16,5 @@ body {
     --text-color: black;
     --label-text-color: var(--text-color);
     --label-background-color: #{rgba($color: black, $alpha: 0.15)};
+    --label-background-highlighted-color: #{rgba($color: green, $alpha: 0.15)};
 }

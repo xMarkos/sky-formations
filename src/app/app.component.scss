@@ -28,6 +28,10 @@ mat-icon.icon-fullscreen {
     z-index: 10;
 }
 
+mat-icon.icon-fullscreen.highlight {
+    background-color: var(--label-background-highlighted-color);
+}
+
 mat-spinner {
     position: fixed;
     left: 50%;
