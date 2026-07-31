@@ -1,30 +1,7 @@
 import { app, HttpRequest, HttpResponseInit, InvocationContext } from "@azure/functions";
 import { db, generateId, stripEntity } from '../cosmos';
 import { mapArray } from "../typeUtils";
-
-interface JumpPlanData {
-    jumps: Jump[];
-}
-
-interface CreateJumpPlanRequest extends JumpPlanData {
-}
-
-interface UpdateJumpPlanRequest extends JumpPlanData {
-}
-
-export interface JumpPlan extends JumpPlanData {
-    id: string;
-    owner?: string;
-}
-
-export interface Jump {
-    figures: Figure[];
-}
-
-export interface Figure {
-    pool: string;
-    figure: string;
-}
+import { JumpPlan, CreateJumpPlanRequest, UpdateJumpPlanRequest } from "../models";
 
 app.get('getJumpPlan', {
     route: 'plans/{id}',

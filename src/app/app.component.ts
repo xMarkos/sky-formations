@@ -1,14 +1,18 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatMiniFabButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterOutlet } from '@angular/router';
 import * as rxjs from 'rxjs';
+import { JumpPlan } from '../../api/src/models';
 import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
 import { FigurePickerComponent, FigurePickerContext } from "./figure-picker/figure-picker.component";
@@ -18,8 +22,8 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence
 @Component({
   selector: 'sky-root',
   encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
-    FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
+  imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule, FormsModule, AsyncPipe,
+    FigurePickerComponent, MatProgressSpinnerModule, MatIcon, MatMiniFabButton, MatTooltip],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -36,7 +40,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   initializing$: rxjs.Observable<boolean>;
 
-  constructor(public state: AppStateService, private bottomSheet: MatBottomSheet, private lightbox: MatDialog, private formationProvider: FormationProviderService) {
+  constructor(
+    public state: AppStateService,
+    private bottomSheet: MatBottomSheet,
+    private lightbox: MatDialog,
+    private formationProvider: FormationProviderService,
+    private http: HttpClient) {
+
     this.initializing$ = state.initializing$;
     this.handleFullScreenChange = this.handleFullScreenChange.bind(this);
   }
@@ -144,5 +154,46 @@ export class AppComponent implements OnInit, OnDestroy {
     } else if (this.fullScreen) {
       await document.exitFullscreen();
     }
+  }
+
+  planIsInCloud: boolean = false;
+  planIsReadonly: boolean = false;
+  planUploadCount: number = 0;
+  planUploadFinishedIcon: string | null = null;
+
+  handleUploadClick(createNew: boolean) {
+    if (this.planUploadCount > 0)
+      return;
+
+    this.http.request<JumpPlan>('POST', 'api/plans', {
+      body: {},
+      observe: 'events',
+    })
+      .pipe(
+        rxjs.tap({
+          next: event => {
+            if (event.type === HttpEventType.Sent) {
+              this.planUploadCount++;
+              this.planUploadFinishedIcon = 'working';
+            }
+            else if (event.type === HttpEventType.Response) {
+              this.planUploadFinishedIcon = 'sync-done';
+              setTimeout(() => this.planUploadFinishedIcon = null, 2000);
+
+              if (event.body) {
+                const plan: JumpPlan = event.body;
+
+              }
+            }
+          },
+          error: event => {
+            this.planUploadFinishedIcon = 'sync-error';
+            setTimeout(() => this.planUploadFinishedIcon = null, 2000);
+          },
+          complete() { },
+        }),
+        rxjs.finalize(() => this.planUploadCount--),
+      )
+      .subscribe();
   }
 }

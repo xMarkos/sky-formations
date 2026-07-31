@@ -16,14 +16,29 @@ export function provideIcons() {
         const registry = inject(MatIconRegistry);
         const sanitizer = inject(DomSanitizer);
 
-        registry.addSvgIconLiteral('drag-handle', sanitizer.bypassSecurityTrustHtml(DRAG_HANDLE_ICON));
-        registry.addSvgIcon('add-new', sanitizer.bypassSecurityTrustResourceUrl('icons/add-cloud.svg'));
-        registry.addSvgIcon('swap-alt', sanitizer.bypassSecurityTrustResourceUrl('icons/alt-swap.svg'));
-        registry.addSvgIcon('swap', sanitizer.bypassSecurityTrustResourceUrl('icons/swap.svg'));
-        registry.addSvgIcon('swap-ab', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-ab.svg'));
-        registry.addSvgIcon('swap-horizontal', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-horizontal.svg'));
-        registry.addSvgIcon('delete', sanitizer.bypassSecurityTrustResourceUrl('icons/delete-trashcan.svg'));
-        registry.addSvgIcon('fullscreen-enter', sanitizer.bypassSecurityTrustResourceUrl('icons/fullscreen-enter.svg'));
-        registry.addSvgIcon('fullscreen-exit', sanitizer.bypassSecurityTrustResourceUrl('icons/fullscreen-exit.svg'));
+        addIconLiteral('drag-handle', DRAG_HANDLE_ICON);
+        addIcon('add-new', 'icons/add-cloud.svg');
+        addIcon('swap-alt', 'icons/alt-swap.svg');
+        addIcon('swap', 'icons/swap.svg');
+        addIcon('swap-ab', 'icons/swap-ab.svg');
+        addIcon('swap-horizontal', 'icons/swap-horizontal.svg');
+        addIcon('delete', 'icons/delete-trashcan.svg');
+        addIcon('fullscreen-enter', 'icons/fullscreen-enter.svg');
+        addIcon('fullscreen-exit', 'icons/fullscreen-exit.svg');
+        addIcon('download', 'icons/cloud-download.svg');
+        addIcon('upload', 'icons/cloud-upload.svg');
+        addIcon('upload-locked', 'icons/cloud-lock.svg');
+        addIcon('sync-done', 'icons/cloud-done.svg');
+        addIcon('sync-error', 'icons/cloud-error.svg');
+        addIcon('copy', 'icons/copy-content.svg');
+        addIcon('working', 'icons/blocks-shuffle-3-css.svg');
+
+        function addIcon(iconName: string, url: string) {
+            registry.addSvgIcon(iconName, sanitizer.bypassSecurityTrustResourceUrl(url));
+        }
+
+        function addIconLiteral(iconName: string, markup: string) {
+            registry.addSvgIconLiteral(iconName, sanitizer.bypassSecurityTrustHtml(markup));
+        }
     })
 }

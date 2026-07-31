@@ -8,10 +8,32 @@
     <mat-slide-toggle [(ngModel)]="minimal" labelPosition="before">Minimal view</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="compress" labelPosition="before">Compress</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="editing" labelPosition="before">Edit</mat-slide-toggle>
+
+    @if(editing) {
+    <div>
+        @if(planIsReadonly) {
+        <button mat-mini-fab matTooltip="Upload locked" disabledInteractive="true">
+            <mat-icon svgIcon="upload-locked" />
+        </button>
+        }
+        @else {
+        <button mat-mini-fab matTooltip="Upload" [disabledInteractive]="planUploadCount > 0"
+            (click)="handleUploadClick(false)">
+            <mat-icon [svgIcon]="planUploadFinishedIcon ?? 'upload'" />
+        </button>
+        }
+
+        @if(planIsInCloud) {
+        <button mat-mini-fab matTooltip="Copy to new URL" (click)="handleUploadClick(true)">
+            <mat-icon svgIcon="copy" />
+        </button>
+        }
+    </div>
+    }
 </div>
 }
 
-@if(fullScreenAvailable){
+@if(fullScreenAvailable) {
 @if(fullScreen) {
 <mat-icon svgIcon="fullscreen-exit" class="icon-fullscreen" (click)="handleFullScreenRequest(false)" />
 }
@@ -23,10 +45,10 @@
 @if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
     @for(sequence of sequences; track $index) {
-    <sky-sequence [minimal]="minimal" [figures]="sequence.figures" [showSequenceBadges]="true"
-        [editing]="editing" [compress]="compress" (cardAdding)="openPicker($index)"
-        (cardMoving)="cardMoving($index, $event)" (cardRemoving)="cardRemoving($index, $event)"
-        (cardClick)="openLightbox($event)" (cardSwapping)="cardSwapping($index, $event)" />
+    <sky-sequence [minimal]="minimal" [figures]="sequence.figures" [showSequenceBadges]="true" [editing]="editing"
+        [compress]="compress" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
+        (cardRemoving)="cardRemoving($index, $event)" (cardClick)="openLightbox($event)"
+        (cardSwapping)="cardSwapping($index, $event)" />
     }
 
     @if(editing && (!sequences.length || sequences[sequences.length - 1].figures.length > 0)) {

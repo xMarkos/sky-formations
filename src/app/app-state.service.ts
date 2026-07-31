@@ -1,8 +1,9 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, forkJoin } from 'rxjs';
+import { BehaviorSubject, Observable, forkJoin, map, tap } from 'rxjs';
 import { FormationProviderService } from './formation-provider.service';
 import { SequenceDecoder } from './sequence-decoder';
+import { ActivatedRoute, Router } from '@angular/router';
 
 export interface Figure {
   pool: string;
@@ -28,7 +29,7 @@ export class AppStateService {
   private readonly sequences = new BehaviorSubject<Sequence[]>([]);
   public readonly sequences$: Observable<Sequence[]> = this.sequences.asObservable();
 
-  constructor(private formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
+  constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder, router: Router) {
     forkJoin([
       formationProvider.load('definitions/fs4.yaml'),
       formationProvider.load('definitions/fs8.yaml'),
@@ -38,6 +39,22 @@ export class AppStateService {
 
     addEventListener('hashchange', ev => this.handleHashChange(ev.newURL));
     this.handleHashChange(window.location.hash);
+
+    router.events.subscribe(event => {
+      console.log('router.events fired', event);
+    });
+
+    // route.fragment.subscribe(value => {
+    //   console.log('route.fragment changed:', value);
+    // });
+
+    // route.paramMap
+    //   .pipe(
+    //     map(params => params.get(':id')),
+    //   )
+    //   .subscribe(id => {
+    //     console.log('route.params.id changed:', id);
+    //   });
   }
 
   private handleHashChange(url: string) {
@@ -73,13 +90,31 @@ export class AppStateService {
     });
   }
 
-  addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replace = true): void {
+  setSequences(figures: Figure[][]) {
+    const sequences: Sequence[] = [];
+
+    for (const figures1 of figures) {
+      sequences.push({
+        name: `Round ${sequences.length + 1}`,
+        figures: figures1,
+      });
+    }
+
+    this.sequences.next(sequences);
+    this.updateUrl(sequences);
+  }
+
+  setSequence(figures: Figure[], sequenceIdx: number) {
+    this.addFigures(figures, sequenceIdx, 0, Infinity);
+  }
+
+  addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replaceCount = 1): void {
     this.updateSequence(sequenceIdx, sequence => {
       let result = [...sequence.figures];
       if (cardIdx === -1)
         cardIdx = result.length;
 
-      result.splice(cardIdx, replace ? 1 : 0, ...figures);
+      result.splice(cardIdx, replaceCount, ...figures);
 
       return {
         ...sequence,
@@ -115,7 +150,10 @@ export class AppStateService {
     }
 
     this.sequences.next(sequences);
+    this.updateUrl(sequences);
+  }
 
+  private updateUrl(sequences: Sequence[]) {
     const sequenceString = this.encodeSequenceString(sequences);
     history.replaceState({}, '', '#' + (sequenceString ?? ''));
   }
