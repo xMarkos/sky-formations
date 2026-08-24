@@ -29,12 +29,10 @@ export class AppStateService {
   public readonly sequences$: Observable<Sequence[]> = this.sequences.asObservable();
 
   constructor(private formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
-    forkJoin([
-      formationProvider.load('definitions/fs4.yaml'),
-      formationProvider.load('definitions/fs8.yaml'),
-    ]).subscribe(_ => {
-      this.initializing.next(false);
-    });
+    formationProvider.load(['definitions/fs4.yaml', 'definitions/fs8.yaml'])
+      .subscribe(_ => {
+        this.initializing.next(false);
+      });
 
     addEventListener('hashchange', ev => this.handleHashChange(ev.newURL));
     this.handleHashChange(window.location.hash);

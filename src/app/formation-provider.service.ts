@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { map, Observable, share } from 'rxjs';
+import { forkJoin, map, Observable, share } from 'rxjs';
 
 export type FormationPoolId = string;
 export type FigureId = string;
@@ -76,28 +76,60 @@ export class FormationProviderService {
     return this._formationPools;
   }
 
-  getPool(pool: FormationPoolId): FormationPool | null {
-    return this._formationPools.get(pool) ?? null;
+  getPool(id: FormationPoolId): FormationPool | null {
+    return this._formationPools.get(id) ?? null;
   }
 
-  getPoolGroups(pool: FormationPoolId): FormationPoolGroup[] | null {
-    return this.getPool(pool)?.pools ?? null;
+  setPool(id: FormationPoolId, pool?: FormationPool) {
+    if (pool) {
+      this._formationPools.set(id, pool)
+    }
+    else {
+      this._formationPools.delete(id);
+    }
   }
 
-  getFigure(pool: FormationPoolId, shape: FigureId): FigureDescriptor {
-    const selectedPool = this.getPool(pool);
+  getPoolGroups(id: FormationPoolId): FormationPoolGroup[] | null {
+    return this.getPool(id)?.pools ?? null;
+  }
+
+  getFigure(id: FormationPoolId, shape: FigureId): FigureDescriptor {
+    const selectedPool = this.getPool(id);
     if (!selectedPool)
-      throw Error(`Pool '${pool}' does not exist.`);
+      throw Error(`Pool '${id}' does not exist.`);
 
     const selectedShape = selectedPool.figures.get(shape);
     if (!selectedShape)
-      throw Error(`Shape '${shape}' does not exist in pool '${pool}'.`);
+      throw Error(`Shape '${shape}' does not exist in pool '${id}'.`);
 
     return selectedShape;
   }
 
-  load(url: string, mapAs?: string): Observable<FormationPool | null> {
-    const request$ = this.client.get<FormationPoolDto>(url, { observe: 'response', responseType: 'json' })
+  load(url: string, options?: { mapAs?: FormationPoolId, load?: boolean }): Observable<FormationPool | null>;
+  load(urls: string[], options?: { load?: boolean }): Observable<(FormationPool | null)[]>;
+  load(url: string[] | string, options?: { mapAs?: FormationPoolId, load?: boolean }): Observable<(FormationPool | null)[] | FormationPool | null> {
+    let { mapAs, load = true } = options ?? {};
+
+    if (Array.isArray(url)) {
+      // load:false is intentionally passed, because we want to prevent a race condition and want to load the pools in the order they were requested.
+      const result$ = forkJoin(url.map(url => this.load(url, { load: false })));
+
+      if (load) {
+        result$.subscribe(pools => {
+          for (const pool of pools) {
+            if (!pool)
+              continue;
+
+            this.setPool(pool.id, pool);
+            console.log('Loaded pool', pool.id, pool);
+          }
+        });
+      }
+
+      return result$;
+    }
+
+    const result$ = this.client.get<FormationPoolDto>(url, { observe: 'response', responseType: 'json' })
       .pipe(
         map(response => response.body),
         map(poolDto => {
@@ -165,16 +197,17 @@ export class FormationProviderService {
         share(),
       );
 
-    request$.subscribe(async pool => {
-      if (!pool)
-        return;
+    if (load) {
+      result$.subscribe(pool => {
+        if (!pool)
+          return;
 
-      this._formationPools.set(pool.id, pool);
+        this.setPool(pool.id, pool);
+        console.log('Loaded pool', pool.id, pool);
+      });
+    }
 
-      console.log('Loaded pool', mapAs, pool);
-    });
-
-    return request$;
+    return result$;
   }
 }
 
