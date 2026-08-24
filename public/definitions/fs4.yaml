@@ -3,7 +3,7 @@ name: FS 4-way
 baseUrl: img/fs4/8bpp/
 pools:
   - id: RRR
-    name: Rookie
+    name: Randoms
     figures: [A, B, C, D, E, F, G, H, J, K, L, M, N, O, P, Q]
   - id: Blocks
     name: Blocks
@@ -12,7 +12,7 @@ pools:
     name: A
     figures: [2, 4, 6, 7, 8, 9, 19, 21]
   - id: AA
-    name: AA/Junior
+    name: AA
     figures: [1, 11, 13, 14, 15, 18, 20, 22]
   - id: AAA
     name: AAA
