@@ -218,14 +218,15 @@ interface FigureConversionContext {
   readonly url: string,
 }
 
-function convertAlt({ figure, url }: FigureConversionContext) {
+function convertAlt({ figure, url, pool }: FigureConversionContext) {
   if (figure.alt == null)
     return [];
 
-  let result = ensureArray(figure.alt);
+  let result = ensureArray(figure.alt).map(x => `${x}`);
 
   if (result.length) {
-    if (result.some(x => x == null))
+    // Note that y.id == x type coercion is intentional, because x is string, but y.id could be either string or number (due to yaml parsing of unquoted strings)
+    if (result.some(x => x == null || !pool.figures.some(y => y.id == x)))
       console.warn('Pool definition contains invalid alt reference; pool: %s, figure: %s, alt: %O', url, figure.id, figure.alt);
 
     const containsSelf = result.some(x => x == figure.id);
