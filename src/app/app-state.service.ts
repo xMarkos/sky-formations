@@ -29,7 +29,7 @@ export class AppStateService {
   public readonly sequences$: Observable<Sequence[]> = this.sequences.asObservable();
 
   constructor(private formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
-    formationProvider.load(['definitions/fs4.yaml', 'definitions/fs8.yaml'])
+    formationProvider.load(['definitions/fs4.yaml', 'definitions/fs8.yaml', 'definitions/fs2.yaml'])
       .subscribe(_ => {
         this.initializing.next(false);
       });
