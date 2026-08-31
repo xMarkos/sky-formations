@@ -11,30 +11,42 @@ export const SYSTEM_FIGURE_SPACER = 'spacer';
 
 const KEY_ENABLED_POOLS = 'pools.enabled';
 
-interface FigureDescriptorDto {
-  id: FigureId;
-  name?: string;
-  badge?: boolean | string;
-  src: string | string[];
-  compress?: number | number[];
-  alt?: string | string[];
-};
+const FormationPoolDto = z.object({
+  id: z.coerce.string(),
+  name: z.string(),
+  baseUrl: z.string().optional(),
+  styles: z.object({
+    card: z.string().optional(),
+    sequence: z.string().optional(),
+  }).optional(),
+  badges: z.boolean().default(false),
+  get pools() { return z.array(FormationPoolGroupDto).optional(); },
+  get figures() { return z.array(FigureDescriptorDto) },
+});
 
-interface FormationPoolDto {
-  id: FormationPoolId;
-  name: string;
-  baseUrl?: string;
-  styles?: { card?: string; sequence?: string };
-  badges?: boolean,
-  pools?: FormationPoolGroupDto[];
-  figures: FigureDescriptorDto[];
+const FormationPoolGroupDto = z.object({
+  id: z.coerce.string(),
+  name: z.string().optional(),
+  figures: z.array(z.coerce.string()),
+});
+
+const FigureDescriptorDto = z.object({
+  id: z.coerce.string(),
+  name: z.string().optional(),
+  badge: z.union([z.boolean(), z.coerce.string()]).optional(),
+  src: singleOrArray(z.string()),
+  compress: singleOrArray(z.number()).optional(),
+  alt: singleOrArray(z.coerce.string()).optional(),
+});
+
+function singleOrArray<T extends z.ZodType>(t: T) {
+  return z.union([z.array(t), t])
+    .transform((x): z.infer<T>[] => Array.isArray(x) ? x : [x]);
 }
 
-interface FormationPoolGroupDto {
-  id: string | number;
-  name?: string;
-  figures: string[];
-}
+type FormationPoolDto = z.infer<typeof FormationPoolDto>;
+type FormationPoolGroupDto = z.infer<typeof FormationPoolGroupDto>;
+type FigureDescriptorDto = z.infer<typeof FigureDescriptorDto>;
 
 export interface FigureDescriptor {
   id: FigureId;
@@ -65,7 +77,7 @@ export interface FormationPoolGroup {
   figures: FigureDescriptor[];
 }
 
-const EnabledPoolsSchema = z.codec(
+const EnabledPools = z.codec(
   z.array(z.string()),
   z.set(z.string()),
   {
@@ -74,7 +86,7 @@ const EnabledPoolsSchema = z.codec(
   }
 );
 
-type EnabledPools = z.infer<typeof EnabledPoolsSchema>;
+type EnabledPools = z.infer<typeof EnabledPools>;
 
 @Injectable({
   providedIn: 'root',
@@ -94,7 +106,7 @@ export class FormationProviderService {
   }
 
   private initEnabledPools(defaultValue: string[]) {
-    const result = EnabledPoolsSchema.safeParse(JSON.parse(localStorage.getItem(KEY_ENABLED_POOLS)!));
+    const result = EnabledPools.safeParse(JSON.parse(localStorage.getItem(KEY_ENABLED_POOLS)!));
     if (result.success) {
       return result.data;
     }
@@ -105,8 +117,7 @@ export class FormationProviderService {
   }
 
   private persistEnabledPools() {
-    const json = JSON.stringify(EnabledPoolsSchema.encode(this._enabledPools));
-    console.log('==', json);
+    const json = JSON.stringify(EnabledPools.encode(this._enabledPools));
     localStorage.setItem(KEY_ENABLED_POOLS, json);
   }
 
@@ -188,19 +199,20 @@ export class FormationProviderService {
           if (!poolDto)
             return null;
 
+          poolDto = FormationPoolDto.decode(poolDto);
+
           const result: Map<FigureId, FigureDescriptor> = new Map();
 
           for (const item of poolDto.figures) {
-            const id = `${item.id}`;
             const itemContext = <FigureConversionContext>{
               pool: poolDto,
               figure: item,
               url,
-              figureId: id,
+              figureId: item.id,
             };
 
-            result.set(id, {
-              id: id,
+            result.set(item.id, {
+              id: item.id,
               name: item.name,
               badge: convertBadge(itemContext),
               src: convertSrc(itemContext),
@@ -271,25 +283,22 @@ interface FigureConversionContext {
 }
 
 function convertAlt({ figure, url, pool }: FigureConversionContext) {
-  if (figure.alt == null)
+  if (figure.alt == null || !figure.alt.length)
     return [];
 
-  let result = ensureArray(figure.alt).map(x => `${x}`);
+  let result = figure.alt;
 
-  if (result.length) {
-    // Note that y.id == x type coercion is intentional, because x is string, but y.id could be either string or number (due to yaml parsing of unquoted strings)
-    if (result.some(x => x == null || !pool.figures.some(y => y.id == x)))
-      console.warn('Pool definition contains invalid alt reference; pool: %s, figure: %s, alt: %O', url, figure.id, figure.alt);
+  if (result.some(x => x == null || !pool.figures.some(y => y.id === x)))
+    console.warn('Pool definition contains invalid alt reference; pool: %s, figure: %s, alt: %O', url, figure.id, figure.alt);
 
-    const containsSelf = result.some(x => x == figure.id);
+  const containsSelf = result.some(x => x == figure.id);
 
-    // Add self to the list of alts (only if other alts exist).
-    // Self will only ever be contained with other alts. If only self was specified, alts are removed.
-    if (result.length === 1 && containsSelf) {
-      result = [];
-    } else if (!containsSelf) {
-      result.push(figure.id);
-    }
+  // Add self to the list of alts (only if other alts exist).
+  // Self will only ever be contained with other alts. If only self was specified, alts are removed.
+  if (result.length === 1 && containsSelf) {
+    result = [];
+  } else if (!containsSelf) {
+    result.push(figure.id);
   }
 
   return result;
@@ -322,11 +331,10 @@ function convertCompress({ figure, url }: FigureConversionContext) {
   if (figure.compress == null)
     return [];
 
-  let compress = ensureArray(figure.compress);
   let result: number[] = [];
 
   let hasError = false;
-  for (const id of compress) {
+  for (const id of figure.compress) {
     if (typeof id !== 'number' || id < 0 || id >= figure.src.length) {
       hasError = true;
       continue;
@@ -347,20 +355,8 @@ function convertSrc({ pool, figure, url }: FigureConversionContext) {
     return null!;
   }
 
-  const result = ensureArray(figure.src);
-
   if (!pool.baseUrl)
-    return result;
+    return figure.src;
 
-  return result.map(x => pool.baseUrl + x);
-}
-
-function ensureArray<T>(value: T[] | T | undefined | null): T[] {
-  if (Array.isArray(value))
-    return value;
-
-  if (value == null)
-    return [];
-
-  return [value];
+  return figure.src.map(x => pool.baseUrl + x);
 }
