@@ -1,12 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { forkJoin, map, Observable, share } from 'rxjs';
+import { z } from 'zod';
 
 export type FormationPoolId = string;
 export type FigureId = string;
 
 export const POOL_SYSTEM = 'SYSTEM';
 export const SYSTEM_FIGURE_SPACER = 'spacer';
+
+const KEY_ENABLED_POOLS = 'pools.enabled';
 
 interface FigureDescriptorDto {
   id: FigureId;
@@ -62,6 +65,17 @@ export interface FormationPoolGroup {
   figures: FigureDescriptor[];
 }
 
+const EnabledPoolsSchema = z.codec(
+  z.array(z.string()),
+  z.set(z.string()),
+  {
+    decode: (arr) => new Set(arr),
+    encode: (set) => Array.from(set),
+  }
+);
+
+type EnabledPools = z.infer<typeof EnabledPoolsSchema>;
+
 @Injectable({
   providedIn: 'root',
   deps: [],
@@ -69,8 +83,46 @@ export interface FormationPoolGroup {
 export class FormationProviderService {
 
   private _formationPools = new Map<FormationPoolId, FormationPool>();
+  private _enabledPools: EnabledPools;
 
-  constructor(private client: HttpClient) { }
+  public get enabledPools(): ReadonlySet<string> {
+    return this._enabledPools;
+  }
+
+  constructor(private client: HttpClient) {
+    this._enabledPools = this.initEnabledPools(['fs4', 'fs8']);
+  }
+
+  private initEnabledPools(defaultValue: string[]) {
+    const result = EnabledPoolsSchema.safeParse(JSON.parse(localStorage.getItem(KEY_ENABLED_POOLS)!));
+    if (result.success) {
+      return result.data;
+    }
+    else {
+      console.warn('Parse KEY_ENABLED_POOLS failed', result.error);
+      return new Set(defaultValue);
+    }
+  }
+
+  private persistEnabledPools() {
+    const json = JSON.stringify(EnabledPoolsSchema.encode(this._enabledPools));
+    console.log('==', json);
+    localStorage.setItem(KEY_ENABLED_POOLS, json);
+  }
+
+  isPoolEnabled(id: FormationPoolId) {
+    return this._enabledPools.has(id);
+  }
+
+  enablePool(id: FormationPoolId) {
+    this._enabledPools.add(id);
+    this.persistEnabledPools();
+  }
+
+  disablePool(id: FormationPoolId) {
+    this._enabledPools.delete(id);
+    this.persistEnabledPools();
+  }
 
   getPools(): FormationPools {
     return this._formationPools;

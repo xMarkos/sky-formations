@@ -16,14 +16,23 @@ export function provideIcons() {
         const registry = inject(MatIconRegistry);
         const sanitizer = inject(DomSanitizer);
 
-        registry.addSvgIconLiteral('drag-handle', sanitizer.bypassSecurityTrustHtml(DRAG_HANDLE_ICON));
-        registry.addSvgIcon('add-new', sanitizer.bypassSecurityTrustResourceUrl('icons/add-cloud.svg'));
-        registry.addSvgIcon('swap-alt', sanitizer.bypassSecurityTrustResourceUrl('icons/alt-swap.svg'));
-        registry.addSvgIcon('swap', sanitizer.bypassSecurityTrustResourceUrl('icons/swap.svg'));
-        registry.addSvgIcon('swap-ab', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-ab.svg'));
-        registry.addSvgIcon('swap-horizontal', sanitizer.bypassSecurityTrustResourceUrl('icons/swap-horizontal.svg'));
-        registry.addSvgIcon('delete', sanitizer.bypassSecurityTrustResourceUrl('icons/delete-trashcan.svg'));
-        registry.addSvgIcon('fullscreen-enter', sanitizer.bypassSecurityTrustResourceUrl('icons/fullscreen-enter.svg'));
-        registry.addSvgIcon('fullscreen-exit', sanitizer.bypassSecurityTrustResourceUrl('icons/fullscreen-exit.svg'));
+        addSvgIconLiteral('drag-handle', DRAG_HANDLE_ICON);
+        addSvgIcon('add-new', 'icons/add-cloud.svg');
+        addSvgIcon('swap-alt', 'icons/alt-swap.svg');
+        addSvgIcon('swap', 'icons/swap.svg');
+        addSvgIcon('swap-ab', 'icons/swap-ab.svg');
+        addSvgIcon('swap-horizontal', 'icons/swap-horizontal.svg');
+        addSvgIcon('delete', 'icons/delete-trashcan.svg');
+        addSvgIcon('fullscreen-enter', 'icons/fullscreen-enter.svg');
+        addSvgIcon('fullscreen-exit', 'icons/fullscreen-exit.svg');
+        addSvgIcon('cog', 'icons/cog.svg');
+
+        function addSvgIcon(iconName: string, url: string) {
+            registry.addSvgIcon(iconName, sanitizer.bypassSecurityTrustResourceUrl(url))
+        }
+
+        function addSvgIconLiteral(iconName: string, html: string) {
+            registry.addSvgIconLiteral(iconName, sanitizer.bypassSecurityTrustHtml(html))
+        }
     })
 }

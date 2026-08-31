@@ -1,5 +1,6 @@
 <mat-tab-group [selectedIndex]="selectedTabIndexes[0]" (selectedIndexChange)="handleTabIndexChange($event, 0)">
     @for (pool of pools; track pool.id) {
+    @if(isPoolEnabled(pool.id)) {
     <mat-tab [label]="pool.name ?? pool.id">
         <mat-tab-group [(selectedIndex)]="selectedTabIndexes[1]">
             @for(group of pool.groups; track group.id) {
@@ -10,4 +11,19 @@
         </mat-tab-group>
     </mat-tab>
     }
+    }
+    <mat-tab labelClass="narrow">
+        <ng-template matTabLabel>
+            <mat-icon svgIcon="cog" />
+        </ng-template>
+        <mat-selection-list>
+            @for (pool of pools; track pool.id) {
+            <mat-list-option [selected]="isPoolEnabled(pool.id)"
+                (selectedChange)="handleSelectedPoolsSettingChange(pool.id, $event)"
+                (mousedown)="$event.preventDefault() //prevent selection">
+                {{pool.name}}
+            </mat-list-option>
+            }
+        </mat-selection-list>
+    </mat-tab>
 </mat-tab-group>

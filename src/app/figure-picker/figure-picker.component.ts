@@ -1,5 +1,7 @@
 import { Component, ElementRef, EventEmitter, Inject, Input, Output, ViewEncapsulation } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
+import { MatIcon } from '@angular/material/icon';
+import { MatListModule, MatSelectionListChange } from '@angular/material/list';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SwipeHelper } from '../../touch/SwipeHelper';
 import { Figure } from '../app-state.service';
@@ -26,7 +28,7 @@ export interface FigurePickerContext {
 @Component({
   selector: 'sky-figure-picker',
   encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [MatTabsModule, SequenceComponent],
+  imports: [MatTabsModule, SequenceComponent, MatIcon, MatListModule],
   templateUrl: './figure-picker.component.html',
   styleUrl: './figure-picker.component.scss'
 })
@@ -35,6 +37,7 @@ export class FigurePickerComponent {
   pools: Pool[];
 
   // Used as a temporary workaround for remembering tab indexes between component instances
+  // TODO: if the state is passed from an object from input, it could be persisted in the parent component
   static s_selectedTabIndexes: number[] = [0, 0];
   selectedTabIndexes = FigurePickerComponent.s_selectedTabIndexes;
 
@@ -44,7 +47,7 @@ export class FigurePickerComponent {
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
-  constructor(formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: FigurePickerContext, private elementRef: ElementRef) {
+  constructor(private formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: FigurePickerContext, private elementRef: ElementRef) {
     this.pools = [];
 
     if (context.showAltsOf) {
@@ -131,6 +134,18 @@ export class FigurePickerComponent {
     // Reset deeper level selected indexes
     for (let i = level + 1, l = this.selectedTabIndexes.length; i < l; i++) {
       this.selectedTabIndexes[i] = 0;
+    }
+  }
+
+  isPoolEnabled(id: string) {
+    return this.formationProvider.isPoolEnabled(id);
+  }
+
+  handleSelectedPoolsSettingChange(id: string, value: boolean) {
+    if (value) {
+      this.formationProvider.enablePool(id);
+    } else {
+      this.formationProvider.disablePool(id);
     }
   }
 }

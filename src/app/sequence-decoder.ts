@@ -152,7 +152,6 @@ export class SequenceDecoder implements ISequenceDecoder {
                 figure: figureId,
             });
 
-
             function execRegex(rx: RegExp) {
                 rx.lastIndex = i;
                 const match = rx.exec(stream);
