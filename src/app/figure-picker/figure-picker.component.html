@@ -1,6 +1,6 @@
 <mat-tab-group [selectedIndex]="selectedTabIndexes[0]" (selectedIndexChange)="handleTabIndexChange($event, 0)">
     @for (pool of pools; track pool.id) {
-    @if(isPoolEnabled(pool.id)) {
+    @if(pool.id === 'alts' || isPoolEnabled(pool.id)) {
     <mat-tab [label]="pool.name ?? pool.id">
         <mat-tab-group [(selectedIndex)]="selectedTabIndexes[1]">
             @for(group of pool.groups; track group.id) {
