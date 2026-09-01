@@ -13,7 +13,8 @@
 
 @if(fullScreenAvailable){
 @if(fullScreen) {
-<mat-icon svgIcon="fullscreen-exit" class="icon-fullscreen" [class.highlight]="wakelockRequested" (click)="handleFullScreenRequest(false)" />
+<mat-icon svgIcon="fullscreen-exit" class="icon-fullscreen" [class.highlight]="wakelockRequested"
+    (click)="handleFullScreenRequest(false)" />
 }
 @else {
 <mat-icon svgIcon="fullscreen-enter" class="icon-fullscreen" (click)="handleFullScreenRequest(true)" />
@@ -35,13 +36,14 @@
 </div>
 }
 
-<ng-template #picker>
-    <sky-figure-picker [compress]="compress" (cardClick)="cardPickerCardClicked($event)" />
+<router-outlet />
+}
+
+<ng-template #pickerTemplate let-ctx>
+    <sky-figure-picker [showAltsOf]="ctx.showAltsOf" [compress]="compress" (cardClick)="cardPickerCardClicked($event)"
+        [callbackContext]="ctx.callbackContext" />
 </ng-template>
 
 <ng-template #lightbox let-src>
     <img [src]="src" />
 </ng-template>
-
-<router-outlet />
-}

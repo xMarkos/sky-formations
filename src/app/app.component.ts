@@ -1,6 +1,6 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, EmbeddedViewRef, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,9 +9,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
 import * as rxjs from 'rxjs';
+import { BottomSheetHostComponent } from '../components/bottom-sheet-host.component';
 import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
-import { FigurePickerComponent, FigurePickerContext } from "./figure-picker/figure-picker.component";
+import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
 import { FormationProviderService } from './formation-provider.service';
 import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence/sequence.component";
 
@@ -27,7 +28,7 @@ const WakelockDuration = 2700000;
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   minimal: boolean = false;
   compress: boolean = false;
   editing: boolean = false;
@@ -40,7 +41,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   initializing$: rxjs.Observable<boolean>;
 
-  constructor(public state: AppStateService, private bottomSheet: MatBottomSheet, private lightbox: MatDialog, private formationProvider: FormationProviderService) {
+  constructor(public state: AppStateService, private bottomSheet: MatBottomSheet, private lightbox: MatDialog, private formationProvider: FormationProviderService, private container: ViewContainerRef) {
     this.initializing$ = state.initializing$;
     this.handleFullScreenChange = this.handleFullScreenChange.bind(this);
   }
@@ -48,6 +49,10 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     document.addEventListener('fullscreenchange', this.handleFullScreenChange);
     this.handleFullScreenChange();
+  }
+
+  ngAfterViewInit() {
+    this._pickerView = this.pickerTemplate.createEmbeddedView({});
   }
 
   ngOnDestroy(): void {
@@ -59,22 +64,28 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   // Card picking
-  @ViewChild('picker')
-  pickerRef!: TemplateRef<any>;
+  @ViewChild('pickerTemplate', { read: TemplateRef })
+  pickerTemplate!: TemplateRef<{ $implicit?: { showAltsOf?: Figure, callbackContext?: any } }>;
 
-  openPicker(sequenceIdx: number, cardIdx: number = -1, showAltsOf: Figure | undefined = undefined) {
+  // The manually instantiated long-living picker component
+  private _pickerView!: EmbeddedViewRef<{ $implicit?: { showAltsOf?: Figure, callbackContext?: any } }>;
+
+  openPicker(sequenceIdx: number, cardIdx: number = -1, showAltsOf?: Figure) {
     if (!this.editing)
       return;
 
+    const templateCtx = this._pickerView.context;
+    templateCtx.$implicit = {
+      showAltsOf,
+      callbackContext: {
+        sequenceIdx,
+        cardIdx,
+      },
+    };
+
     const bottomSheet =
-      this.bottomSheet.open<any, FigurePickerContext>(this.pickerRef, {
-        data: {
-          callbackContext: {
-            sequenceIdx,
-            cardIdx,
-          },
-          showAltsOf,
-        },
+      this.bottomSheet.open(BottomSheetHostComponent, {
+        data: this._pickerView,
         closeOnNavigation: true,
         hasBackdrop: true,
       });
@@ -99,6 +110,10 @@ export class AppComponent implements OnInit, OnDestroy {
     bottomSheet.afterDismissed().subscribe(() => {
       document.documentElement.style.overscrollBehavior = '';
       swipeHelper.unregister(elBottomSheetContainer);
+
+      const idx = this.container.indexOf(this._pickerView);
+      if (idx >= 0)
+        this.container.detach(idx);
     });
   }
 

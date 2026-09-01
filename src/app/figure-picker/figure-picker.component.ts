@@ -1,7 +1,6 @@
-import { Component, ElementRef, EventEmitter, Inject, Input, Output, ViewEncapsulation } from '@angular/core';
-import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewEncapsulation } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { MatListModule, MatSelectionListChange } from '@angular/material/list';
+import { MatListModule } from '@angular/material/list';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SwipeHelper } from '../../touch/SwipeHelper';
 import { Figure } from '../app-state.service';
@@ -20,11 +19,6 @@ interface PoolGroup {
   figures: Figure[],
 }
 
-export interface FigurePickerContext {
-  callbackContext: any;
-  showAltsOf?: Figure;
-}
-
 @Component({
   selector: 'sky-figure-picker',
   encapsulation: ViewEncapsulation.ShadowDom,
@@ -32,14 +26,17 @@ export interface FigurePickerContext {
   templateUrl: './figure-picker.component.html',
   styleUrl: './figure-picker.component.scss'
 })
-export class FigurePickerComponent {
+export class FigurePickerComponent implements OnChanges {
 
-  pools: Pool[];
+  pools: Pool[] = [];
+  selectedTabIndexes = [0, 0];
+  private _selectedTabIndexesMemento?: typeof this.selectedTabIndexes;
 
-  // Used as a temporary workaround for remembering tab indexes between component instances
-  // TODO: if the state is passed from an object from input, it could be persisted in the parent component
-  static s_selectedTabIndexes: number[] = [0, 0];
-  selectedTabIndexes = FigurePickerComponent.s_selectedTabIndexes;
+  @Input()
+  callbackContext?: any;
+
+  @Input()
+  showAltsOf?: Figure;
 
   @Input()
   compress: boolean = false;
@@ -47,34 +44,22 @@ export class FigurePickerComponent {
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
-  constructor(private formationProvider: FormationProviderService, @Inject(MAT_BOTTOM_SHEET_DATA) private context: FigurePickerContext, private elementRef: ElementRef) {
+  ngOnChanges(_: SimpleChanges): void {
+    this.initPools(this.showAltsOf);
+  }
+
+  constructor(private formationProvider: FormationProviderService, private elementRef: ElementRef, private changeDetector: ChangeDetectorRef) { }
+
+  initPools(showAltsOf?: Figure): void {
     this.pools = [];
 
-    if (context.showAltsOf) {
-      let { pool: poolId, figure: shapeId } = context.showAltsOf;
-      let contextFigure = formationProvider.getFigure(poolId, shapeId);
-
-      if (contextFigure.alt.length) {
-        this.selectedTabIndexes.splice(0, 2, 0, 0);
-
-        this.pools.push(<Pool>{
-          id: 'alts',
-          name: 'Alternatives',
-          groups: [
-            <PoolGroup>{
-              id: 'alts',
-              name: `Alts of ${contextFigure.badge ?? contextFigure.name} (${contextFigure.name})`,
-              figures: contextFigure.alt.map(x => (<Figure>{
-                pool: poolId,
-                figure: formationProvider.getFigure(poolId, x).id,
-              })),
-            }
-          ],
-        });
-      }
+    // Restore tab state from backup (needed when previous call contained alts).
+    if (this._selectedTabIndexesMemento) {
+      this.selectedTabIndexes.splice(0, 2, ...this._selectedTabIndexesMemento);
+      this._selectedTabIndexesMemento = undefined;
     }
 
-    for (const [_, pool] of formationProvider.getPools()) {
+    for (const [_, pool] of this.formationProvider.getPools()) {
       this.pools.push(<Pool>{
         id: pool.id,
         name: pool.name,
@@ -87,6 +72,40 @@ export class FigurePickerComponent {
           })),
         })),
       });
+    }
+
+    if (showAltsOf) {
+      let { pool: poolId, figure: shapeId } = showAltsOf;
+      let contextFigure = this.formationProvider.getFigure(poolId, shapeId);
+
+      if (contextFigure.alt.length) {
+        this._selectedTabIndexesMemento = [...this.selectedTabIndexes];
+
+        // There is a bug in mat-tab-group where if we were on index 0 and we insert another tab to index 0,
+        //  mat-tab-group will keep rendering the old tab, despite indexes are set correctly. This trick forces
+        //  it to realize there is a new tab at index 0 and switch to it.
+        // Additionally, this hack causes that the last tab gets selected in certain situation instead of the 1st one.
+        //  This is circumvented by inserting Alts tab _after_ there are other tabs already.
+        //  -> do not move init of Alts to the beginning of this function.
+        this.selectedTabIndexes.splice(0, 2, 1, 0);
+        this.changeDetector.detectChanges();
+        setTimeout(() => this.selectedTabIndexes[0] = 0);
+
+        this.pools.unshift(<Pool>{
+          id: 'alts',
+          name: 'Alternatives',
+          groups: [
+            <PoolGroup>{
+              id: 'alts',
+              name: `Alts of ${contextFigure.badge ?? contextFigure.name} (${contextFigure.name})`,
+              figures: contextFigure.alt.map(x => (<Figure>{
+                pool: poolId,
+                figure: this.formationProvider.getFigure(poolId, x).id,
+              })),
+            }
+          ],
+        });
+      }
     }
 
     function isScrolledToSide(el: HTMLElement): [boolean, boolean] {
@@ -102,7 +121,7 @@ export class FigurePickerComponent {
       },
     });
 
-    swipeHelper.register(elementRef.nativeElement);
+    swipeHelper.register(this.elementRef.nativeElement);
     swipeHelper.onSwiped = direction => {
       const el = this.findActiveTabScrollableContainer()!;
       const [isLeft, isRight] = isScrolledToSide(el);
@@ -124,7 +143,7 @@ export class FigurePickerComponent {
   handleCardClick({ figure }: CardClickEvent) {
     this.cardClick.emit({
       figure,
-      context: this.context.callbackContext,
+      context: this.callbackContext,
     });
   }
 
