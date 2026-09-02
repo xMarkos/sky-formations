@@ -35,6 +35,14 @@
     @if(editing) {
     <div class="add-new" (click)="cardAdding.emit()">
         <mat-icon svgIcon="add-new" />
+        @if(showMoveUp) {
+        <mat-icon svgIcon="move-up" class="move-up"
+            (click)="$event.stopPropagation(); sequenceMoving.emit({direction: 'prev'})" />
+        }
+        @if(showMoveDown) {
+        <mat-icon svgIcon="move-down" class="move-down"
+            (click)="$event.stopPropagation(); sequenceMoving.emit({direction: 'next'})" />
+        }
     </div>
     }
 </div>

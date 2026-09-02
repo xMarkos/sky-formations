@@ -170,6 +170,11 @@ export class SequenceDecoder implements ISequenceDecoder {
             }
         }
 
+        // Because the sequence is pre-pushed to result, it could happen that it is empty and should not have been pushed.
+        // That happens usually on empty input string.
+        if (!sequence.figures.length)
+            result.pop();
+
         return result;
     }
 }

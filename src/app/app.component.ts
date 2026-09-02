@@ -14,7 +14,7 @@ import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
 import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
 import { FormationProviderService } from './formation-provider.service';
-import { CardClickEvent, CardSwappingEvent, SequenceComponent } from "./sequence/sequence.component";
+import { CardClickEvent, CardSwappingEvent, SequenceComponent, SequenceMovingEvent } from "./sequence/sequence.component";
 
 // Wakelock set to 45 minutes (i.e. 15 minute session ×2 + extra for delays)
 const WakelockDuration = 2700000;
@@ -126,6 +126,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   cardMoving(sequenceIdx: number, event: CdkDragDrop<Figure[], Figure[], Figure>) {
     // const containerChanged = container !== previousContainer;
     this.state.moveFigure(sequenceIdx, event.previousIndex, event.currentIndex);
+  }
+
+  sequenceMoving(sequenceIdx: number, { direction }: SequenceMovingEvent) {
+    this.state.moveSequence(sequenceIdx, sequenceIdx + (direction == 'next' ? 1 : -1));
   }
 
   cardRemoving(sequenceIdx: number, event: number[]) {

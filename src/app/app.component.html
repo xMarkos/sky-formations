@@ -23,15 +23,20 @@
 
 @if(state.sequences$ | async; as sequences) {
 <div cdkDropListGroup>
+    @let showExtraPicker=!sequences.length || sequences[sequences.length - 1].figures.length > 0;
+
     @for(sequence of sequences; track $index) {
     <sky-sequence [minimal]="minimal" [figures]="sequence.figures" [showSequenceBadges]="true" [editing]="editing"
         [compress]="compress" (cardAdding)="openPicker($index)" (cardMoving)="cardMoving($index, $event)"
         (cardRemoving)="cardRemoving($index, $event)" (cardClick)="openLightbox($event)"
-        (cardSwapping)="cardSwapping($index, $event)" />
+        (cardSwapping)="cardSwapping($index, $event)" (sequenceMoving)="sequenceMoving($index,$event)"
+        [showMoveUp]="$index > 0" [showMoveDown]="showExtraPicker" />
     }
 
-    @if(editing && (!sequences.length || sequences[sequences.length - 1].figures.length > 0)) {
-    <sky-sequence [editing]="true" [compress]="compress" [figures]="[]" (cardAdding)="openPicker(sequences.length)" />
+    @if(editing && showExtraPicker) {
+    <sky-sequence [editing]="true" [compress]="compress" [figures]="[]" (cardAdding)="openPicker(sequences.length)"
+        (sequenceMoving)="sequenceMoving(sequences.length, $event)" [showMoveUp]="sequences.length > 0"
+        [showMoveDown]="false" />
     }
 </div>
 }

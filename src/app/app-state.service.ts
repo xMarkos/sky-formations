@@ -10,7 +10,6 @@ export interface Figure {
 }
 
 export interface Sequence {
-  name?: string;
   figures: Figure[];
 }
 
@@ -51,12 +50,32 @@ export class AppStateService {
 
     for (const sequence of this.decoder.decode(hash)) {
       result.push({
-        name: sequence.name ?? `Round ${result.length + 1}`,
         figures: sequence.figures,
       });
     }
 
     this.sequences.next(result);
+  }
+
+  moveSequence(sequenceIdx: number, newIndex: number): void {
+    this.updateSequences(sequences => {
+      if (newIndex < 0 || sequenceIdx === newIndex)
+        return false;
+
+      if (sequenceIdx === sequences.length - 1 && newIndex > sequenceIdx) {
+        // Special case: moving last item beyond the end -> insert an empty row
+        sequences.splice(sequenceIdx, 0, { figures: [] });
+      }
+      else {
+        const sequence = sequenceIdx < sequences.length
+          ? sequences.splice(sequenceIdx, 1)[0]
+          : { figures: [] };
+
+        sequences.splice(newIndex, 0, sequence);
+      }
+
+      return sequences;
+    });
   }
 
   deleteFigures(sequenceIdx: number, figureIndexes: number[]): void {
@@ -95,21 +114,32 @@ export class AppStateService {
   }
 
   private updateSequence(sequenceIdx: number, action: (arg0: Sequence) => Sequence) {
-    const sequences = [...this.sequences.value];
+    this.updateSequences(sequences => {
+      let sequence: Sequence = sequenceIdx === sequences.length
+        ? { figures: [] }
+        : sequences[sequenceIdx];
 
-    let sequence: Sequence = sequenceIdx === sequences.length
-      ? <Sequence>{
-        name: `Round ${sequences.length + 1}`,
-        figures: [],
+      sequence = action(sequence);
+
+      if (sequence?.figures.length) {
+        sequences[sequenceIdx] = sequence;
+      } else {
+        sequences.splice(sequenceIdx, 1);
       }
-      : sequences[sequenceIdx];
 
-    sequence = action(sequence);
+      return sequences;
+    });
+  }
 
-    if (sequence?.figures.length) {
-      sequences[sequenceIdx] = sequence;
-    } else {
-      sequences.splice(sequenceIdx, 1);
+  private updateSequences(action: (arg0: Sequence[]) => Sequence[] | false) {
+    const sequences = action([...this.sequences.value]);
+    if (sequences === false)
+      return;
+
+    // Not allowing 2 empty sequences in a row, not allowing empty sequence at the end
+    for (let i = 0; i < sequences.length; i++) {
+      if (!sequences[i].figures.length && (i + 1 == sequences.length || !sequences[i + 1].figures.length))
+        sequences.splice(i--, 1);
     }
 
     this.sequences.next(sequences);

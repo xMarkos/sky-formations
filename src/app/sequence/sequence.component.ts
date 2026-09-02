@@ -24,16 +24,20 @@ interface CardGroup {
   hasAlts: boolean;
 }
 
-export type CardClickEvent = {
+export interface CardClickEvent {
   figure: Figure;
   index: number;
   subIndex: number;
-};
+}
 
-export type CardSwappingEvent = {
+export interface CardSwappingEvent {
   figure: Figure;
   index: number;
-};
+}
+
+export interface SequenceMovingEvent {
+  direction: 'prev' | 'next';
+}
 
 @Component({
   selector: 'sky-sequence',
@@ -59,6 +63,12 @@ export class SequenceComponent implements OnChanges {
   @Input()
   showSequenceBadges: boolean = false;
 
+  @Input()
+  showMoveUp: boolean = false;
+
+  @Input()
+  showMoveDown: boolean = false;
+
   @Output()
   cardClick = new EventEmitter<CardClickEvent>();
 
@@ -73,6 +83,9 @@ export class SequenceComponent implements OnChanges {
 
   @Output()
   cardSwapping = new EventEmitter<CardSwappingEvent>();
+
+  @Output()
+  sequenceMoving = new EventEmitter<SequenceMovingEvent>();
 
   cards?: CardGroup[];
 

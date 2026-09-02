@@ -26,6 +26,8 @@ export function provideIcons() {
         addSvgIcon('fullscreen-enter', 'icons/fullscreen-enter.svg');
         addSvgIcon('fullscreen-exit', 'icons/fullscreen-exit.svg');
         addSvgIcon('cog', 'icons/cog.svg');
+        addSvgIcon('move-up', 'icons/move-up.svg');
+        addSvgIcon('move-down', 'icons/move-down.svg');
 
         function addSvgIcon(iconName: string, url: string) {
             registry.addSvgIcon(iconName, sanitizer.bypassSecurityTrustResourceUrl(url))
