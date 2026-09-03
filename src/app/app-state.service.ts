@@ -57,7 +57,7 @@ export class AppStateService {
     this.sequences.next(result);
   }
 
-  moveSequence(sequenceIdx: number, newIndex: number): void {
+  public moveSequence(sequenceIdx: number, newIndex: number): void {
     this.updateSequences(sequences => {
       if (newIndex < 0 || sequenceIdx === newIndex)
         return false;
@@ -78,7 +78,7 @@ export class AppStateService {
     });
   }
 
-  deleteFigures(sequenceIdx: number, figureIndexes: number[]): void {
+  public deleteFigures(sequenceIdx: number, figureIndexes: number[]): void {
     this.updateSequence(sequenceIdx, sequence => {
       const figures = [...sequence.figures];
 
@@ -90,7 +90,7 @@ export class AppStateService {
     });
   }
 
-  addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replace = true): void {
+  public addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replace = true): void {
     this.updateSequence(sequenceIdx, sequence => {
       let result = [...sequence.figures];
       if (cardIdx === -1)
@@ -105,7 +105,7 @@ export class AppStateService {
     });
   }
 
-  moveFigure(sequenceIdx: number, oldIndex: number, newIndex: number): void {
+  public moveFigure(sequenceIdx: number, oldIndex: number, newIndex: number): void {
     this.updateSequence(sequenceIdx, sequence => {
       const figures = [...sequence.figures];
       moveItemInArray(figures, oldIndex, newIndex);

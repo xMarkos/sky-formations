@@ -1,6 +1,6 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
-import { AfterViewInit, Component, EmbeddedViewRef, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, EmbeddedViewRef, inject, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -8,17 +8,14 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
-import * as rxjs from 'rxjs';
 import { BottomSheetHostComponent } from '../components/bottom-sheet-host.component';
+import { FullscreenService } from '../services/fullscreen.service';
+import { WakelockService } from '../services/wakelock.service';
 import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
 import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
 import { FormationProviderService } from './formation-provider.service';
 import { CardClickEvent, CardSwappingEvent, SequenceComponent, SequenceMovingEvent } from "./sequence/sequence.component";
-
-// Wakelock set to 45 minutes (i.e. 15 minute session ×2 + extra for delays)
-const WakelockDuration = 2700000;
-// const WakelockDuration = 20000;
 
 @Component({
   selector: 'sky-root',
@@ -29,20 +26,24 @@ const WakelockDuration = 2700000;
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly wakelock = inject(WakelockService);
+  private readonly fullScreen = inject(FullscreenService);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly lightbox = inject(MatDialog);
+  private readonly formationProvider = inject(FormationProviderService);
+  private readonly container = inject(ViewContainerRef);
+
+  readonly state = inject(AppStateService);
+
   minimal: boolean = false;
   compress: boolean = false;
   editing: boolean = false;
-  fullScreenAvailable = document.fullscreenEnabled;
 
-  private _fullScreen!: boolean;
-  get fullScreen() {
-    return this._fullScreen;
-  };
+  get wakelockRequested() {
+    return this.wakelock.wakelockRequested;
+  }
 
-  initializing$: rxjs.Observable<boolean>;
-
-  constructor(public state: AppStateService, private bottomSheet: MatBottomSheet, private lightbox: MatDialog, private formationProvider: FormationProviderService, private container: ViewContainerRef) {
-    this.initializing$ = state.initializing$;
+  constructor() {
     this.handleFullScreenChange = this.handleFullScreenChange.bind(this);
   }
 
@@ -57,10 +58,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     document.removeEventListener('fullscreenchange', this.handleFullScreenChange);
-
-    // Clear timer and wakelock; Note that handleWakeLockReleased() is called on release and clears both.
-    if (this._wakelockSentinel)
-      this._wakelockSentinel.release();
+    this.wakelock.releaseWakelock();
   }
 
   // Card picking
@@ -158,82 +156,32 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Fullscreen and wakelock
-  private async handleFullScreenChange(ev: Event | null = null) {
-    this._fullScreen = document.fullscreenElement != null;
-
-    if (this._fullScreen) {
-      // Note: wakelock cannot be automatically requested here as it must come from user action.
-    } else if (this._wakelockSentinel) {
-      await this._wakelockSentinel.release();
-    }
+  get fullScreenAvailable() {
+    return this.fullScreen.available;
   }
 
-  private _wakelockSentinel: WakeLockSentinel | null = null;
-  private _wakelockTimer: number = 0;
+  get fullScreenActive() {
+    return this.fullScreen.active;
+  }
 
-  get wakelockRequested() {
-    return !!(this._wakelockSentinel && !this._wakelockSentinel.released);
+  private async handleFullScreenChange(ev: Event | null = null) {
+    if (this.fullScreen.active) {
+      // Note: wakelock cannot be automatically requested here as it must come from user action.
+    } else {
+      await this.wakelock.releaseWakelock();
+    }
   }
 
   async handleFullScreenRequest(enabled: boolean) {
     if (enabled) {
       this.editing = false;
 
-      await this.requestWakeLock();
+      // Note: wakelock request must come 1st in this method as it requires to come from user action and that incolves before any awaits.
+      await this.wakelock.requestWakeLock();
 
-      await document.documentElement.requestFullscreen({
-        navigationUI: 'hide',
-      });
-    } else if (this.fullScreen) {
-      await document.exitFullscreen();
-    }
-  }
-
-  private async requestWakeLock() {
-    if (this._wakelockSentinel != null && !this._wakelockSentinel.released)
-      return;
-
-    navigator.permissions.query({ name: 'screen-wake-lock' }).then((permissionStatus) => {
-      console.log(`Wake lock permission state: ${permissionStatus.state}`);
-
-      permissionStatus.onchange = () => {
-        console.log(`Permission changed to: ${permissionStatus.state}`);
-      };
-    });
-
-    try {
-      this._wakelockSentinel = await navigator.wakeLock.request('screen');
-    } catch (e) {
-      // It can fail for various reasons like low battery or stubborn browsers not allowing it at all (like Opera on Android)
-      console.error('Could not acquire wakelock', e);
-      return;
-    }
-
-    this._wakelockSentinel.addEventListener('release', () => this.handleWakeLockReleased());
-
-    // Disable wakelock in specified time
-    if (this._wakelockTimer)
-      clearTimeout(this._wakelockTimer);
-
-    this._wakelockTimer = setTimeout(() => {
-      this._wakelockTimer = 0;
-
-      if (this._wakelockSentinel)
-        this._wakelockSentinel.release();
-    }, WakelockDuration);
-
-    console.log('Wake lock requested');
-  }
-
-  private handleWakeLockReleased() {
-    if (this._wakelockSentinel != null && this._wakelockSentinel.released) {
-      this._wakelockSentinel = null;
-      console.log('Wake lock released');
-    }
-
-    if (this._wakelockTimer) {
-      clearTimeout(this._wakelockTimer);
-      this._wakelockTimer = 0;
+      await this.fullScreen.enter(document.documentElement);
+    } else {
+      await this.fullScreen.exit();
     }
   }
 }

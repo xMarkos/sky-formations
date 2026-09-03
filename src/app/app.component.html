@@ -1,9 +1,9 @@
-@if(initializing$ | async){
+@if(state.initializing$ | async){
 <mat-spinner></mat-spinner>
 }
 @else {
 
-@if(!fullScreen) {
+@if(!fullScreenActive) {
 <div class="toggles">
     <mat-slide-toggle [(ngModel)]="minimal" labelPosition="before">Minimal view</mat-slide-toggle>
     <mat-slide-toggle [(ngModel)]="compress" labelPosition="before">Compress</mat-slide-toggle>
@@ -12,7 +12,7 @@
 }
 
 @if(fullScreenAvailable){
-@if(fullScreen) {
+@if(fullScreenActive) {
 <mat-icon svgIcon="fullscreen-exit" class="icon-fullscreen" [class.highlight]="wakelockRequested"
     (click)="handleFullScreenRequest(false)" />
 }
