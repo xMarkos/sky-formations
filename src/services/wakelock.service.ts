@@ -8,65 +8,75 @@ export class WakelockService {
   // Wakelock set to 45 minutes (i.e. 15 minute session ×2 + extra for delays)
   private readonly WakelockDuration = 15 * 3 * 60 * 1000;
 
-  private _wakelockSentinel: WakeLockSentinel | null = null;
-  private _wakelockTimer: number = 0;
+  private _sentinel: WakeLockSentinel | null = null;
+  private _timer: number = 0;
 
-  public get wakelockRequested() {
-    return !!(this._wakelockSentinel && !this._wakelockSentinel.released);
+  private _permission: PermissionState = 'denied';
+
+  public get available() {
+    return this._permission === 'granted';
   }
 
-  constructor() { }
+  public get active() {
+    return !!(this._sentinel && !this._sentinel.released);
+  }
 
-  public async requestWakeLock() {
-    if (this.wakelockRequested)
-      return;
+  constructor() {
+    const handle = (permission: PermissionStatus) => {
+      (permission.state === 'granted' ? console.log : console.warn)(`Permission: ${permission.name}, state: ${permission.state}`);
+      this._permission = permission.state;
+    }
 
     navigator.permissions.query({ name: 'screen-wake-lock' }).then((permissionStatus) => {
-      console.log(`Wake lock permission state: ${permissionStatus.state}`);
-
-      permissionStatus.onchange = () => {
-        console.log(`Permission changed to: ${permissionStatus.state}`);
+      handle(permissionStatus);
+      permissionStatus.onchange = function () {
+        handle(this);
       };
     });
+  }
+
+  public async request() {
+    if (this.active)
+      return;
 
     try {
-      this._wakelockSentinel = await navigator.wakeLock.request('screen');
+      this._sentinel = await navigator.wakeLock.request('screen');
     } catch (e) {
       // It can fail for various reasons like low battery or stubborn browsers not allowing it at all (like Opera on Android)
       console.error('Could not acquire wakelock', e);
       return;
     }
 
-    this._wakelockSentinel.addEventListener('release', () => this.handleWakeLockReleased());
+    this._sentinel.addEventListener('release', () => this.onReleased());
 
     // Disable wakelock in specified time
-    if (this._wakelockTimer)
-      clearTimeout(this._wakelockTimer);
+    if (this._timer)
+      clearTimeout(this._timer);
 
-    this._wakelockTimer = setTimeout(() => {
-      this._wakelockTimer = 0;
+    this._timer = setTimeout(() => {
+      this._timer = 0;
 
-      if (this._wakelockSentinel)
-        this._wakelockSentinel.release();
+      if (this._sentinel)
+        this._sentinel.release();
     }, this.WakelockDuration);
 
     console.log('Wake lock requested');
   }
 
-  public async releaseWakelock() {
-    if (this._wakelockSentinel)
-      await this._wakelockSentinel.release();
+  public async release() {
+    if (this._sentinel)
+      await this._sentinel.release();
   }
 
-  private handleWakeLockReleased() {
-    if (this._wakelockSentinel != null && this._wakelockSentinel.released) {
-      this._wakelockSentinel = null;
+  private onReleased() {
+    if (this._sentinel != null && this._sentinel.released) {
+      this._sentinel = null;
       console.log('Wake lock released');
     }
 
-    if (this._wakelockTimer) {
-      clearTimeout(this._wakelockTimer);
-      this._wakelockTimer = 0;
+    if (this._timer) {
+      clearTimeout(this._timer);
+      this._timer = 0;
     }
   }
 }

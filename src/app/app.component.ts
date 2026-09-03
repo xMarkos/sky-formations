@@ -40,7 +40,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   editing: boolean = false;
 
   get wakelockRequested() {
-    return this.wakelock.wakelockRequested;
+    return this.wakelock.active;
   }
 
   constructor() {
@@ -58,7 +58,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     document.removeEventListener('fullscreenchange', this.handleFullScreenChange);
-    this.wakelock.releaseWakelock();
+    this.wakelock.release();
   }
 
   // Card picking
@@ -168,7 +168,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.fullScreen.active) {
       // Note: wakelock cannot be automatically requested here as it must come from user action.
     } else {
-      await this.wakelock.releaseWakelock();
+      await this.wakelock.release();
     }
   }
 
@@ -177,7 +177,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.editing = false;
 
       // Note: wakelock request must come 1st in this method as it requires to come from user action and that incolves before any awaits.
-      await this.wakelock.requestWakeLock();
+      await this.wakelock.request();
 
       await this.fullScreen.enter(document.documentElement);
     } else {
