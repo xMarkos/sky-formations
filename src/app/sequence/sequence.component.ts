@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { AsyncPipe, NgClass } from '@angular/common';
-import { Component, EventEmitter, HostBinding, Input, OnChanges, Output, SimpleChanges, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, HostBinding, inject, Input, OnChanges, Output, ViewEncapsulation } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin, map, Observable, of } from 'rxjs';
 import { Figure } from '../app-state.service';
@@ -48,6 +48,8 @@ export interface SequenceMovingEvent {
   styleUrl: './sequence.component.scss'
 })
 export class SequenceComponent implements OnChanges {
+  #formationProvider = inject(FormationProviderService);
+
   @Input({ required: true })
   figures!: Figure[];
 
@@ -90,8 +92,6 @@ export class SequenceComponent implements OnChanges {
 
   cards$!: Observable<CardGroup[]>;
 
-  constructor(private formationProvider: FormationProviderService) { }
-
   handleCardDelete(index: number) {
     this.cardRemoving.emit([index]);
   }
@@ -111,14 +111,14 @@ export class SequenceComponent implements OnChanges {
     this.cardMoving.emit(event);
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(): void {
     this.#transformCards();
   }
 
   #transformCards() {
     const cards$: Observable<CardGroup>[] = [];
 
-    let idx = 1;
+    let idx0 = 1;
     for (const item of this.figures) {
       if (item.pool === POOL_SYSTEM) {
         if (item.figure === SYSTEM_FIGURE_SPACER) {
@@ -134,8 +134,11 @@ export class SequenceComponent implements OnChanges {
         continue;
       }
 
+      // idx must be captured here to a new variable.
+      const idx = idx0++;
+
       cards$.push(
-        this.formationProvider.getFigure(item.pool, item.figure).pipe(
+        this.#formationProvider.getFigure(item.pool, item.figure).pipe(
           map(info => {
             function getBadge(subId: string) {
               let result = `${idx}`;

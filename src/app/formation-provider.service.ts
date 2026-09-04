@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { EMPTY, forkJoin, ignoreElements, map, Observable, of, shareReplay, tap } from 'rxjs';
 import { z } from 'zod';
 
@@ -68,8 +68,7 @@ export interface FormationPool {
   figures: Map<FigureId, FigureDescriptor>;
 }
 
-export interface FormationPools extends ReadonlyMap<FormationPoolId, Observable<FormationPool>> {
-}
+export type FormationPools = ReadonlyMap<FormationPoolId, Observable<FormationPool>>;
 
 export interface FormationPoolGroup {
   id: string;
@@ -92,6 +91,7 @@ type EnabledPools = z.infer<typeof EnabledPools>;
   providedIn: 'root',
 })
 export class FormationProviderService {
+  #client = inject(HttpClient);
 
   #formationPools = new Map<FormationPoolId, Observable<FormationPool>>();
   #enabledPools: EnabledPools;
@@ -100,7 +100,7 @@ export class FormationProviderService {
     return this.#enabledPools;
   }
 
-  constructor(private client: HttpClient) {
+  constructor() {
     this.#enabledPools = this.#initEnabledPools(['fs4', 'fs8']);
   }
 
@@ -175,7 +175,7 @@ export class FormationProviderService {
   }
 
   #fetch(url: string, mapAs?: string) {
-    return this.client.get<FormationPoolDto>(url, { observe: 'response', responseType: 'json' })
+    return this.#client.get<FormationPoolDto>(url, { observe: 'response', responseType: 'json' })
       .pipe(
         map(response => {
           if (response.body)
@@ -201,7 +201,7 @@ export class FormationProviderService {
       if (!urlOrUrls.length)
         return EMPTY;
 
-      let lazy = options?.lazy === true;
+      const lazy = options?.lazy === true;
 
       return forkJoin(
         urlOrUrls.map(
@@ -219,7 +219,7 @@ export class FormationProviderService {
             if (lazy && !mapAs)
               throw Error(`mapAs is not specified for lazy load : ${url}`);
 
-            return this.load(url, <any>{ mapAs, lazy });
+            return this.load(url, <object>{ mapAs, lazy });
           }))
         .pipe(
           ignoreElements(),
@@ -373,7 +373,7 @@ function convertCompress({ figure, url }: FigureConversionContext) {
   if (figure.compress == null)
     return [];
 
-  let result: number[] = [];
+  const result: number[] = [];
 
   let hasError = false;
   for (const id of figure.compress) {

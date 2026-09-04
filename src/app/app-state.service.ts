@@ -1,5 +1,5 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { FormationProviderService } from './formation-provider.service';
 import { SequenceDecoder } from './sequence-decoder';
@@ -17,6 +17,7 @@ export interface Sequence {
   providedIn: 'root'
 })
 export class AppStateService {
+  #decoder = inject(SequenceDecoder);
 
   readonly #initializing = new BehaviorSubject<boolean>(true);
   readonly initializing$ = this.#initializing.asObservable();
@@ -27,7 +28,9 @@ export class AppStateService {
   readonly #sequences = new BehaviorSubject<Sequence[]>([]);
   readonly sequences$: Observable<Sequence[]> = this.#sequences.asObservable();
 
-  constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
+  constructor() {
+    const formationProvider = inject(FormationProviderService);
+
     formationProvider.load([
       { url: 'definitions/fs4.yaml', mapAs: 'fs4' },
       { url: 'definitions/fs8.yaml', mapAs: 'fs8' },
@@ -55,7 +58,7 @@ export class AppStateService {
   #populateSequencesFromHash(hash: string) {
     const result: Sequence[] = [];
 
-    for (const sequence of this.decoder.decode(hash)) {
+    for (const sequence of this.#decoder.decode(hash)) {
       result.push({
         figures: sequence.figures,
       });
@@ -99,7 +102,7 @@ export class AppStateService {
 
   addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replace = true): void {
     this.#updateSequence(sequenceIdx, sequence => {
-      let result = [...sequence.figures];
+      const result = [...sequence.figures];
       if (cardIdx === -1)
         cardIdx = result.length;
 
@@ -159,6 +162,6 @@ export class AppStateService {
     if (!sequences)
       return;
 
-    return this.decoder.encode(sequences);
+    return this.#decoder.encode(sequences);
   }
 }

@@ -8,7 +8,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
-import { map } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { BottomSheetHostComponent } from '../components/bottom-sheet-host.component';
 import { FullscreenService } from '../services/fullscreen.service';
 import { WakelockService } from '../services/wakelock.service';
@@ -42,9 +42,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get wakelockRequested() {
     return this.#wakelock.active;
-  }
-
-  constructor() {
   }
 
   ngOnInit(): void {
@@ -91,7 +88,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const elBottomSheetContainer: Element = (<any>bottomSheet.containerInstance)._elementRef.nativeElement;
 
     const swipeHelper = new SwipeHelper({
-      condition(ev: TouchEvent) {
+      condition() {
         return elBottomSheetContainer.scrollTop === 0;
       }
     });
@@ -140,7 +137,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Lightbox
   @ViewChild('lightbox')
-  lightboxRef!: TemplateRef<any>;
+  lightboxRef!: TemplateRef<{ $implicit: Observable<{ src: string, alt: string }> }>;
 
   openLightbox({ figure, subIndex }: CardClickEvent) {
     if (this.editing)
@@ -153,7 +150,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       maxHeight: '90vh',
       data: this.#formationProvider.getFigure(figure.pool, figure.figure)
         .pipe(
-          map(figure => figure.src[subIndex])),
+          map(figure => ({
+            src: figure.src[subIndex],
+            alt: `${figure.name ?? figure.id} [${subIndex}]`,
+          }))),
     });
   }
 
@@ -166,7 +166,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.#fullScreen.active;
   }
 
-  readonly #handleFullScreenChange = async (ev: Event | null = null) => {
+  readonly #handleFullScreenChange = async () => {
     if (this.#fullScreen.active) {
       // Note: wakelock cannot be automatically requested here as it must come from user action.
     } else {

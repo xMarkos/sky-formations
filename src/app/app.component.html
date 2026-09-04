@@ -49,9 +49,9 @@
         [callbackContext]="ctx.callbackContext" />
 </ng-template>
 
-<ng-template #lightbox let-src$>
-    @if(src$ | async; as src) {
-    <img [src]="src" />
+<ng-template #lightbox let-ctx$>
+    @if (ctx$ | async; as ctx) {
+    <img [src]="$any(ctx).src" [alt]="$any(ctx).alt" />
     }
     @else {
     <mat-spinner style="margin: auto;"></mat-spinner>

@@ -64,8 +64,8 @@ export class SequenceDecoder implements ISequenceDecoder {
     }
 
     decode(stream: string): Sequence[] {
-        const rxBracketedMatcher = /\((?<id>([^\)])*)\)/y;
-        const rxPoolSelector = /\!([a-zA-Z0-9]+)\:/y;
+        const rxBracketedMatcher = /\((?<id>([^)])*)\)/y;
+        const rxPoolSelector = /!([a-zA-Z0-9]+):/y;
         const rxExtensionMatcher = /@([a-zA-Z0-9])/y;
 
         const result: Sequence[] = [];
@@ -100,7 +100,7 @@ export class SequenceDecoder implements ISequenceDecoder {
 
             let match: RegExpExecArray | null;
 
-            if (match = execRegex(rxBracketedMatcher)) {
+            if ((match = execRegex(rxBracketedMatcher))) {
                 figureId = match.groups!['id'];
                 if (!figureId.length) {
                     addSpacer();
@@ -131,7 +131,7 @@ export class SequenceDecoder implements ISequenceDecoder {
                 // control char or unknown
 
                 // pool selector: !fs4:
-                if (match = execRegex(rxPoolSelector))
+                if ((match = execRegex(rxPoolSelector)))
                     poolId = match[1];
 
                 continue;

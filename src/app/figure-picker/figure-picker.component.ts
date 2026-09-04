@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, ViewEncapsulation } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -30,6 +30,9 @@ interface PoolGroup {
   styleUrl: './figure-picker.component.scss'
 })
 export class FigurePickerComponent implements OnChanges, OnInit {
+  #formationProvider = inject(FormationProviderService);
+  #elementRef = inject(ElementRef);
+  #changeDetector = inject(ChangeDetectorRef);
 
   #pools = new BehaviorSubject<Pool[]>(null!);
   pools$ = this.#pools.asObservable();
@@ -51,11 +54,9 @@ export class FigurePickerComponent implements OnChanges, OnInit {
   @Output()
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
-  ngOnChanges(_: SimpleChanges): void {
+  ngOnChanges(): void {
     this.#initPools(this.showAltsOf);
   }
-
-  constructor(private formationProvider: FormationProviderService, private elementRef: ElementRef, private changeDetector: ChangeDetectorRef) { }
 
   ngOnInit() {
     const swipeHelper = new SwipeHelper({
@@ -66,7 +67,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
       },
     });
 
-    swipeHelper.register(this.elementRef.nativeElement);
+    swipeHelper.register(this.#elementRef.nativeElement);
     swipeHelper.onSwiped = direction => {
       const el = this.#findActiveTabScrollableContainer()!;
       const [isLeft, isRight] = isScrolledToSide(el);
@@ -90,7 +91,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
 
     const pools$: Observable<Pool | null>[] = [];
 
-    for (const [_, pool$] of this.formationProvider.getPools()) {
+    for (const [, pool$] of this.#formationProvider.getPools()) {
       pools$.push(
         pool$.pipe(
           map(pool => {
@@ -111,8 +112,8 @@ export class FigurePickerComponent implements OnChanges, OnInit {
     }
 
     if (showAltsOf) {
-      let { pool: poolId, figure: shapeId } = showAltsOf;
-      let contextFigure$ = this.formationProvider.getFigure(poolId, shapeId);
+      const { pool: poolId, figure: shapeId } = showAltsOf;
+      const contextFigure$ = this.#formationProvider.getFigure(poolId, shapeId);
 
       pools$.unshift(
         contextFigure$
@@ -128,11 +129,11 @@ export class FigurePickerComponent implements OnChanges, OnInit {
                 //  This is circumvented by inserting Alts tab _after_ there are other tabs already.
                 //  -> do not move init of Alts to the beginning of this function.
                 this.#selectedTabIndexes.next([1, 0]);
-                this.changeDetector.detectChanges();
+                this.#changeDetector.detectChanges();
                 setTimeout(() => this.#selectedTabIndexes.next([0, 0]));
 
                 return forkJoin(
-                  contextFigure.alt.map(x => this.formationProvider.getFigure(poolId, x))
+                  contextFigure.alt.map(x => this.#formationProvider.getFigure(poolId, x))
                 ).pipe(
                   map(figures => {
                     return <Pool>{
@@ -169,7 +170,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
   }
 
   #findActiveTabScrollableContainer(): HTMLElement | null {
-    return (<HTMLElement>this.elementRef.nativeElement).shadowRoot?.querySelector('.mat-mdc-tab-group .mat-mdc-tab-group mat-tab-body[aria-hidden="false"] [cdkscrollable]') ?? null;
+    return (<HTMLElement>this.#elementRef.nativeElement).shadowRoot?.querySelector('.mat-mdc-tab-group .mat-mdc-tab-group mat-tab-body[aria-hidden="false"] [cdkscrollable]') ?? null;
   }
 
   handleCardClick({ figure }: CardClickEvent) {
@@ -193,14 +194,14 @@ export class FigurePickerComponent implements OnChanges, OnInit {
   }
 
   isPoolEnabled(id: string) {
-    return this.formationProvider.isPoolEnabled(id);
+    return this.#formationProvider.isPoolEnabled(id);
   }
 
   handleSelectedPoolsSettingChange(id: string, value: boolean) {
     if (value) {
-      this.formationProvider.enablePool(id);
+      this.#formationProvider.enablePool(id);
     } else {
-      this.formationProvider.disablePool(id);
+      this.#formationProvider.disablePool(id);
     }
   }
 }

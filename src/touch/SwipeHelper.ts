@@ -67,8 +67,8 @@ export class SwipeHelper {
             const delta_x = x - x0;
             const delta_y = y0 - y;
 
-            let direction;
-            let distance;
+            let direction: OrtogonalDirection;
+            let distance: number;
             if (Math.abs(delta_x) > Math.abs(delta_y)) {
                 if (delta_x > 0) {
                     direction = 'right';
@@ -95,7 +95,7 @@ export class SwipeHelper {
 
                 if (this.#swipeInfo.direction === null) {
                     // initial movement
-                    this.#swipeInfo.direction = <any>direction;
+                    this.#swipeInfo.direction = direction;
                 } else if (this.#swipeInfo.direction !== direction) {
                     // direction changed
                     this.#swipeInfo = null;

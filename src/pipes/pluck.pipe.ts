@@ -5,7 +5,7 @@ import { Pipe, PipeTransform } from '@angular/core';
   standalone: true
 })
 export class PluckPipe implements PipeTransform {
-  transform(input: any[], key: string): any[] {
+  transform<T>(input: Record<string, T>[], key: string): T[] {
     return input.map(x => x[key]);
   }
 }
