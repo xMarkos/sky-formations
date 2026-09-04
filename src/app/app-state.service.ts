@@ -28,9 +28,16 @@ export class AppStateService {
   public readonly sequences$: Observable<Sequence[]> = this.sequences.asObservable();
 
   constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
-    formationProvider.load(['definitions/fs4.yaml', 'definitions/fs8.yaml', 'definitions/fs2.yaml', 'definitions/fs3.yaml'])
-      .subscribe(_ => {
-        this.initializing.next(false);
+    formationProvider.load([
+      { url: 'definitions/fs4.yaml', mapAs: 'fs4' },
+      { url: 'definitions/fs8.yaml', mapAs: 'fs8' },
+      { url: 'definitions/fs2.yaml', mapAs: 'fs2' },
+      { url: 'definitions/fs3.yaml', mapAs: 'fs3' },
+    ], { lazy: true })
+      .subscribe({
+        complete: () => {
+          this.initializing.next(false);
+        },
       });
 
     addEventListener('hashchange', ev => this.handleHashChange(ev.newURL));

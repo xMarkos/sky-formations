@@ -107,3 +107,9 @@ export class SwipeHelper {
         }
     }
 }
+
+export function isScrolledToSide(el: HTMLElement): [boolean, boolean] {
+    const isLeft = el.scrollLeft === 0;
+    const isRight = el.scrollLeft === (el.scrollWidth - el.offsetWidth);
+    return [isLeft, isRight];
+}

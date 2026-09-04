@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { forkJoin, map, Observable, share } from 'rxjs';
+import { EMPTY, forkJoin, ignoreElements, map, Observable, of, shareReplay, tap } from 'rxjs';
 import { z } from 'zod';
 
 export type FormationPoolId = string;
@@ -68,7 +68,7 @@ export interface FormationPool {
   figures: Map<FigureId, FigureDescriptor>;
 }
 
-export interface FormationPools extends ReadonlyMap<FormationPoolId, FormationPool> {
+export interface FormationPools extends ReadonlyMap<FormationPoolId, Observable<FormationPool>> {
 }
 
 export interface FormationPoolGroup {
@@ -90,22 +90,21 @@ type EnabledPools = z.infer<typeof EnabledPools>;
 
 @Injectable({
   providedIn: 'root',
-  deps: [],
 })
 export class FormationProviderService {
 
-  private _formationPools = new Map<FormationPoolId, FormationPool>();
-  private _enabledPools: EnabledPools;
+  #formationPools = new Map<FormationPoolId, Observable<FormationPool>>();
+  #enabledPools: EnabledPools;
 
   public get enabledPools(): ReadonlySet<string> {
-    return this._enabledPools;
+    return this.#enabledPools;
   }
 
   constructor(private client: HttpClient) {
-    this._enabledPools = this.initEnabledPools(['fs4', 'fs8']);
+    this.#enabledPools = this.#initEnabledPools(['fs4', 'fs8']);
   }
 
-  private initEnabledPools(defaultValue: string[]) {
+  #initEnabledPools(defaultValue: string[]) {
     const result = EnabledPools.safeParse(JSON.parse(localStorage.getItem(KEY_ENABLED_POOLS)!));
     if (result.success) {
       return result.data;
@@ -116,163 +115,147 @@ export class FormationProviderService {
     }
   }
 
-  private persistEnabledPools() {
-    const json = JSON.stringify(EnabledPools.encode(this._enabledPools));
+  #persistEnabledPools() {
+    const json = JSON.stringify(EnabledPools.encode(this.#enabledPools));
     localStorage.setItem(KEY_ENABLED_POOLS, json);
   }
 
   isPoolEnabled(id: FormationPoolId) {
-    return this._enabledPools.has(id);
+    return this.#enabledPools.has(id);
   }
 
   enablePool(id: FormationPoolId) {
-    this._enabledPools.add(id);
-    this.persistEnabledPools();
+    this.#enabledPools.add(id);
+    this.#persistEnabledPools();
   }
 
   disablePool(id: FormationPoolId) {
-    this._enabledPools.delete(id);
-    this.persistEnabledPools();
+    this.#enabledPools.delete(id);
+    this.#persistEnabledPools();
   }
 
   getPools(): FormationPools {
-    return this._formationPools;
+    return this.#formationPools;
   }
 
-  getPool(id: FormationPoolId): FormationPool | null {
-    return this._formationPools.get(id) ?? null;
+  getPool(id: FormationPoolId): Observable<FormationPool | null> {
+    const result = this.#formationPools.get(id);
+    return result ? result : of(null);
   }
 
-  setPool(id: FormationPoolId, pool?: FormationPool) {
+  setPool(id: FormationPoolId, pool?: Observable<FormationPool>) {
     if (pool) {
-      this._formationPools.set(id, pool)
+      this.#formationPools.set(id, pool);
     }
     else {
-      this._formationPools.delete(id);
+      this.#formationPools.delete(id);
     }
   }
 
-  getPoolGroups(id: FormationPoolId): FormationPoolGroup[] | null {
-    return this.getPool(id)?.pools ?? null;
-  }
-
-  getFigure(id: FormationPoolId, shape: FigureId): FigureDescriptor {
-    const selectedPool = this.getPool(id);
-    if (!selectedPool)
-      throw Error(`Pool '${id}' does not exist.`);
-
-    const selectedShape = selectedPool.figures.get(shape);
-    if (!selectedShape)
-      throw Error(`Shape '${shape}' does not exist in pool '${id}'.`);
-
-    return selectedShape;
-  }
-
-  load(url: string, options?: { mapAs?: FormationPoolId, load?: boolean }): Observable<FormationPool | null>;
-  load(urls: string[], options?: { load?: boolean }): Observable<(FormationPool | null)[]>;
-  load(url: string[] | string, options?: { mapAs?: FormationPoolId, load?: boolean }): Observable<(FormationPool | null)[] | FormationPool | null> {
-    let { mapAs, load = true } = options ?? {};
-
-    if (Array.isArray(url)) {
-      // load:false is intentionally passed, because we want to prevent a race condition and want to load the pools in the order they were requested.
-      const result$ = forkJoin(url.map(url => this.load(url, { load: false })));
-
-      if (load) {
-        result$.subscribe(pools => {
-          for (const pool of pools) {
-            if (!pool)
-              continue;
-
-            this.setPool(pool.id, pool);
-            console.log('Loaded pool', pool.id, pool);
-          }
-        });
-      }
-
-      return result$;
-    }
-
-    const result$ = this.client.get<FormationPoolDto>(url, { observe: 'response', responseType: 'json' })
+  getPoolGroups(id: FormationPoolId): Observable<FormationPoolGroup[] | null> {
+    return this.getPool(id)
       .pipe(
-        map(response => response.body),
-        map(poolDto => {
-          if (!poolDto)
-            return null;
+        map(x => x?.pools ?? null));
+  }
 
-          poolDto = FormationPoolDto.decode(poolDto);
+  getFigure(id: FormationPoolId, shape: FigureId): Observable<FigureDescriptor> {
+    return this.getPool(id)
+      .pipe(
+        map(selectedPool => {
+          if (!selectedPool)
+            throw Error(`Pool '${id}' does not exist.`);
 
-          const result: Map<FigureId, FigureDescriptor> = new Map();
+          const selectedShape = selectedPool.figures.get(shape);
+          if (!selectedShape)
+            throw Error(`Shape '${shape}' does not exist in pool '${id}'.`);
 
-          for (const item of poolDto.figures) {
-            const itemContext = <FigureConversionContext>{
-              pool: poolDto,
-              figure: item,
-              url,
-              figureId: item.id,
-            };
+          return selectedShape;
+        })
+      );
+  }
 
-            result.set(item.id, {
-              id: item.id,
-              name: item.name,
-              badge: convertBadge(itemContext),
-              src: convertSrc(itemContext),
-              compress: convertCompress(itemContext),
-              alt: convertAlt(itemContext),
-              styles: poolDto.styles,
-            });
-          }
+  #fetch(url: string, mapAs?: string) {
+    return this.client.get<FormationPoolDto>(url, { observe: 'response', responseType: 'json' })
+      .pipe(
+        map(response => {
+          if (response.body)
+            return response.body;
 
-          let groups: FormationPoolGroup[];
-          if (poolDto.pools && poolDto.pools.length) {
-            groups = poolDto.pools.map(group => (<FormationPoolGroup>{
-              id: String(group.id),
-              name: group.name,
-              figures: group.figures.map(figureId => result.get(String(figureId))),
-            }));
+          throw new Error(`Error fetching pool=${mapAs} url=${url}`);
+        }),
+        map(poolDto => convert(poolDto, { url, mapAs })),
+        tap(pool => console.log('Loaded pool', pool.id, pool)),
+        shareReplay(1),
+      );
+  }
 
-            // Sanity check of the data
-            const allFigures = new Set(result.values());
-            for (const group of groups) {
-              for (const figure of group.figures) {
-                allFigures.delete(figure);
-              }
+  load(url: string, options: { mapAs: FormationPoolId, lazy: true }): Observable<void>;
+  load(url: string, options?: { mapAs?: FormationPoolId }): Observable<void>;
+  load(urls: (string | { url: string, mapAs: string })[], options?: { lazy?: boolean }): Observable<void>;
+  load(
+    urlOrUrls: string | (string | { url: string, mapAs: string })[],
+    options?: { mapAs?: FormationPoolId | (FormationPoolId | null)[], lazy?: true }
+  ): Observable<void> {
+
+    if (Array.isArray(urlOrUrls)) {
+      if (!urlOrUrls.length)
+        return EMPTY;
+
+      let lazy = options?.lazy === true;
+
+      return forkJoin(
+        urlOrUrls.map(
+          urlOrUrlObject => {
+            let url: string;
+            let mapAs: string | undefined;
+            if (typeof urlOrUrlObject === 'string') {
+              url = urlOrUrlObject;
+              mapAs = undefined;
+            } else {
+              url = urlOrUrlObject.url;
+              mapAs = urlOrUrlObject.mapAs;
             }
 
-            if (allFigures.size)
-              console.warn('Pool definition contains unreferenced figures; pool: %s, figures: [%s]', url, [...allFigures].map(x => x.id));
-          }
-          else {
-            groups = [<FormationPoolGroup>{
-              id: '0',
-              name: 'All figures',
-              figures: poolDto.figures.map(x => result.get(String(x.id))),
-            }];
-          }
+            if (lazy && !mapAs)
+              throw Error(`mapAs is not specified for lazy load : ${url}`);
 
-          mapAs ??= poolDto.id;
-
-          return <FormationPool>{
-            id: mapAs,
-            name: poolDto.name,
-            pools: groups,
-            figures: result,
-          };
-        }),
-        share(),
-      );
-
-    if (load) {
-      result$.subscribe(pool => {
-        if (!pool)
-          return;
-
-        this.setPool(pool.id, pool);
-        console.log('Loaded pool', pool.id, pool);
-      });
+            return this.load(url, <any>{ mapAs, lazy });
+          }))
+        .pipe(
+          ignoreElements(),
+        );
     }
 
-    return result$;
+    const url = urlOrUrls;
+
+    if (options && options.lazy) {
+      const mapAs = <string>options.mapAs;
+
+      const pool$ = this.#fetch(url, mapAs);
+      this.setPool(mapAs, pool$);
+
+      return EMPTY;
+    }
+    else {
+      const mapAs = <string | undefined>options?.mapAs;
+
+      const pool$ = this.#fetch(url, mapAs)
+        .pipe(
+          tap(pool => this.setPool(pool.id, of(pool))),
+          ignoreElements(),
+        );
+
+      // Fetch it immediately
+      pool$.subscribe();
+
+      return pool$;
+    }
   }
+}
+
+interface PoolConversionContext {
+  readonly url: string,
+  readonly mapAs?: string,
 }
 
 interface FigureConversionContext {
@@ -280,6 +263,65 @@ interface FigureConversionContext {
   readonly figure: FigureDescriptorDto,
   readonly figureId: string,
   readonly url: string,
+}
+
+function convert(poolDto: FormationPoolDto, context: PoolConversionContext) {
+  poolDto = FormationPoolDto.decode(poolDto);
+
+  const result: Map<FigureId, FigureDescriptor> = new Map();
+
+  for (const item of poolDto.figures) {
+    const itemContext = <FigureConversionContext>{
+      pool: poolDto,
+      figure: item,
+      url: context.url,
+      figureId: item.id,
+    };
+
+    result.set(item.id, {
+      id: item.id,
+      name: item.name,
+      badge: convertBadge(itemContext),
+      src: convertSrc(itemContext),
+      compress: convertCompress(itemContext),
+      alt: convertAlt(itemContext),
+      styles: poolDto.styles,
+    });
+  }
+
+  let groups: FormationPoolGroup[];
+  if (poolDto.pools && poolDto.pools.length) {
+    groups = poolDto.pools.map(group => (<FormationPoolGroup>{
+      id: String(group.id),
+      name: group.name,
+      figures: group.figures.map(figureId => result.get(String(figureId))),
+    }));
+
+    // Sanity check of the data
+    const allFigures = new Set(result.values());
+    for (const group of groups) {
+      for (const figure of group.figures) {
+        allFigures.delete(figure);
+      }
+    }
+
+    if (allFigures.size)
+      console.warn('Pool definition contains unreferenced figures; pool: %s, figures: [%s]', context.url, [...allFigures].map(x => x.id));
+  }
+  else {
+    groups = [<FormationPoolGroup>{
+      id: '0',
+      name: 'All figures',
+      figures: poolDto.figures.map(x => result.get(String(x.id))),
+    }];
+  }
+
+  return <FormationPool>{
+    id: context.mapAs ?? poolDto.id,
+    name: poolDto.name,
+    pools: groups,
+    figures: result,
+  };
 }
 
 function convertAlt({ figure, url, pool }: FigureConversionContext) {

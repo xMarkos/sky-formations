@@ -1,8 +1,10 @@
-<mat-tab-group [selectedIndex]="selectedTabIndexes[0]" (selectedIndexChange)="handleTabIndexChange($event, 0)">
+@if(pools$ | async; as pools) {
+@let selectedTabIndexes = selectedTabIndexes$ | async;
+<mat-tab-group [selectedIndex]="selectedTabIndexes![0]" (selectedIndexChange)="handleTabIndexChange($event, 0)">
     @for (pool of pools; track pool.id) {
     @if(pool.id === 'alts' || isPoolEnabled(pool.id)) {
     <mat-tab [label]="pool.name ?? pool.id">
-        <mat-tab-group [(selectedIndex)]="selectedTabIndexes[1]">
+        <mat-tab-group [selectedIndex]="selectedTabIndexes![1]" (selectedIndexChange)="handleTabIndexChange($event, 1)">
             @for(group of pool.groups; track group.id) {
             <mat-tab [label]="group.name ?? group.id">
                 <sky-sequence [compress]="compress" [figures]="group.figures" (cardClick)="handleCardClick($event)" />
@@ -27,3 +29,7 @@
         </mat-selection-list>
     </mat-tab>
 </mat-tab-group>
+}
+@else {
+<mat-spinner style="margin: auto;"></mat-spinner>
+}

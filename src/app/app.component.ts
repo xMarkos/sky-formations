@@ -8,6 +8,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
 import { BottomSheetHostComponent } from '../components/bottom-sheet-host.component';
 import { FullscreenService } from '../services/fullscreen.service';
 import { WakelockService } from '../services/wakelock.service';
@@ -151,7 +152,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       height: '90vmin',
       maxWidth: '90vw',
       maxHeight: '90vh',
-      data: this.formationProvider.getFigure(figure.pool, figure.figure).src[subIndex],
+      data: this.formationProvider.getFigure(figure.pool, figure.figure)
+        .pipe(
+          map(figure => figure.src[subIndex])),
     });
   }
 

@@ -1,5 +1,6 @@
 <div class="items" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing" cdkDropListOrientation="mixed"
     [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
+    @if(cards$ | async; as cards) {
     @for (cardGroup0 of cards; track $index; let i = $index) {
 
     @let cardGroup = refineCardGroup(cardGroup0);
@@ -30,6 +31,7 @@
         }
         }
     </div>
+    }
     }
 
     @if(editing) {
