@@ -15,13 +15,13 @@ export class FullscreenService {
 
   constructor() { }
 
-  public async enter(element?: HTMLElement) {
+  async enter(element?: HTMLElement) {
     await (element ?? document.documentElement).requestFullscreen({
       navigationUI: 'hide',
     });
   }
 
-  public async exit() {
+  async exit() {
     if (this.active) {
       await document.exitFullscreen();
     }

@@ -27,12 +27,12 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent, SequenceMovingEve
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
-  private readonly wakelock = inject(WakelockService);
-  private readonly fullScreen = inject(FullscreenService);
-  private readonly bottomSheet = inject(MatBottomSheet);
-  private readonly lightbox = inject(MatDialog);
-  private readonly formationProvider = inject(FormationProviderService);
-  private readonly container = inject(ViewContainerRef);
+  readonly #wakelock = inject(WakelockService);
+  readonly #fullScreen = inject(FullscreenService);
+  readonly #bottomSheet = inject(MatBottomSheet);
+  readonly #lightbox = inject(MatDialog);
+  readonly #formationProvider = inject(FormationProviderService);
+  readonly #container = inject(ViewContainerRef);
 
   readonly state = inject(AppStateService);
 
@@ -41,25 +41,24 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   editing: boolean = false;
 
   get wakelockRequested() {
-    return this.wakelock.active;
+    return this.#wakelock.active;
   }
 
   constructor() {
-    this.handleFullScreenChange = this.handleFullScreenChange.bind(this);
   }
 
   ngOnInit(): void {
-    document.addEventListener('fullscreenchange', this.handleFullScreenChange);
-    this.handleFullScreenChange();
+    document.addEventListener('fullscreenchange', this.#handleFullScreenChange);
+    this.#handleFullScreenChange();
   }
 
   ngAfterViewInit() {
-    this._pickerView = this.pickerTemplate.createEmbeddedView({});
+    this.#pickerView = this.pickerTemplate.createEmbeddedView({});
   }
 
   ngOnDestroy(): void {
-    document.removeEventListener('fullscreenchange', this.handleFullScreenChange);
-    this.wakelock.release();
+    document.removeEventListener('fullscreenchange', this.#handleFullScreenChange);
+    this.#wakelock.release();
   }
 
   // Card picking
@@ -67,13 +66,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   pickerTemplate!: TemplateRef<{ $implicit?: { showAltsOf?: Figure, callbackContext?: any } }>;
 
   // The manually instantiated long-living picker component
-  private _pickerView!: EmbeddedViewRef<{ $implicit?: { showAltsOf?: Figure, callbackContext?: any } }>;
+  #pickerView!: EmbeddedViewRef<{ $implicit?: { showAltsOf?: Figure, callbackContext?: any } }>;
 
   openPicker(sequenceIdx: number, cardIdx: number = -1, showAltsOf?: Figure) {
     if (!this.editing)
       return;
 
-    const templateCtx = this._pickerView.context;
+    const templateCtx = this.#pickerView.context;
     templateCtx.$implicit = {
       showAltsOf,
       callbackContext: {
@@ -83,8 +82,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     };
 
     const bottomSheet =
-      this.bottomSheet.open(BottomSheetHostComponent, {
-        data: this._pickerView,
+      this.#bottomSheet.open(BottomSheetHostComponent, {
+        data: this.#pickerView,
         closeOnNavigation: true,
         hasBackdrop: true,
       });
@@ -110,14 +109,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       document.documentElement.style.overscrollBehavior = '';
       swipeHelper.unregister(elBottomSheetContainer);
 
-      const idx = this.container.indexOf(this._pickerView);
+      const idx = this.#container.indexOf(this.#pickerView);
       if (idx >= 0)
-        this.container.detach(idx);
+        this.#container.detach(idx);
     });
   }
 
   cardPickerCardClicked({ figure, context }: { figure: Figure, context: { sequenceIdx: number, cardIdx: number } }) {
-    this.bottomSheet.dismiss();
+    this.#bottomSheet.dismiss();
     this.state.addFigures([figure], context.sequenceIdx, context.cardIdx);
   }
 
@@ -147,12 +146,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.editing)
       return;
 
-    this.lightbox.open(this.lightboxRef, {
+    this.#lightbox.open(this.lightboxRef, {
       width: '90vmin',
       height: '90vmin',
       maxWidth: '90vw',
       maxHeight: '90vh',
-      data: this.formationProvider.getFigure(figure.pool, figure.figure)
+      data: this.#formationProvider.getFigure(figure.pool, figure.figure)
         .pipe(
           map(figure => figure.src[subIndex])),
     });
@@ -160,18 +159,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Fullscreen and wakelock
   get fullScreenAvailable() {
-    return this.fullScreen.available;
+    return this.#fullScreen.available;
   }
 
   get fullScreenActive() {
-    return this.fullScreen.active;
+    return this.#fullScreen.active;
   }
 
-  private async handleFullScreenChange(ev: Event | null = null) {
-    if (this.fullScreen.active) {
+  readonly #handleFullScreenChange = async (ev: Event | null = null) => {
+    if (this.#fullScreen.active) {
       // Note: wakelock cannot be automatically requested here as it must come from user action.
     } else {
-      await this.wakelock.release();
+      await this.#wakelock.release();
     }
   }
 
@@ -180,11 +179,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.editing = false;
 
       // Note: wakelock request must come 1st in this method as it requires to come from user action and that incolves before any awaits.
-      await this.wakelock.request();
+      await this.#wakelock.request();
 
-      await this.fullScreen.enter(document.documentElement);
+      await this.#fullScreen.enter(document.documentElement);
     } else {
-      await this.fullScreen.exit();
+      await this.#fullScreen.exit();
     }
   }
 }

@@ -52,7 +52,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
   cardClick = new EventEmitter<{ figure: Figure, context: any }>();
 
   ngOnChanges(_: SimpleChanges): void {
-    this.initPools(this.showAltsOf);
+    this.#initPools(this.showAltsOf);
   }
 
   constructor(private formationProvider: FormationProviderService, private elementRef: ElementRef, private changeDetector: ChangeDetectorRef) { }
@@ -60,7 +60,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
   ngOnInit() {
     const swipeHelper = new SwipeHelper({
       condition: (ev: TouchEvent) => {
-        const el = this.findActiveTabScrollableContainer()!;
+        const el = this.#findActiveTabScrollableContainer()!;
         const touchingEl = ev.composedPath().indexOf(el) >= 0;
         return touchingEl && isScrolledToSide(el).includes(true);
       },
@@ -68,7 +68,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
 
     swipeHelper.register(this.elementRef.nativeElement);
     swipeHelper.onSwiped = direction => {
-      const el = this.findActiveTabScrollableContainer()!;
+      const el = this.#findActiveTabScrollableContainer()!;
       const [isLeft, isRight] = isScrolledToSide(el);
 
       if (direction === 'right' && isLeft) {
@@ -81,7 +81,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
     };
   }
 
-  initPools(showAltsOf?: Figure): void {
+  #initPools(showAltsOf?: Figure): void {
     // Restore tab state from backup (needed when previous call contained alts).
     if (this.#selectedTabIndexesMemento) {
       this.#selectedTabIndexes.next([...this.#selectedTabIndexesMemento]);
@@ -168,7 +168,7 @@ export class FigurePickerComponent implements OnChanges, OnInit {
       });
   }
 
-  private findActiveTabScrollableContainer(): HTMLElement | null {
+  #findActiveTabScrollableContainer(): HTMLElement | null {
     return (<HTMLElement>this.elementRef.nativeElement).shadowRoot?.querySelector('.mat-mdc-tab-group .mat-mdc-tab-group mat-tab-body[aria-hidden="false"] [cdkscrollable]') ?? null;
   }
 

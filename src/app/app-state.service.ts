@@ -18,14 +18,14 @@ export interface Sequence {
 })
 export class AppStateService {
 
-  private readonly initializing = new BehaviorSubject<boolean>(true);
-  public readonly initializing$ = this.initializing.asObservable();
+  readonly #initializing = new BehaviorSubject<boolean>(true);
+  readonly initializing$ = this.#initializing.asObservable();
 
-  private readonly urlFragment = new BehaviorSubject<string>('');
-  public readonly urlFragment$ = this.urlFragment.asObservable();
+  readonly #urlFragment = new BehaviorSubject<string>('');
+  readonly urlFragment$ = this.#urlFragment.asObservable();
 
-  private readonly sequences = new BehaviorSubject<Sequence[]>([]);
-  public readonly sequences$: Observable<Sequence[]> = this.sequences.asObservable();
+  readonly #sequences = new BehaviorSubject<Sequence[]>([]);
+  readonly sequences$: Observable<Sequence[]> = this.#sequences.asObservable();
 
   constructor(formationProvider: FormationProviderService, private decoder: SequenceDecoder) {
     formationProvider.load([
@@ -36,23 +36,23 @@ export class AppStateService {
     ], { lazy: true })
       .subscribe({
         complete: () => {
-          this.initializing.next(false);
+          this.#initializing.next(false);
         },
       });
 
-    addEventListener('hashchange', ev => this.handleHashChange(ev.newURL));
-    this.handleHashChange(window.location.hash);
+    addEventListener('hashchange', ev => this.#handleHashChange(ev.newURL));
+    this.#handleHashChange(window.location.hash);
   }
 
-  private handleHashChange(url: string) {
+  #handleHashChange(url: string) {
     const match = url.match(/#(.*)$/);
     const hash = match ? match[1] : '';
 
-    this.urlFragment.next(hash);
-    this.populateSequencesFromHash(hash);
+    this.#urlFragment.next(hash);
+    this.#populateSequencesFromHash(hash);
   }
 
-  private populateSequencesFromHash(hash: string) {
+  #populateSequencesFromHash(hash: string) {
     const result: Sequence[] = [];
 
     for (const sequence of this.decoder.decode(hash)) {
@@ -61,11 +61,11 @@ export class AppStateService {
       });
     }
 
-    this.sequences.next(result);
+    this.#sequences.next(result);
   }
 
-  public moveSequence(sequenceIdx: number, newIndex: number): void {
-    this.updateSequences(sequences => {
+  moveSequence(sequenceIdx: number, newIndex: number): void {
+    this.#updateSequences(sequences => {
       if (newIndex < 0 || sequenceIdx === newIndex)
         return false;
 
@@ -85,8 +85,8 @@ export class AppStateService {
     });
   }
 
-  public deleteFigures(sequenceIdx: number, figureIndexes: number[]): void {
-    this.updateSequence(sequenceIdx, sequence => {
+  deleteFigures(sequenceIdx: number, figureIndexes: number[]): void {
+    this.#updateSequence(sequenceIdx, sequence => {
       const figures = [...sequence.figures];
 
       for (const idx of [...new Set(figureIndexes)].sort((a, b) => b - a)) {
@@ -97,8 +97,8 @@ export class AppStateService {
     });
   }
 
-  public addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replace = true): void {
-    this.updateSequence(sequenceIdx, sequence => {
+  addFigures(figures: Figure[], sequenceIdx: number, cardIdx: number = -1, replace = true): void {
+    this.#updateSequence(sequenceIdx, sequence => {
       let result = [...sequence.figures];
       if (cardIdx === -1)
         cardIdx = result.length;
@@ -112,16 +112,16 @@ export class AppStateService {
     });
   }
 
-  public moveFigure(sequenceIdx: number, oldIndex: number, newIndex: number): void {
-    this.updateSequence(sequenceIdx, sequence => {
+  moveFigure(sequenceIdx: number, oldIndex: number, newIndex: number): void {
+    this.#updateSequence(sequenceIdx, sequence => {
       const figures = [...sequence.figures];
       moveItemInArray(figures, oldIndex, newIndex);
       return { ...sequence, figures };
     });
   }
 
-  private updateSequence(sequenceIdx: number, action: (arg0: Sequence) => Sequence) {
-    this.updateSequences(sequences => {
+  #updateSequence(sequenceIdx: number, action: (arg0: Sequence) => Sequence) {
+    this.#updateSequences(sequences => {
       let sequence: Sequence = sequenceIdx === sequences.length
         ? { figures: [] }
         : sequences[sequenceIdx];
@@ -138,8 +138,8 @@ export class AppStateService {
     });
   }
 
-  private updateSequences(action: (arg0: Sequence[]) => Sequence[] | false) {
-    const sequences = action([...this.sequences.value]);
+  #updateSequences(action: (arg0: Sequence[]) => Sequence[] | false) {
+    const sequences = action([...this.#sequences.value]);
     if (sequences === false)
       return;
 
@@ -149,13 +149,13 @@ export class AppStateService {
         sequences.splice(i--, 1);
     }
 
-    this.sequences.next(sequences);
+    this.#sequences.next(sequences);
 
-    const sequenceString = this.encodeSequenceString(sequences);
+    const sequenceString = this.#encodeSequenceString(sequences);
     history.replaceState({}, '', '#' + (sequenceString ?? ''));
   }
 
-  private encodeSequenceString(sequences?: Sequence[]): string | undefined {
+  #encodeSequenceString(sequences?: Sequence[]): string | undefined {
     if (!sequences)
       return;
 

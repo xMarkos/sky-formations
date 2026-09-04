@@ -7,12 +7,12 @@ export interface ISequenceDecoder {
     decode(stream: string): Sequence[];
 }
 
+const DefaultPoolId = 'fs4';
+
 @Injectable({
     providedIn: 'root'
 })
 export class SequenceDecoder implements ISequenceDecoder {
-    private static _defaultPoolId = 'fs4';
-
     encode(sequences: Sequence[]): string {
         let poolId: string = null!;
 
@@ -76,7 +76,7 @@ export class SequenceDecoder implements ISequenceDecoder {
 
         result.push(sequence);
 
-        let poolId = SequenceDecoder._defaultPoolId;
+        let poolId = DefaultPoolId;
 
         // example: !fs4:1Ag,ABCD
 

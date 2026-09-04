@@ -96,7 +96,7 @@ export class FormationProviderService {
   #formationPools = new Map<FormationPoolId, Observable<FormationPool>>();
   #enabledPools: EnabledPools;
 
-  public get enabledPools(): ReadonlySet<string> {
+  get enabledPools(): ReadonlySet<string> {
     return this.#enabledPools;
   }
 
