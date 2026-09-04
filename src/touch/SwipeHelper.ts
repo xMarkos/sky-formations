@@ -33,10 +33,10 @@ export class SwipeHelper {
     }
 
     register(element: Element) {
-        element.addEventListener('touchstart', this._handlerObject);
-        element.addEventListener('touchmove', this._handlerObject);
-        element.addEventListener('touchend', this._handlerObject);
-        element.addEventListener('touchcancel', this._handlerObject);
+        element.addEventListener('touchstart', this._handlerObject, { passive: true });
+        element.addEventListener('touchmove', this._handlerObject, { passive: true });
+        element.addEventListener('touchend', this._handlerObject, { passive: true });
+        element.addEventListener('touchcancel', this._handlerObject, { passive: true });
     }
 
     unregister(element: Element) {
