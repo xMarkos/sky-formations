@@ -12,6 +12,7 @@ import { map, Observable } from 'rxjs';
 import { BottomSheetHostComponent } from '../components/bottom-sheet-host.component';
 import { FullscreenService } from '../services/fullscreen.service';
 import { WakelockService } from '../services/wakelock.service';
+import { MatTabSwipeBehaviorDirective } from '../touch/mat-tab-swipe-behavior.directive';
 import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
 import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
@@ -23,6 +24,7 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent, SequenceMovingEve
   encapsulation: ViewEncapsulation.ShadowDom,
   imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
     FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
+  hostDirectives: [MatTabSwipeBehaviorDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -42,6 +44,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get wakelockRequested() {
     return this.#wakelock.active;
+  }
+
+  constructor() {
+    inject(MatTabSwipeBehaviorDirective).targetElement = document;
   }
 
   ngOnInit(): void {

@@ -19,7 +19,7 @@ module.exports = defineConfig([
         "error",
         {
           type: "attribute",
-          prefix: "sky",
+          prefix: "",
           style: "camelCase",
         },
       ],
