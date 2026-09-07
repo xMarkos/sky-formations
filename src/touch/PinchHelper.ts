@@ -4,12 +4,12 @@ interface _PinchInfo {
     startingDistance: number;
 }
 
-export interface PinchInfo extends _PinchInfo {
-    phase: PinchPhase;
-    currentDistance: number;
-    distanceDifference: number;
-    distanceRatio: number;
-}
+export type PinchInfo = Readonly<_PinchInfo> & {
+    readonly phase: PinchPhase;
+    readonly currentDistance: number;
+    readonly distanceDifference: number;
+    readonly distanceRatio: number;
+};
 
 export class PinchHelper {
     readonly #handlerObject: EventListenerObject;

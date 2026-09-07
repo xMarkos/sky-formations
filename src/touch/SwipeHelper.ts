@@ -6,9 +6,9 @@ interface _SwipeInfo {
     distance: number;
 }
 
-export interface SwipeInfo extends _SwipeInfo {
-    direction: OrtogonalDirection;
-}
+export type SwipeInfo = Readonly<_SwipeInfo> & {
+    readonly direction: OrtogonalDirection;
+};
 
 export interface SwipeHelperOptions {
     condition?(ev: TouchEvent): boolean;
