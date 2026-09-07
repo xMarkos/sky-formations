@@ -62,13 +62,12 @@ export class FigurePickerComponent implements OnChanges, OnInit {
     const swipeHelper = new SwipeHelper({
       condition: (ev: TouchEvent) => {
         const el = this.#findActiveTabScrollableContainer()!;
-        const touchingEl = ev.composedPath().indexOf(el) >= 0;
-        return touchingEl && isScrolledToSide(el).includes(true);
+        return ev.composedPath().indexOf(el) >= 0 && isScrolledToSide(el).includes(true);
       },
     });
 
     swipeHelper.register(this.#elementRef.nativeElement);
-    swipeHelper.onSwiped = direction => {
+    swipeHelper.onSwiped = ({ direction }) => {
       const el = this.#findActiveTabScrollableContainer()!;
       const [isLeft, isRight] = isScrolledToSide(el);
 

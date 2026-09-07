@@ -1,5 +1,11 @@
 @use 'mixins.scss' as *;
 
+:host {
+    display: block;
+    min-height: 100%;
+    touch-action: manipulation;
+}
+
 .toggles {
     display: flex;
     flex-direction: column;

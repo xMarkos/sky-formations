@@ -1,6 +1,6 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
-import { AfterViewInit, Component, EmbeddedViewRef, inject, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EmbeddedViewRef, inject, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,6 +13,7 @@ import { BottomSheetHostComponent } from '../components/bottom-sheet-host.compon
 import { FullscreenService } from '../services/fullscreen.service';
 import { WakelockService } from '../services/wakelock.service';
 import { MatTabSwipeBehaviorDirective } from '../touch/mat-tab-swipe-behavior.directive';
+import { PinchHelper } from '../touch/PinchHelper';
 import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
 import { FigurePickerComponent } from "./figure-picker/figure-picker.component";
@@ -35,6 +36,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly #lightbox = inject(MatDialog);
   readonly #formationProvider = inject(FormationProviderService);
   readonly #container = inject(ViewContainerRef);
+  readonly #element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly state = inject(AppStateService);
 
@@ -57,6 +59,28 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.#pickerView = this.pickerTemplate.createEmbeddedView({});
+
+    const propName = '--sequence-min-item-size';
+    const minAllowedMinSize = 50;
+    const maxAllowedMinSize = 300;
+    const sensitivity = 0.5;
+    let currentMinSize = 150;   // That's not the reality as it's really configured in SkySequence, but this is good enough.
+    let valueAtPinchStart = 0;
+
+    const element = this.#element.nativeElement;
+    const pinchHelper = new PinchHelper();
+    pinchHelper.register(element);
+    pinchHelper.onPinched = ({ phase, distanceRatio }) => {
+      if (phase === 'starting') {
+        valueAtPinchStart = currentMinSize;
+        return;
+      }
+
+      const scaledRatio = Math.pow(distanceRatio, sensitivity);   // exponential scaling
+      currentMinSize = valueAtPinchStart * scaledRatio;
+      currentMinSize = Math.min(maxAllowedMinSize, Math.max(minAllowedMinSize, currentMinSize));
+      element.style.setProperty(propName, `${currentMinSize}px`);
+    };
   }
 
   ngOnDestroy(): void {
@@ -99,7 +123,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
     swipeHelper.register(elBottomSheetContainer);
-    swipeHelper.onSwiped = direction => {
+    swipeHelper.onSwiped = ({ direction }) => {
       if (direction === 'down')
         bottomSheet.dismiss();
     };

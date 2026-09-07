@@ -11,16 +11,18 @@
 :host {
     display: block;
 
-    --min-size: 150px;
-    --max-size: 300px;
+    // Variables --sequence-min-item-size and --sequence-max-item-size can be defined on parent DOM elemnt.
+    // They serve as public API to "zooming" sequences.
+    --min-item-size: var(--sequence-min-item-size, 150px);
+    --max-item-size: var(--sequence-max-item-size, 300px);
 
-    @media only screen and (max-device-width : 480px) {
-        --min-size: 100px;
+    @media only screen and (max-width : 480px) {
+        --min-item-size: var(--sequence-min-item-size, 100px);
     }
 }
 
 :host(.minimal) {
-    --max-size: var(--min-size);
+    --max-item-size: var(--min-item-size);
 }
 
 .title {
@@ -29,7 +31,8 @@
 
 .items {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--min-size), max-content));
+    grid-template-columns: repeat(auto-fit, minmax(var(--min-item-size), max-content));
+    grid-auto-columns: minmax(var(--min-item-size), max-content);
     grid-auto-rows: 1fr;
     gap: 0;
     justify-content: start;
@@ -44,8 +47,8 @@
             &.span-#{$i} {
                 --colspan: #{$n};
                 grid-column-start: span $n;
-                min-width: calc($n * var(--min-size));
-                max-width: calc($n * var(--max-size));
+                min-width: calc($n * var(--min-item-size));
+                max-width: calc($n * var(--max-item-size));
                 aspect-ratio: $n;
 
                 @if $i==0 {
@@ -106,7 +109,7 @@
 
         &::before,
         >sky-card {
-            width: var(--max-size);
+            width: var(--max-item-size);
         }
 
         .card-bordered {
@@ -121,8 +124,8 @@
 
         justify-self: start;
         align-self: stretch;
-        min-width: var(--min-size);
-        max-width: var(--max-size);
+        min-width: var(--min-item-size);
+        max-width: var(--max-item-size);
         aspect-ratio: 1;
         box-sizing: border-box;
 

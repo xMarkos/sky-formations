@@ -34,7 +34,7 @@
     }
 
     @if(editing && showExtraPicker) {
-    <sky-sequence [editing]="true" [compress]="compress" [figures]="[]" (cardAdding)="openPicker(sequences.length)"
+    <sky-sequence [editing]="true" [minimal]="minimal" [compress]="compress" [figures]="[]" (cardAdding)="openPicker(sequences.length)"
         (sequenceMoving)="sequenceMoving(sequences.length, $event)" [showMoveUp]="sequences.length > 0"
         [showMoveDown]="false" />
     }

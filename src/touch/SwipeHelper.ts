@@ -1,9 +1,13 @@
 export type OrtogonalDirection = 'left' | 'right' | 'up' | 'down';
 
-export interface SwipeInfo {
+interface _SwipeInfo {
     start: [number, number];
     direction: OrtogonalDirection | null;
     distance: number;
+}
+
+export interface SwipeInfo extends _SwipeInfo {
+    direction: OrtogonalDirection;
 }
 
 export interface SwipeHelperOptions {
@@ -14,10 +18,10 @@ export class SwipeHelper {
     readonly #handlerObject: EventListenerObject;
     readonly #condition: (ev: TouchEvent) => boolean = () => true;
 
-    #swipeInfo: SwipeInfo | null = null;
+    #gestureInfo: _SwipeInfo | null = null;
 
     swipeDistanceTreshold = 60;
-    onSwiped?: (direction: OrtogonalDirection) => void;
+    onSwiped?: (info: SwipeInfo, ev: TouchEvent) => void;
 
     constructor(options: SwipeHelperOptions | null = null) {
         this.#handlerObject = {
@@ -52,7 +56,7 @@ export class SwipeHelper {
 
         if (type === 'touchstart') {
             if (this.#condition(ev)) {
-                this.#swipeInfo = {
+                this.#gestureInfo = {
                     start: [x, y],
                     direction: null,
                     distance: 0,
@@ -60,10 +64,10 @@ export class SwipeHelper {
             }
         }
         else if (type === 'touchend' || type === 'touchcancel') {
-            this.#swipeInfo = null;
+            this.#gestureInfo = null;
         }
-        else if (type === 'touchmove' && this.#swipeInfo) {
-            const [x0, y0] = this.#swipeInfo.start;
+        else if (type === 'touchmove' && this.#gestureInfo) {
+            const [x0, y0] = this.#gestureInfo.start;
             const delta_x = x - x0;
             const delta_y = y0 - y;
 
@@ -87,21 +91,22 @@ export class SwipeHelper {
                 }
             }
 
-            if (distance < this.#swipeInfo.distance) {
+            if (distance < this.#gestureInfo.distance) {
                 // distance is smaller
-                this.#swipeInfo = null;
+                this.#gestureInfo = null;
             } else {
-                this.#swipeInfo.distance = distance;
+                this.#gestureInfo.distance = distance;
 
-                if (this.#swipeInfo.direction === null) {
+                if (this.#gestureInfo.direction === null) {
                     // initial movement
-                    this.#swipeInfo.direction = direction;
-                } else if (this.#swipeInfo.direction !== direction) {
+                    this.#gestureInfo.direction = direction;
+                } else if (this.#gestureInfo.direction !== direction) {
                     // direction changed
-                    this.#swipeInfo = null;
+                    this.#gestureInfo = null;
                 } else if (distance > this.swipeDistanceTreshold) {
-                    this.#swipeInfo = null;
-                    this.onSwiped?.call(this, direction);
+                    // direction will be set here -> the types are 100% compatible
+                    this.onSwiped?.call(this, <SwipeInfo>this.#gestureInfo, ev);
+                    this.#gestureInfo = null;
                 }
             }
         }
@@ -113,7 +118,8 @@ export function isScrolledToLeft(el: HTMLElement) {
 }
 
 export function isScrolledToRight(el: HTMLElement) {
-    return el.scrollLeft === (el.scrollWidth - el.offsetWidth);
+    // >= is needed because el.scrollLeft is float and could be higher than the calculated width (which is rounded to integer).
+    return el.scrollLeft >= (el.scrollWidth - el.offsetWidth);
 }
 
 export function isScrolledToTop(el: HTMLElement) {
@@ -121,7 +127,7 @@ export function isScrolledToTop(el: HTMLElement) {
 }
 
 export function isScrolledToBottom(el: HTMLElement) {
-    return el.scrollTop === (el.scrollHeight - el.offsetHeight);
+    return el.scrollTop >= (el.scrollHeight - el.offsetHeight);
 }
 
 export function isScrolledToSide(el: HTMLElement): [boolean, boolean] {
