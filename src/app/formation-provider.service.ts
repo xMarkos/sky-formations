@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable } from '@angular/core';
+import { SignalSet } from 'ngxtension/collections';
+import { injectLocalStorage } from 'ngxtension/inject-local-storage';
 import { EMPTY, forkJoin, ignoreElements, map, Observable, of, shareReplay, tap } from 'rxjs';
 import { z } from 'zod';
 
@@ -76,15 +78,7 @@ export interface FormationPoolGroup {
   figures: FigureDescriptor[];
 }
 
-const EnabledPools = z.codec(
-  z.array(z.string()),
-  z.set(z.string()),
-  {
-    decode: (arr) => new Set(arr),
-    encode: (set) => Array.from(set),
-  }
-);
-
+const EnabledPools = z.array(z.string());
 type EnabledPools = z.infer<typeof EnabledPools>;
 
 @Injectable({
@@ -94,9 +88,9 @@ export class FormationProviderService {
   #client = inject(HttpClient);
 
   #formationPools = new Map<FormationPoolId, Observable<FormationPool>>();
-  #enabledPools: EnabledPools;
+  #enabledPools: SignalSet<string>;
 
-  get enabledPools(): ReadonlySet<string> {
+  get enabledPools(): Set<string> {
     return this.#enabledPools;
   }
 
@@ -105,19 +99,16 @@ export class FormationProviderService {
   }
 
   #initEnabledPools(defaultValue: string[]) {
-    const result = EnabledPools.safeParse(JSON.parse(localStorage.getItem(KEY_ENABLED_POOLS)!));
-    if (result.success) {
-      return result.data;
-    }
-    else {
-      console.warn('Parse KEY_ENABLED_POOLS failed', result.error);
-      return new Set(defaultValue);
-    }
-  }
+    const storage = injectLocalStorage<string[]>(KEY_ENABLED_POOLS);
 
-  #persistEnabledPools() {
-    const json = JSON.stringify(EnabledPools.encode(this.#enabledPools));
-    localStorage.setItem(KEY_ENABLED_POOLS, json);
+    const parseResult = EnabledPools.safeDecode(storage()!);
+    if (!parseResult.success)
+      console.warn('Invalid value in local storage %s:', KEY_ENABLED_POOLS, storage());
+
+    const result = new SignalSet(parseResult.success ? parseResult.data : defaultValue);
+    effect(() => storage.set(Array.from(result)));
+
+    return result;
   }
 
   isPoolEnabled(id: FormationPoolId) {
@@ -126,12 +117,10 @@ export class FormationProviderService {
 
   enablePool(id: FormationPoolId) {
     this.#enabledPools.add(id);
-    this.#persistEnabledPools();
   }
 
   disablePool(id: FormationPoolId) {
     this.#enabledPools.delete(id);
-    this.#persistEnabledPools();
   }
 
   getPools(): FormationPools {
