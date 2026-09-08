@@ -1,11 +1,12 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
-import { AsyncPipe, NgClass } from '@angular/common';
-import { Component, EventEmitter, HostBinding, inject, Input, OnChanges, Output, ViewEncapsulation } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { Component, EventEmitter, HostBinding, inject, input, Input, Output, ViewEncapsulation } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin, map, Observable, of } from 'rxjs';
 import { Figure } from '../app-state.service';
 import { CardComponent } from "../card/card.component";
-import { FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../formation-provider.service';
+import { FigureDescriptor, FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../formation-provider.service';
 
 const subIdPool = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -43,15 +44,15 @@ export interface SequenceMovingEvent {
 @Component({
   selector: 'sky-sequence',
   encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule, AsyncPipe],
+  imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
   templateUrl: './sequence.component.html',
   styleUrl: './sequence.component.scss'
 })
-export class SequenceComponent implements OnChanges {
+export class SequenceComponent {
+  // #randId = Math.floor(Math.random() * 10000);
   #formationProvider = inject(FormationProviderService);
 
-  @Input({ required: true })
-  figures!: Figure[];
+  figures = input.required<Figure[]>();
 
   @Input()
   @HostBinding('class.minimal')
@@ -90,7 +91,10 @@ export class SequenceComponent implements OnChanges {
   @Output()
   sequenceMoving = new EventEmitter<SequenceMovingEvent>();
 
-  cards$!: Observable<CardGroup[]>;
+  cardsResource = rxResource({
+    request: () => this.figures(),
+    loader: ({ request: figures }) => this.#transformCards(figures),
+  });
 
   handleCardDelete(index: number) {
     this.cardRemoving.emit([index]);
@@ -111,25 +115,14 @@ export class SequenceComponent implements OnChanges {
     this.cardMoving.emit(event);
   }
 
-  ngOnChanges(): void {
-    this.#transformCards();
-  }
-
-  #transformCards() {
+  #transformCards(figures: Figure[]) {
     const cards$: Observable<CardGroup>[] = [];
 
     let idx0 = 1;
-    for (const item of this.figures) {
+    for (const item of figures) {
       if (item.pool === POOL_SYSTEM) {
-        if (item.figure === SYSTEM_FIGURE_SPACER) {
-          cards$.push(of(<CardGroup>{
-            id: '~',
-            name: 'spacer',
-            nameBadge: undefined,
-            hasAlts: false,
-            cards: [],
-          }));
-        }
+        if (item.figure === SYSTEM_FIGURE_SPACER)
+          cards$.push(of(this.#makeSpacer()));
 
         continue;
       }
@@ -139,33 +132,46 @@ export class SequenceComponent implements OnChanges {
 
       cards$.push(
         this.#formationProvider.getFigure(item.pool, item.figure).pipe(
-          map(info => {
-            function getBadge(subId: string) {
-              let result = `${idx}`;
-              if (info.src.length > 1)
-                result += subId;
-
-              return result;
-            }
-
-            return <CardGroup>{
-              id: info.id,
-              name: info.name,
-              nameBadge: info.badge,
-              hasAlts: info.alt.length > 0,
-              style: info.styles?.sequence,
-              cards: info.src.map((url, i) => (<Card>{
-                url,
-                badge: getBadge(subIdPool[i]),
-                style: info.styles?.card,
-                compress: info.compress.includes(i),
-              })),
-            }
-          }),
+          map(info => this.#makeCard(info, idx)),
         ));
     }
 
-    this.cards$ = forkJoin(cards$);
+    return forkJoin(cards$);
+  }
+
+  #makeSpacer() {
+    return <CardGroup>{
+      id: '~',
+      name: 'spacer',
+      nameBadge: undefined,
+      hasAlts: false,
+      cards: [],
+    };
+  }
+
+  #makeCard(info: FigureDescriptor, idx: number) {
+    function getBadge(i: number) {
+      const subId = subIdPool[i];
+      let result = `${idx}`;
+      if (info.src.length > 1)
+        result += subId;
+
+      return result;
+    }
+
+    return <CardGroup>{
+      id: info.id,
+      name: info.name,
+      nameBadge: info.badge,
+      hasAlts: info.alt.length > 0,
+      style: info.styles?.sequence,
+      cards: info.src.map((url, i) => (<Card>{
+        url,
+        badge: getBadge(i),
+        style: info.styles?.card,
+        compress: info.compress.includes(i),
+      })),
+    }
   }
 
   refineCardGroup(group: CardGroup) {

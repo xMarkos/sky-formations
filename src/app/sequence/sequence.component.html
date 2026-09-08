@@ -1,17 +1,18 @@
 <div class="items" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing" cdkDropListOrientation="mixed"
-    [cdkDropListData]="figures" (cdkDropListDropped)="handleCardDrop($event)">
-    @if(cards$ | async; as cards) {
+    [cdkDropListData]="figures()" (cdkDropListDropped)="handleCardDrop($event)">
+    @if(!cardsResource.isLoading()) {
+    @let cards = cardsResource.value();
     @for (cardGroup0 of cards; track $index; let i = $index) {
 
     @let cardGroup = refineCardGroup(cardGroup0);
     @let n = cardGroup.length;
 
     <div class="container span-{{n}}" [ngClass]="cardGroup0.style" cdkDrag cdkDragPreviewContainer="parent"
-        [cdkDragData]="figures[i]" [cdkDragDisabled]="n === 0">
+        [cdkDragData]="figures()[i]" [cdkDragDisabled]="n === 0">
         @for (card of cardGroup; track $index; let j = $index) {
         <sky-card [id]="cardGroup0.id" [name]="cardGroup0.name" [src]="card.url"
             [badge]="showSequenceBadges ? card.badge : undefined" [ngClass]="card.style"
-            (click)="handleCardClick($event, i, figures[i], j)">
+            (click)="handleCardClick($event, i, figures()[i], j)">
         </sky-card>
         }
 
@@ -26,7 +27,7 @@
         <mat-icon svgIcon="drag-handle" class="handle" cdkDragHandle />
 
         @if(cardGroup0.hasAlts) {
-        <mat-icon svgIcon="swap-ab" class="swap" (click)="handleCardSwap(i, figures[i])" />
+        <mat-icon svgIcon="swap-ab" class="swap" (click)="handleCardSwap(i, figures()[i])" />
         }
         }
         }
