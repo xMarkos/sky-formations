@@ -1,20 +1,15 @@
-import { Directive, OnInit, AfterViewInit, inject } from '@angular/core';
+import { AfterViewInit, Directive, inject } from '@angular/core';
 import { MatTabGroup } from '@angular/material/tabs';
 
 @Directive({
   selector: '[notifyTabOnInit]',
   standalone: true,
 })
-export class NotifyActiveTabOnInitDirective implements OnInit, AfterViewInit {
-  #matTabGroup = inject(MatTabGroup);
-
-  ngOnInit() {
-  }
+export class NotifyActiveTabOnInitDirective implements AfterViewInit {
+  readonly #matTabGroup = inject(MatTabGroup);
 
   ngAfterViewInit(): void {
     const tabGroup = this.#matTabGroup;
-
-    // tabGroup._tabHeader._scrollToLabel();
 
     const index = tabGroup.selectedIndex;
     if (index != null) {

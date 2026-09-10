@@ -42,6 +42,12 @@ module.exports = defineConfig([
       '@typescript-eslint/no-inferrable-types': 'off',
       '@typescript-eslint/consistent-generic-constructors': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-empty-object-type': [
+        'warn',
+        {
+          allowObjectTypes: 'always',
+        }
+      ],
     },
   },
   {

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, forwardRef, inject, input, linkedSignal, OnInit, output, resource, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, forwardRef, inject, input, linkedSignal, OnInit, output, resource, ViewEncapsulation } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -32,7 +32,6 @@ interface PoolGroup {
 export class FigurePickerComponent implements OnInit {
   readonly #formationProvider = inject(FormationProviderService);
   readonly #elementRef = inject(ElementRef);
-  readonly #changeDetector = inject(ChangeDetectorRef);
 
   readonly #rootTabMarker = new Object();
   readonly #tabIndexes = new WeakMap<object, { key: object, index: number, tab: MatTab, group: MatTabGroup }>();
@@ -159,12 +158,12 @@ export class FigurePickerComponent implements OnInit {
 
   #getTabIndexChain() {
     // Returns direct references, so we can modify them in place.
-    const map = this.#tabIndexes;
-    const result: Parameters<typeof map.set>[1][] = [];
+    const tabIndexes = this.#tabIndexes;
+    const result: Parameters<typeof tabIndexes.set>[1][] = [];
 
     let key = this.#rootTabMarker;
     while (key) {
-      const info = this.#tabIndexes.get(key);
+      const info = tabIndexes.get(key);
       if (!info)
         break;
 
