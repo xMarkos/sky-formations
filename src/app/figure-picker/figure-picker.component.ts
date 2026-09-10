@@ -1,10 +1,10 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, forwardRef, inject, input, linkedSignal, OnInit, output, resource, ViewEncapsulation } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { MatTabsModule } from '@angular/material/tabs';
-import { BehaviorSubject, forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { MatTab, MatTabChangeEvent, MatTabGroup, MatTabsModule } from '@angular/material/tabs';
+import { firstValueFrom, map } from 'rxjs';
+import { NotifyActiveTabOnInitDirective } from '../../components/mat-tab-extensions';
 import { isScrolledToSide, SwipeHelper } from '../../touch/SwipeHelper';
 import { Figure } from '../app-state.service';
 import { FormationProviderService } from '../formation-provider.service';
@@ -25,38 +25,36 @@ interface PoolGroup {
 @Component({
   selector: 'sky-figure-picker',
   encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [MatTabsModule, SequenceComponent, MatIcon, MatListModule, AsyncPipe, MatProgressSpinner],
+  imports: [MatTabsModule, SequenceComponent, MatIcon, MatListModule, MatProgressSpinner, forwardRef(() => NotifyActiveTabOnInitDirective)],
   templateUrl: './figure-picker.component.html',
   styleUrl: './figure-picker.component.scss'
 })
-export class FigurePickerComponent implements OnChanges, OnInit {
-  #formationProvider = inject(FormationProviderService);
-  #elementRef = inject(ElementRef);
-  #changeDetector = inject(ChangeDetectorRef);
+export class FigurePickerComponent implements OnInit {
+  readonly #formationProvider = inject(FormationProviderService);
+  readonly #elementRef = inject(ElementRef);
+  readonly #changeDetector = inject(ChangeDetectorRef);
 
-  #pools = new BehaviorSubject<Pool[]>(null!);
-  pools$ = this.#pools.asObservable();
+  readonly #rootTabMarker = new Object();
+  readonly #tabIndexes = new WeakMap<object, { key: object, index: number, tab: MatTab, group: MatTabGroup }>();
+  #rootTabIndexMemento?: number;
 
-  #selectedTabIndexes = new BehaviorSubject([0, 0]);
-  selectedTabIndexes$ = this.#selectedTabIndexes.asObservable();
+  readonly callbackContext = input<any>();
+  readonly showAltsOf = input<Figure>();
+  readonly compress = input(false);
 
-  #selectedTabIndexesMemento?: number[];
+  readonly cardClick = output<{ figure: Figure, context: any }>();
 
-  @Input()
-  callbackContext?: any;
+  readonly pools0 = resource({
+    request: () => ({ showAltsOf: this.showAltsOf() }),
+    loader: async ({ request }) => this.#initPools(request.showAltsOf),
+  });
 
-  @Input()
-  showAltsOf?: Figure;
-
-  @Input()
-  compress: boolean = false;
-
-  @Output()
-  cardClick = new EventEmitter<{ figure: Figure, context: any }>();
-
-  ngOnChanges(): void {
-    this.#initPools(this.showAltsOf);
-  }
+  // This is needed because resource signal wipes the data when loading is active.
+  // With linked signal we keep the data until it is replaced.
+  readonly pools = linkedSignal<Pool[] | undefined, Pool[] | undefined>({
+    source: () => this.pools0.value(),
+    computation: (cur, prev) => cur ?? prev?.value
+  });
 
   ngOnInit() {
     const swipeHelper = new SwipeHelper({
@@ -71,101 +69,81 @@ export class FigurePickerComponent implements OnChanges, OnInit {
       const el = this.#findActiveTabScrollableContainer()!;
       const [isLeft, isRight] = isScrolledToSide(el);
 
+      const tabIndexes = this.#getTabIndexChain();
+
       if (direction === 'right' && isLeft) {
-        this.#selectedTabIndexes.value[1] = Math.max(0, this.#selectedTabIndexes.value[1] - 1);
+        tabIndexes[1].index = Math.max(0, tabIndexes[1].index - 1);
       }
       else if (direction === 'left' && isRight) {
-        const currentPool = this.#pools.value[this.#selectedTabIndexes.value[0]];
-        this.#selectedTabIndexes.value[1] = Math.min(currentPool.groups.length - 1, this.#selectedTabIndexes.value[1] + 1);
+        const group = <MatTabGroup>tabIndexes[1].tab._closestTabGroup;
+        const len = group._tabs.length;
+        tabIndexes[1].index = Math.min(len - 1, tabIndexes[1].index + 1);
       }
     };
   }
 
-  #initPools(showAltsOf?: Figure): void {
-    // Restore tab state from backup (needed when previous call contained alts).
-    if (this.#selectedTabIndexesMemento) {
-      this.#selectedTabIndexes.next([...this.#selectedTabIndexesMemento]);
-      this.#selectedTabIndexesMemento = undefined;
-    }
-
-    const pools$: Observable<Pool | null>[] = [];
+  async #initPools(showAltsOf?: Figure) {
+    const result: Pool[] = [];
 
     for (const [, pool$] of this.#formationProvider.getPools()) {
-      pools$.push(
-        pool$.pipe(
-          map(pool => {
-            return <Pool>{
-              id: pool.id,
-              name: pool.name,
-              groups: pool.pools.map(poolGroup => (<PoolGroup>{
-                id: poolGroup.id,
-                name: poolGroup.name,
-                figures: poolGroup.figures.map(descriptor => (<Figure>{
-                  pool: pool.id,
-                  figure: descriptor.id,
-                })),
-              })),
-            };
-          }),
-        ));
-    }
-
-    if (showAltsOf) {
-      const { pool: poolId, figure: shapeId } = showAltsOf;
-      const contextFigure$ = this.#formationProvider.getFigure(poolId, shapeId);
-
-      pools$.unshift(
-        contextFigure$
-          .pipe(
-            switchMap(contextFigure => {
-              if (contextFigure.alt.length) {
-                this.#selectedTabIndexesMemento = [...this.#selectedTabIndexes.value];
-
-                // There is a bug in mat-tab-group where if we were on index 0 and we insert another tab to index 0,
-                //  mat-tab-group will keep rendering the old tab, despite indexes are set correctly. This trick forces
-                //  it to realize there is a new tab at index 0 and switch to it.
-                // Additionally, this hack causes that the last tab gets selected in certain situation instead of the 1st one.
-                //  This is circumvented by inserting Alts tab _after_ there are other tabs already.
-                //  -> do not move init of Alts to the beginning of this function.
-                this.#selectedTabIndexes.next([1, 0]);
-                this.#changeDetector.detectChanges();
-                setTimeout(() => this.#selectedTabIndexes.next([0, 0]));
-
-                return forkJoin(
-                  contextFigure.alt.map(x => this.#formationProvider.getFigure(poolId, x))
-                ).pipe(
-                  map(figures => {
-                    return <Pool>{
-                      id: 'alts',
-                      name: 'Alternatives',
-                      groups: [
-                        <PoolGroup>{
-                          id: 'alts',
-                          name: `Alts of ${contextFigure.badge ?? contextFigure.name} (${contextFigure.name})`,
-                          figures: figures.map(x => (<Figure>{
-                            pool: poolId,
-                            figure: x.id,
-                          })),
-                        }
-                      ],
-                    };
-                  }),
-                );
-              }
-
-              return of(null);
-            }),
-          )
-      );
-    }
-
-    forkJoin(pools$)
-      .pipe(
-        map(y => y.filter(x => x != null)),
-      )
-      .subscribe(pools => {
-        this.#pools.next(pools);
+      const pool = await firstValueFrom(pool$);
+      result.push(<Pool>{
+        id: pool.id,
+        name: pool.name,
+        groups: pool.pools.map(poolGroup => (<PoolGroup>{
+          id: poolGroup.id,
+          name: poolGroup.name,
+          figures: poolGroup.figures.map(descriptor => (<Figure>{
+            pool: pool.id,
+            figure: descriptor.id,
+          })),
+        })),
       });
+    }
+
+    // Note: this will be null on 1st iteration so need to check it.
+    const rootIndex = this.#tabIndexes.get(this.#rootTabMarker);
+
+    if (!showAltsOf) {
+      // Restore memento.
+      if (this.#rootTabIndexMemento && rootIndex) {
+        rootIndex.group.selectedIndex = this.#rootTabIndexMemento;
+        this.#rootTabIndexMemento = undefined;
+      }
+    } else {
+      if (rootIndex) {
+        // Save memento, but don't overwrite it (could happen if we opened alts twice in a row).
+        if (!this.#rootTabIndexMemento)
+          this.#rootTabIndexMemento = rootIndex.index;
+
+        rootIndex.group.selectedIndex = 0;
+      }
+
+      const { pool: poolId, figure: shapeId } = showAltsOf;
+
+      const contextFigure = await firstValueFrom(this.#formationProvider.getFigure(poolId, shapeId));
+      if (contextFigure.alt.length) {
+        result.unshift({
+          id: 'alts',
+          name: 'Alternatives',
+          groups: [
+            {
+              id: 'alts',
+              name: `Alts of ${contextFigure.badge ?? contextFigure.name} (${contextFigure.name})`,
+              figures: await Promise.all(contextFigure.alt.map(x => firstValueFrom(
+                this.#formationProvider.getFigure(poolId, x).pipe(
+                  map(x => (<Figure>{
+                    pool: poolId,
+                    figure: x.id,
+                  }))
+                )))),
+            }
+          ],
+        });
+      }
+    }
+
+    return result;
   }
 
   #findActiveTabScrollableContainer(): HTMLElement | null {
@@ -179,17 +157,38 @@ export class FigurePickerComponent implements OnChanges, OnInit {
     });
   }
 
-  handleTabIndexChange(index: number, level: number) {
-    const result = [...this.#selectedTabIndexes.value];
+  #getTabIndexChain() {
+    // Returns direct references, so we can modify them in place.
+    const map = this.#tabIndexes;
+    const result: Parameters<typeof map.set>[1][] = [];
 
-    result[level] = index;
+    let key = this.#rootTabMarker;
+    while (key) {
+      const info = this.#tabIndexes.get(key);
+      if (!info)
+        break;
 
-    // Reset deeper level selected indexes
-    for (let i = level + 1, l = result.length; i < l; i++) {
-      result[i] = 0;
+      result.push(info);
+      key = info.tab;
     }
 
-    this.#selectedTabIndexes.next(result);
+    return result;
+  }
+
+  bindTabIndex(key: object | null): number {
+    const entry = this.#tabIndexes.get(key ?? this.#rootTabMarker);
+    return !entry ? 0 : entry.index;
+  }
+
+  handleTabChange(key: object | null, ev: MatTabChangeEvent, group: MatTabGroup) {
+    key = key ?? this.#rootTabMarker;
+    let value = this.#tabIndexes.get(key);
+    if (!value) {
+      value = <any>{};
+      this.#tabIndexes.set(key, <any>value);
+    }
+
+    Object.assign(value!, { key, ...ev, group });
   }
 
   isPoolEnabled(id: string) {

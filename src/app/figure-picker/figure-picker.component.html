@@ -1,13 +1,14 @@
-@if(pools$ | async; as pools) {
-@let selectedTabIndexes = selectedTabIndexes$ | async;
-<mat-tab-group [selectedIndex]="selectedTabIndexes![0]" (selectedIndexChange)="handleTabIndexChange($event, 0)">
-    @for (pool of pools; track pool.id) {
+@if(pools()) {
+<mat-tab-group [selectedIndex]="bindTabIndex(null)" (selectedTabChange)="handleTabChange(null, $event, group)"
+    notifyTabOnInit #group>
+    @for (pool of pools(); track pool.id) {
     @if(pool.id === 'alts' || isPoolEnabled(pool.id)) {
-    <mat-tab [label]="pool.name ?? pool.id">
-        <mat-tab-group [selectedIndex]="selectedTabIndexes![1]" (selectedIndexChange)="handleTabIndexChange($event, 1)">
+    <mat-tab [label]="pool.name ?? pool.id" #tabContext>
+        <mat-tab-group [selectedIndex]="bindTabIndex(tabContext)"
+            (selectedTabChange)="handleTabChange(tabContext, $event, group)" notifyTabOnInit #group>
             @for(group of pool.groups; track group.id) {
             <mat-tab [label]="group.name ?? group.id">
-                <sky-sequence [compress]="compress" [figures]="group.figures" (cardClick)="handleCardClick($event)" />
+                <sky-sequence [compress]="compress()" [figures]="group.figures" (cardClick)="handleCardClick($event)" />
             </mat-tab>
             }
         </mat-tab-group>
@@ -19,7 +20,7 @@
             <mat-icon svgIcon="cog" />
         </ng-template>
         <mat-selection-list>
-            @for (pool of pools; track pool.id) {
+            @for (pool of pools(); track pool.id) {
             <mat-list-option [selected]="isPoolEnabled(pool.id)"
                 (selectedChange)="handleSelectedPoolsSettingChange(pool.id, $event)"
                 (mousedown)="$event.preventDefault() //prevent selection">
