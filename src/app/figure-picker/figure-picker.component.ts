@@ -152,7 +152,7 @@ export class FigurePickerComponent implements OnInit {
   handleCardClick({ figure }: CardClickEvent) {
     this.cardClick.emit({
       figure,
-      context: this.callbackContext,
+      context: this.callbackContext(),
     });
   }
 
