@@ -21,6 +21,13 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
+              "core-js/modules/es.promise.with-resolvers",
+              "core-js/modules/es.object.group-by",
+              "core-js/modules/es.map.group-by",
+              "core-js/modules/es.array.to-reversed",
+              "core-js/modules/es.array.to-sorted",
+              "core-js/modules/es.array.to-spliced",
+              "core-js/modules/es.array.with",
               "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",

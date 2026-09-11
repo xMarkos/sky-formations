@@ -20,7 +20,7 @@
     "target": "ES2022",
     "module": "ES2022",
     "lib": [
-      "ES2022",
+      "ES2024", // for this to work safely, there is a list of polyfills added in angular.json
       "dom"
     ],
     "forceConsistentCasingInFileNames": true
