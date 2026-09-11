@@ -1,4 +1,4 @@
-import { Component, ElementRef, forwardRef, inject, input, linkedSignal, OnInit, output, resource, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, inject, input, linkedSignal, OnInit, output, resource, ViewEncapsulation } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -25,7 +25,7 @@ interface PoolGroup {
 @Component({
   selector: 'sky-figure-picker',
   encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [MatTabsModule, SequenceComponent, MatIcon, MatListModule, MatProgressSpinner, forwardRef(() => NotifyActiveTabOnInitDirective)],
+  imports: [MatTabsModule, SequenceComponent, MatIcon, MatListModule, MatProgressSpinner, NotifyActiveTabOnInitDirective],
   templateUrl: './figure-picker.component.html',
   styleUrl: './figure-picker.component.scss'
 })
@@ -43,7 +43,7 @@ export class FigurePickerComponent implements OnInit {
 
   readonly cardClick = output<{ figure: Figure, context: any }>();
 
-  readonly pools0 = resource({
+  readonly #pools0 = resource({
     request: () => ({ showAltsOf: this.showAltsOf() }),
     loader: async ({ request }) => this.#initPools(request.showAltsOf),
   });
@@ -51,7 +51,7 @@ export class FigurePickerComponent implements OnInit {
   // This is needed because resource signal wipes the data when loading is active.
   // With linked signal we keep the data until it is replaced.
   readonly pools = linkedSignal<Pool[] | undefined, Pool[] | undefined>({
-    source: () => this.pools0.value(),
+    source: () => this.#pools0.value(),
     computation: (cur, prev) => cur ?? prev?.value
   });
 
