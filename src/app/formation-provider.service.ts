@@ -221,7 +221,7 @@ export class FormationProviderService {
           if (lazy && !mapAs)
             throw new Error(`mapAs is not specified for lazy load: ${url}`);
 
-          return this.load(url, { mapAs, lazy } as any);
+          return this.load(url, <any>{ mapAs, lazy });
         })
       );
 

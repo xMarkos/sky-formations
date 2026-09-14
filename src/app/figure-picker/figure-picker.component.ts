@@ -102,7 +102,7 @@ export class FigurePickerComponent implements OnInit {
   #computePools(): PoolOrLoading[] {
     const result: PoolOrLoading[] = [];
 
-    for (const [_, poolResource] of this.#formationProvider.getPools()) {
+    for (const [, poolResource] of this.#formationProvider.getPools()) {
       if (poolResource.status() !== 'success') {
         // triggers load from state 'initial'
         poolResource.value();
@@ -143,7 +143,7 @@ export class FigurePickerComponent implements OnInit {
     const { pool: poolId, figure: shapeId } = showAltsOf;
 
     const loadingItem = {
-      isLoading: true as const,
+      isLoading: <const>true,
       id: poolId,
     };
 
