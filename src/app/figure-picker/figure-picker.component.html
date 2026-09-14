@@ -1,9 +1,12 @@
-@if(pools()) {
 <mat-tab-group [selectedIndex]="bindTabIndex(null)" (selectedTabChange)="handleTabChange(null, $event, group)"
     notifyTabOnInit #group>
-    @for (pool of pools(); track pool.id) {
-    @if(pool.id === 'alts' || isPoolEnabled(pool.id)) {
+    @for (pool of allPools(); track pool.id) {
+    @if(isPoolEnabled(pool.id)) {
     <mat-tab [label]="pool.name ?? pool.id" #tabContext>
+        @if(pool.isLoading) {
+        <mat-spinner style="margin: auto;" />
+        }
+        @else {
         <mat-tab-group [selectedIndex]="bindTabIndex(tabContext)"
             (selectedTabChange)="handleTabChange(tabContext, $event, group)" notifyTabOnInit #group>
             @for(group of pool.groups; track group.id) {
@@ -12,6 +15,7 @@
             </mat-tab>
             }
         </mat-tab-group>
+        }
     </mat-tab>
     }
     }
@@ -24,13 +28,9 @@
             <mat-list-option [selected]="isPoolEnabled(pool.id)"
                 (selectedChange)="handleSelectedPoolsSettingChange(pool.id, $event)"
                 (mousedown)="$event.preventDefault() //prevent selection">
-                {{pool.name}}
+                {{pool.name ?? pool.id}}
             </mat-list-option>
             }
         </mat-selection-list>
     </mat-tab>
 </mat-tab-group>
-}
-@else {
-<mat-spinner style="margin: auto;"></mat-spinner>
-}

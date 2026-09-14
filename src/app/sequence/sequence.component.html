@@ -1,12 +1,18 @@
 <div class="items" [class.editing]="editing" cdkDropList [cdkDropListDisabled]="!editing" cdkDropListOrientation="mixed"
     [cdkDropListData]="figures()" (cdkDropListDropped)="handleCardDrop($event)">
-    @if(!cardsResource.isLoading()) {
-    @let cards = cardsResource.value();
-    @for (cardGroup0 of cards; track $index; let i = $index) {
+
+    @for (cardGroup0 of cards(); track $index; let i = $index) {
+    @if (cardGroup0.loading) {
+    <div class="container span-1">
+        <div class="centered card-bordered">
+            <mat-spinner  />
+        </div>
+    </div>
+    }
+    @else {
 
     @let cardGroup = refineCardGroup(cardGroup0);
     @let n = cardGroup.length;
-
     <div class="container span-{{n}}" [ngClass]="cardGroup0.style" cdkDrag cdkDragPreviewContainer="parent"
         [cdkDragData]="figures()[i]" [cdkDragDisabled]="n === 0">
         @for (card of cardGroup; track $index; let j = $index) {

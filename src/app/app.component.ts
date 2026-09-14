@@ -1,6 +1,6 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { AsyncPipe } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EmbeddedViewRef, inject, OnDestroy, OnInit, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, EmbeddedViewRef, inject, OnDestroy, OnInit, Signal, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -8,7 +8,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { RouterOutlet } from '@angular/router';
-import { map, Observable } from 'rxjs';
 import { BottomSheetHostComponent } from '../components/bottom-sheet-host.component';
 import { FullscreenService } from '../services/fullscreen.service';
 import { WakelockService } from '../services/wakelock.service';
@@ -167,7 +166,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Lightbox
   @ViewChild('lightbox')
-  lightboxRef!: TemplateRef<{ $implicit: Observable<{ src: string, alt: string }> }>;
+  lightboxRef!: TemplateRef<{ $implicit: Signal<{ src: string, alt: string } | null> }>;
 
   openLightbox({ figure, subIndex }: CardClickEvent) {
     if (this.editing)
@@ -178,12 +177,16 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       height: '90vmin',
       maxWidth: '90vw',
       maxHeight: '90vh',
-      data: this.#formationProvider.getFigure(figure.pool, figure.figure)
-        .pipe(
-          map(figure => ({
-            src: figure.src[subIndex],
-            alt: `${figure.name ?? figure.id} [${subIndex}]`,
-          }))),
+      data: computed(() => {
+        const info = this.#formationProvider.getFigure(figure.pool, figure.figure)();
+        if (!info)
+          return null;
+
+        return {
+          src: info.src[subIndex],
+          alt: `${info.name ?? info.id} [${subIndex}]`,
+        };
+      }),
     });
   }
 

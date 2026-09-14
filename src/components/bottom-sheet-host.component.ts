@@ -12,7 +12,9 @@ export class BottomSheetHostComponent {
 
     const dismiss = sheet.dismiss;
     sheet.dismiss = (result) => {
-      container.detach(0);
+      if (container.length)
+        container.detach(0);
+
       dismiss.call(sheet, result);
     };
   }

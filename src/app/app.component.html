@@ -34,9 +34,9 @@
     }
 
     @if(editing && showExtraPicker) {
-    <sky-sequence [editing]="true" [minimal]="minimal" [compress]="compress" [figures]="[]" (cardAdding)="openPicker(sequences.length)"
-        (sequenceMoving)="sequenceMoving(sequences.length, $event)" [showMoveUp]="sequences.length > 0"
-        [showMoveDown]="false" />
+    <sky-sequence [editing]="true" [minimal]="minimal" [compress]="compress" [figures]="[]"
+        (cardAdding)="openPicker(sequences.length)" (sequenceMoving)="sequenceMoving(sequences.length, $event)"
+        [showMoveUp]="sequences.length > 0" [showMoveDown]="false" />
     }
 </div>
 }
@@ -49,9 +49,9 @@
         [callbackContext]="ctx.callbackContext" />
 </ng-template>
 
-<ng-template #lightbox let-ctx$>
-    @if (ctx$ | async; as ctx) {
-    <img [src]="$any(ctx).src" [alt]="$any(ctx).alt" />
+<ng-template #lightbox let-ctx0>
+    @if (ctx0(); as ctx) {
+    <img [src]="ctx.src" [alt]="ctx.alt" />
     }
     @else {
     <mat-spinner style="margin: auto;"></mat-spinner>

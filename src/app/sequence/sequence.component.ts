@@ -1,9 +1,8 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, HostBinding, inject, input, Input, Output, ViewEncapsulation } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { Component, computed, EventEmitter, HostBinding, inject, input, Input, Output, ViewEncapsulation } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { forkJoin, map, Observable, of } from 'rxjs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Figure } from '../app-state.service';
 import { CardComponent } from "../card/card.component";
 import { FigureDescriptor, FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../formation-provider.service';
@@ -41,18 +40,19 @@ export interface SequenceMovingEvent {
   direction: 'prev' | 'next';
 }
 
+type CardGroupOrLoading = (CardGroup & { loading: false }) | { loading: true };
+
 @Component({
   selector: 'sky-sequence',
   encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule],
+  imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './sequence.component.html',
   styleUrl: './sequence.component.scss'
 })
 export class SequenceComponent {
-  // #randId = Math.floor(Math.random() * 10000);
   #formationProvider = inject(FormationProviderService);
 
-  figures = input.required<Figure[]>();
+  readonly figures = input.required<Figure[]>();
 
   @Input()
   @HostBinding('class.minimal')
@@ -91,10 +91,7 @@ export class SequenceComponent {
   @Output()
   sequenceMoving = new EventEmitter<SequenceMovingEvent>();
 
-  cardsResource = rxResource({
-    request: () => this.figures(),
-    loader: ({ request: figures }) => this.#transformCards(figures),
-  });
+  readonly cards = computed<CardGroupOrLoading[]>(() => this.#transformCards(this.figures()));
 
   handleCardDelete(index: number) {
     this.cardRemoving.emit([index]);
@@ -115,14 +112,14 @@ export class SequenceComponent {
     this.cardMoving.emit(event);
   }
 
-  #transformCards(figures: Figure[]) {
-    const cards$: Observable<CardGroup>[] = [];
+  #transformCards(figures: Figure[]): CardGroupOrLoading[] {
+    const result: CardGroupOrLoading[] = [];
 
     let idx0 = 1;
     for (const item of figures) {
       if (item.pool === POOL_SYSTEM) {
         if (item.figure === SYSTEM_FIGURE_SPACER)
-          cards$.push(of(this.#makeSpacer()));
+          result.push(this.#makeSpacer());
 
         continue;
       }
@@ -130,17 +127,21 @@ export class SequenceComponent {
       // idx must be captured here to a new variable.
       const idx = idx0++;
 
-      cards$.push(
-        this.#formationProvider.getFigure(item.pool, item.figure).pipe(
-          map(info => this.#makeCard(info, idx)),
-        ));
+      const info = this.#formationProvider.getFigure(item.pool, item.figure)();
+      if (!info) {
+        result.push({ loading: true });
+        continue;
+      }
+
+      result.push(this.#makeCard(info, idx));
     }
 
-    return forkJoin(cards$);
+    return result;
   }
 
   #makeSpacer() {
-    return <CardGroup>{
+    return <CardGroupOrLoading>{
+      loading: false,
       id: '~',
       name: 'spacer',
       nameBadge: undefined,
@@ -159,7 +160,8 @@ export class SequenceComponent {
       return result;
     }
 
-    return <CardGroup>{
+    return <CardGroupOrLoading>{
+      loading: false,
       id: info.id,
       name: info.name,
       nameBadge: info.badge,

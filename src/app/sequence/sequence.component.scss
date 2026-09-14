@@ -108,8 +108,15 @@
         }
 
         &::before,
-        >sky-card {
+        >sky-card,
+        >.centered {
             width: var(--max-item-size);
+        }
+
+        >.centered {
+            display: flex;
+            justify-content: space-around;
+            align-items: anchor-center;
         }
 
         .card-bordered {

@@ -37,10 +37,8 @@ export class AppStateService {
       { url: 'definitions/fs2.yaml', mapAs: 'fs2' },
       { url: 'definitions/fs3.yaml', mapAs: 'fs3' },
     ], { lazy: true })
-      .subscribe({
-        complete: () => {
-          this.#initializing.next(false);
-        },
+      .then(() => {
+        this.#initializing.next(false);
       });
 
     addEventListener('hashchange', ev => this.#handleHashChange(ev.newURL));

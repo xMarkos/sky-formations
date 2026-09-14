@@ -1,9 +1,8 @@
-import { Component, ElementRef, inject, input, linkedSignal, OnInit, output, resource, ViewEncapsulation } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, OnInit, output, ViewEncapsulation } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTab, MatTabChangeEvent, MatTabGroup, MatTabsModule } from '@angular/material/tabs';
-import { firstValueFrom, map } from 'rxjs';
 import { NotifyActiveTabOnInitDirective } from '../../components/mat-tab-extensions';
 import { isScrolledToSide, SwipeHelper } from '../../touch/SwipeHelper';
 import { Figure } from '../app-state.service';
@@ -21,6 +20,8 @@ interface PoolGroup {
   name?: string,
   figures: Figure[],
 }
+
+type PoolOrLoading = (Pool & { isLoading: false }) | { isLoading: true, id: string, name?: never };
 
 @Component({
   selector: 'sky-figure-picker',
@@ -43,17 +44,34 @@ export class FigurePickerComponent implements OnInit {
 
   readonly cardClick = output<{ figure: Figure, context: any }>();
 
-  readonly #pools0 = resource({
-    request: () => ({ showAltsOf: this.showAltsOf() }),
-    loader: async ({ request }) => this.#initPools(request.showAltsOf),
-  });
+  readonly pools = computed<PoolOrLoading[]>(() => this.#computePools());
+  readonly altPools = computed<PoolOrLoading[]>(() => this.#computeAltsPool());
+  readonly allPools = computed<PoolOrLoading[]>(() => [...this.altPools(), ...this.pools()]);
 
-  // This is needed because resource signal wipes the data when loading is active.
-  // With linked signal we keep the data until it is replaced.
-  readonly pools = linkedSignal<Pool[] | undefined, Pool[] | undefined>({
-    source: () => this.#pools0.value(),
-    computation: (cur, prev) => cur ?? prev?.value
-  });
+  constructor() {
+    effect(() => {
+      const showAltsOf = this.showAltsOf();
+
+      // Establish dependency to trigger the effect on change.
+      this.allPools();
+
+      const rootIndex = this.#tabIndexes.get(this.#rootTabMarker);
+      if (!showAltsOf) {
+        if (this.#rootTabIndexMemento !== undefined && rootIndex) {
+          rootIndex.group.selectedIndex = this.#rootTabIndexMemento;
+          this.#rootTabIndexMemento = undefined;
+        }
+      } else {
+        if (rootIndex) {
+          if (this.#rootTabIndexMemento === undefined)
+            this.#rootTabIndexMemento = rootIndex.index;
+
+          // The tab is technicall not inserted yet at this point -> queue it.
+          queueMicrotask(() => rootIndex.group.selectedIndex = 0);
+        }
+      }
+    });
+  }
 
   ngOnInit() {
     const swipeHelper = new SwipeHelper({
@@ -81,12 +99,26 @@ export class FigurePickerComponent implements OnInit {
     };
   }
 
-  async #initPools(showAltsOf?: Figure) {
-    const result: Pool[] = [];
+  #computePools(): PoolOrLoading[] {
+    const result: PoolOrLoading[] = [];
 
-    for (const [, pool$] of this.#formationProvider.getPools()) {
-      const pool = await firstValueFrom(pool$);
-      result.push(<Pool>{
+    for (const [_, poolResource] of this.#formationProvider.getPools()) {
+      if (poolResource.status() !== 'success') {
+        // triggers load from state 'initial'
+        poolResource.value();
+
+        result.push({
+          isLoading: true,
+          id: poolResource.metadata.id!,
+        });
+
+        continue;
+      }
+
+      const pool = poolResource()!;
+
+      result.push(<(Pool & { isLoading: false })>{
+        isLoading: false,
         id: pool.id,
         name: pool.name,
         groups: pool.pools.map(poolGroup => (<PoolGroup>{
@@ -100,49 +132,52 @@ export class FigurePickerComponent implements OnInit {
       });
     }
 
-    // Note: this will be null on 1st iteration so need to check it.
-    const rootIndex = this.#tabIndexes.get(this.#rootTabMarker);
+    return result;
+  }
 
-    if (!showAltsOf) {
-      // Restore memento.
-      if (this.#rootTabIndexMemento && rootIndex) {
-        rootIndex.group.selectedIndex = this.#rootTabIndexMemento;
-        this.#rootTabIndexMemento = undefined;
-      }
-    } else {
-      if (rootIndex) {
-        // Save memento, but don't overwrite it (could happen if we opened alts twice in a row).
-        if (!this.#rootTabIndexMemento)
-          this.#rootTabIndexMemento = rootIndex.index;
+  #computeAltsPool(): PoolOrLoading[] {
+    const showAltsOf = this.showAltsOf();
+    if (!showAltsOf)
+      return [];
 
-        rootIndex.group.selectedIndex = 0;
-      }
+    const { pool: poolId, figure: shapeId } = showAltsOf;
 
-      const { pool: poolId, figure: shapeId } = showAltsOf;
+    const loadingItem = {
+      isLoading: true as const,
+      id: poolId,
+    };
 
-      const contextFigure = await firstValueFrom(this.#formationProvider.getFigure(poolId, shapeId));
-      if (contextFigure.alt.length) {
-        result.unshift({
-          id: 'alts',
-          name: 'Alternatives',
-          groups: [
-            {
-              id: 'alts',
-              name: `Alts of ${contextFigure.badge ?? contextFigure.name} (${contextFigure.name})`,
-              figures: await Promise.all(contextFigure.alt.map(x => firstValueFrom(
-                this.#formationProvider.getFigure(poolId, x).pipe(
-                  map(x => (<Figure>{
-                    pool: poolId,
-                    figure: x.id,
-                  }))
-                )))),
-            }
-          ],
-        });
-      }
+    const contextFigure = this.#formationProvider.getFigure(poolId, shapeId)();
+    if (!contextFigure)
+      return [loadingItem];
+
+    if (!contextFigure.alt.length)
+      return [];
+
+    const figures: Figure[] = [];
+    for (const altId of contextFigure.alt) {
+      const alt = this.#formationProvider.getFigure(poolId, altId)();
+      if (!alt)
+        return [loadingItem];
+
+      figures.push(<Figure>{
+        pool: poolId,
+        figure: alt.id,
+      });
     }
 
-    return result;
+    return [{
+      isLoading: false,
+      id: 'alts',
+      name: 'Alternatives',
+      groups: [
+        {
+          id: 'alts',
+          name: `Alts of ${contextFigure.badge ?? contextFigure.name} (${contextFigure.name})`,
+          figures,
+        }
+      ],
+    }];
   }
 
   #findActiveTabScrollableContainer(): HTMLElement | null {
