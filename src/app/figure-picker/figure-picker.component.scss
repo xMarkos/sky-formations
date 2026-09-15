@@ -3,3 +3,13 @@
     padding: 0 1em;
     flex-grow: 0 !important;
 }
+
+.free-scroll-paginator {
+    opacity: 1;
+    transition: opacity 0.6s ease, visibility 0s linear 0s;
+
+    &.hidden {
+        opacity: 0;
+        transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+    }
+}

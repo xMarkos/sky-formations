@@ -2,13 +2,8 @@ import { AfterViewInit, Directive, ElementRef, inject, OnDestroy } from '@angula
 import { MatTabGroup } from '@angular/material/tabs';
 import { Subscription } from 'rxjs';
 
-/** Width of the overlay chevron buttons; doubles as the scroll-into-view inset. */
-const ARROW_WIDTH = 20;
-
-/** Header side padding applied while the corresponding arrow is visible. */
-const PADDING = 20;
-
-const TRANSITION_TIME = '1s';
+/** Alignment inset reserving the chevron zone for scrollIntoView landings. */
+const EDGE_INSET = 20;
 
 /**
  * Free (native drag) scrolling for a `mat-tab-group` header strip, with
@@ -43,7 +38,6 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
   readonly #group = inject(MatTabGroup);
   readonly #host = inject(ElementRef<HTMLElement>);
 
-  #header: HTMLElement | null = null;
   #container: HTMLElement | null = null;
   #beforeButton: HTMLButtonElement | null = null;
   #afterButton: HTMLButtonElement | null = null;
@@ -54,10 +48,10 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
   #selectionSubscription: Subscription | null = null;
   #raf = 0;
 
-  // One-shot initial scroll: true until the first attempt runs with real
-  // geometry. Earlier attempts leave it set for a later trigger (init,
-  // content or layout), so async data and re-created strips converge
-  // without any timers.
+  // One-shot latch: true until the first attempt runs with real geometry.
+  // It retires auto-scroll after first convergence so later label arrivals
+  // (pools loading progressively) can't yank a strip the user has since
+  // dragged away; selection changes always scroll regardless of this flag.
   #initialScrollPending = true;
 
   ngAfterViewInit(): void {
@@ -67,11 +61,8 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
 
     const host = this.#host.nativeElement;
     const header = host.querySelector('.mat-mdc-tab-header');
-    if (header instanceof HTMLElement) {
+    if (header instanceof HTMLElement)
       header.style.position = 'relative';
-      header.style.transition = `padding-left ${TRANSITION_TIME} ease, padding-right ${TRANSITION_TIME} ease`;
-      this.#header = header;
-    }
 
     this.#container = host.querySelector('.mat-mdc-tab-label-container');
 
@@ -181,23 +172,26 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
     if (!(header instanceof HTMLElement))
       return null;
 
+    // free-scroll-paginator class can be used to style the buttons
     const button = header.ownerDocument.createElement('button');
     button.type = 'button';
-    button.className = `free-scroll-paginator ${kind}`;
+    button.className = `free-scroll-paginator ${kind} hidden`;
     button.setAttribute('aria-label', label);
     button.textContent = glyph;
-    button.style.position = 'absolute';
-    button.style.top = '0';
-    button.style.bottom = '0';
-    button.style[kind === 'before' ? 'left' : 'right'] = '0';
-    button.style.zIndex = '2';
-    // Transparent by design: endpoints are cleared by header padding instead.
-    // Override via the free-scroll-paginator class to theme.
-    button.style.fontSize = '24px';
-    button.style.lineHeight = '1';
-    button.style.border = 'none';
-    button.style.cursor = 'pointer';
-    button.style.visibility = 'hidden';
+
+    const styles = button.style;
+    styles.position = 'absolute';
+    styles.top = '0';
+    styles.bottom = '0';
+    styles[kind === 'before' ? 'left' : 'right'] = '0';
+    styles.paddingBottom = '6px';
+    styles.zIndex = '2';
+    styles.fontSize = '24px';
+    styles.lineHeight = '1';
+    styles.border = 'none';
+    styles.cursor = 'pointer';
+    styles.visibility = 'hidden';
+
     button.addEventListener('click', () => this.#scrollByPage(direction));
     header.appendChild(button);
     return button;
@@ -218,25 +212,23 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
       return;
 
     // Geometry must be read post-layout; guard against teardown races.
+    // scroll-padding (synced in updateArrows) reserves the chevron zone, so
+    // the browser lands the label clear of visible arrows atomically - no
+    // manual inset math that could go stale mid-animation.
     requestAnimationFrame(() => {
       if (!container.isConnected)
         return;
 
-      // Inset the measured window by visible arrows: a label parked behind
-      // an arrow still counts as out of view.
-      const { canScrollBefore, canScrollAfter } = this.#scrollability(container);
       const strip = container.getBoundingClientRect();
       const rect = label.getBoundingClientRect();
-      const leftEdge = canScrollBefore ? ARROW_WIDTH : 0;
-      const rightEdge = strip.width - (canScrollAfter ? ARROW_WIDTH : 0);
-      const before = rect.left - strip.left - leftEdge;
-      const after = rect.left + rect.width - strip.left - rightEdge;
+      const before = rect.left - strip.left;
+      const after = rect.left + rect.width - strip.left - strip.width;
 
       if (before < 0) {
-        container.scrollTo({ left: container.scrollLeft + before, behavior: 'smooth' });
+        label.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' });
       }
       else if (after > 0) {
-        container.scrollTo({ left: container.scrollLeft + after, behavior: 'smooth' });
+        label.scrollIntoView({ block: 'nearest', inline: 'end', behavior: 'smooth' });
       }
 
       this.#updateArrows();
@@ -252,19 +244,18 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
     this.#setArrow(this.#beforeButton, canScrollBefore);
     this.#setArrow(this.#afterButton, canScrollAfter);
 
-    // Inset the header while arrows are shown so endpoints clear them.
-    // Buttons stay anchored to the border edge; only the padding toggles.
-    const header = this.#header;
-    if (header) {
-      this.#setSide(header, 'Left', canScrollBefore);
-      this.#setSide(header, 'Right', canScrollAfter);
-    }
+    // Alignment insets for scrollIntoView landings. Unlike the removed header
+    // padding, scroll-padding is layout-inert, so syncing it here can never
+    // race an animation; change-guarded to avoid redundant style writes.
+    this.#setScrollPad(container, 'Left', canScrollBefore);
+    this.#setScrollPad(container, 'Right', canScrollAfter);
   }
 
-  #setSide(header: HTMLElement, side: 'Left' | 'Right', active: boolean): void {
-    // Buttons anchor to the border edge (left/right 0 set at creation) no
-    // matter the padding; only the header padding toggles here.
-    header.style[`padding${side}`] = active ? `${PADDING}px` : '0';
+  #setScrollPad(container: HTMLElement, side: 'Left' | 'Right', active: boolean): void {
+    const key = <const>`scrollPadding${side}`;
+    const value = active ? `${EDGE_INSET}px` : '0px';
+    if (container.style[key] !== value)
+      container.style[key] = value;
   }
 
   #scrollability(container: HTMLElement): { canScrollBefore: boolean, canScrollAfter: boolean } {
@@ -276,6 +267,12 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
 
   #setArrow(button: HTMLButtonElement | null, visible: boolean): void {
     if (button)
-      button.style.visibility = visible ? 'visible' : 'hidden';
+      if (visible) {
+        button.style.visibility = 'visible';
+        button.classList.remove('hidden');
+      } else {
+        button.style.visibility = 'hidden';
+        button.classList.add('hidden');
+      }
   }
 }
