@@ -16,7 +16,7 @@ const TRANSITION_TIME = '1s';
  * Single-attribute usage:
  *
  * ```html
- * <mat-tab-group freeScrollHeader disablePagination>...</mat-tab-group>
+ * <mat-tab-group freeScrollHeader>...</mat-tab-group>
  * ```
  *
  * Everything is owned by the directive, so it works in any encapsulation
@@ -25,8 +25,12 @@ const TRANSITION_TIME = '1s';
  *   from fighting native scroll) and hides Material's paginators,
  * - makes the label container natively scrollable via inline styles,
  * - creates overlay chevron buttons (hidden at bounds) driving 1/3-page steps,
- * - auto-scrolls the strip on every selection change (user, keyboard or
- *   programmatic), mirroring Material's only-if-outside-view behavior.
+ * - follows selection changes (user, keyboard or programmatic) by scrolling
+ *   the new tab into view, plus a one-shot initial scroll (late data,
+ *   first mounts) that retires once it runs with real geometry; remounts
+ *   (tab switch-back, sheet reopen) re-arm it via an IntersectionObserver
+ *   visibility edge, which cannot fire spuriously from layout churn -
+ *   deliberate scroll positions are never touched, so free drags always win.
  *
  * Chevron appearance can be themed via the `free-scroll-paginator`,
  * `before` and `after` classes; structure and placement are inline.
@@ -45,10 +49,16 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
   #afterButton: HTMLButtonElement | null = null;
   #resizeObserver: ResizeObserver | null = null;
   #mutationObserver: MutationObserver | null = null;
+  #visibilityObserver: IntersectionObserver | null = null;
+  #wasVisible = false;
   #selectionSubscription: Subscription | null = null;
   #raf = 0;
 
-  readonly #recalc = () => this.#updateArrows();
+  // One-shot initial scroll: true until the first attempt runs with real
+  // geometry. Earlier attempts leave it set for a later trigger (init,
+  // content or layout), so async data and re-created strips converge
+  // without any timers.
+  #initialScrollPending = true;
 
   ngAfterViewInit(): void {
     // Own the contract even if the template forgets it: native scrolling and
@@ -76,23 +86,28 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
     if (container) {
       container.style.overflowX = 'auto';
       container.style.scrollbarWidth = 'none';
-      container.addEventListener('scroll', this.#recalc, { passive: true });
+      container.addEventListener('scroll', this.#relayout, { passive: true });
 
       // Label additions/removals (pools loading, alts appearing) change
       // scrollability without resizing the container itself.
       const labels = container.querySelector('.mat-mdc-tab-labels');
       if (labels && typeof MutationObserver !== 'undefined') {
-        this.#mutationObserver = new MutationObserver(this.#recalc);
+        this.#mutationObserver = new MutationObserver(() => this.#ensureVisible());
         this.#mutationObserver.observe(labels, { childList: true });
       }
 
       if (typeof ResizeObserver !== 'undefined') {
-        this.#resizeObserver = new ResizeObserver(this.#recalc);
+        this.#resizeObserver = new ResizeObserver(() => this.#ensureVisible());
         this.#resizeObserver.observe(container);
+      }
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        this.#visibilityObserver = new IntersectionObserver(entries => this.#handleVisibility(entries));
+        this.#visibilityObserver.observe(container);
       }
     }
 
-    window.addEventListener('resize', this.#recalc);
+    window.addEventListener('resize', this.#relayout);
 
     this.#beforeButton = this.#createPaginator(header, 'before', '‹', 'Scroll tabs left', -1);
     this.#afterButton = this.#createPaginator(header, 'after', '›', 'Scroll tabs right', 1);
@@ -100,23 +115,66 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
     this.#selectionSubscription =
       this.#group.selectedTabChange.subscribe(event => this.#scrollToIndex(event.index));
 
-    this.#raf = requestAnimationFrame(() => {
-      this.#updateArrows();
-      this.#scrollToIndex(this.#group.selectedIndex ?? 0);
-    });
+    this.#raf = requestAnimationFrame(() => this.#ensureVisible());
   }
 
   ngOnDestroy(): void {
-    this.#container?.removeEventListener('scroll', this.#recalc);
-    window.removeEventListener('resize', this.#recalc);
-    this.#resizeObserver?.disconnect();
-    this.#mutationObserver?.disconnect();
-    this.#selectionSubscription?.unsubscribe();
     if (this.#raf)
       cancelAnimationFrame(this.#raf);
+
+    window.removeEventListener('resize', this.#relayout);
+    this.#container?.removeEventListener('scroll', this.#relayout);
+    this.#resizeObserver?.disconnect();
+    this.#mutationObserver?.disconnect();
+    this.#visibilityObserver?.disconnect();
+    this.#visibilityObserver = null;
+    this.#selectionSubscription?.unsubscribe();
     this.#beforeButton?.remove();
     this.#afterButton?.remove();
     this.#container = null;
+  }
+
+  // Funnel for viewport-movement signals (scroll, resize, observers): arrows
+  // and padding only, never scrolling.
+  readonly #relayout = () => this.#updateArrows();
+
+  // One-shot initial scroll (late data, re-created strip): runs at most once
+  // per lifecycle, and only once the strip has real geometry (laid-out width
+  // and labels present) - earlier attempts simply leave the flag set for a
+  // later trigger. Afterwards no trigger scrolls except genuine selection
+  // changes, so deliberate user positions are never touched.
+  #ensureVisible(): void {
+    this.#relayout();
+
+    if (!this.#initialScrollPending)
+      return;
+
+    const container = this.#container;
+    if (!container || !container.clientWidth || !container.querySelector('.mdc-tab'))
+      return; // not laid out yet; a later trigger retries
+
+    this.#initialScrollPending = false;
+    this.#scrollToIndex(this.#group.selectedIndex ?? 0);
+  }
+
+  // Remount signal: threshold-0 entries fire only on unrendered<->rendered
+  // transitions (plus the initial state) - never on resizes, padding
+  // animation, scrolls or drags. A false->true edge means this strip was
+  // remounted (tab switch-back, sheet reopen): re-arm the one-shot scroll
+  // so the remount behaves exactly like a fresh mount.
+  #handleVisibility(entries: IntersectionObserverEntry[]): void {
+    for (const entry of entries) {
+      if (entry.target !== this.#container)
+        continue;
+
+      const visible = entry.isIntersecting;
+      if (visible && !this.#wasVisible) {
+        this.#initialScrollPending = true;
+        this.#ensureVisible();
+      }
+
+      this.#wasVisible = visible;
+    }
   }
 
   #createPaginator(header: Element | null, kind: 'before' | 'after', glyph: string, label: string, direction: -1 | 1): HTMLButtonElement | null {
@@ -174,10 +232,12 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
       const before = rect.left - strip.left - leftEdge;
       const after = rect.left + rect.width - strip.left - rightEdge;
 
-      if (before < 0)
+      if (before < 0) {
         container.scrollTo({ left: container.scrollLeft + before, behavior: 'smooth' });
-      else if (after > 0)
+      }
+      else if (after > 0) {
         container.scrollTo({ left: container.scrollLeft + after, behavior: 'smooth' });
+      }
 
       this.#updateArrows();
     });
@@ -193,8 +253,7 @@ export class FreeScrollHeaderDirective implements AfterViewInit, OnDestroy {
     this.#setArrow(this.#afterButton, canScrollAfter);
 
     // Inset the header while arrows are shown so endpoints clear them.
-    // Absolute buttons position from the padding box, hence the matching
-    // negative offsets keeping them glued to the strip edge.
+    // Buttons stay anchored to the border edge; only the padding toggles.
     const header = this.#header;
     if (header) {
       this.#setSide(header, 'Left', canScrollBefore);
