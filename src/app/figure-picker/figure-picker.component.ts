@@ -6,7 +6,7 @@ import { MatTab, MatTabChangeEvent, MatTabGroup, MatTabsModule } from '@angular/
 import { NotifyActiveTabOnInitDirective } from '../../components/mat-tab-extensions';
 import { isScrolledToSide, SwipeHelper } from '../../touch/SwipeHelper';
 import { Figure } from '../app-state.service';
-import { FormationProviderService } from '../formation-provider.service';
+import { FormationProviderService, ALTS_POOL_ID } from '../formation-provider.service';
 import { CardClickEvent, SequenceComponent } from "../sequence/sequence.component";
 
 interface Pool {
@@ -41,6 +41,9 @@ export class FigurePickerComponent implements OnInit {
   readonly callbackContext = input<any>();
   readonly showAltsOf = input<Figure>();
   readonly compress = input(false);
+
+  // Exposed for the template: templates cannot reference module-level constants.
+  readonly altsPoolId = ALTS_POOL_ID;
 
   readonly cardClick = output<{ figure: Figure, context: any }>();
 
@@ -168,7 +171,7 @@ export class FigurePickerComponent implements OnInit {
 
     return [{
       isLoading: false,
-      id: 'alts',
+      id: ALTS_POOL_ID,
       name: 'Alternatives',
       groups: [
         {

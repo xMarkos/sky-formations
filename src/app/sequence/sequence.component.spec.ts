@@ -14,6 +14,7 @@ describe('SequenceComponent', () => {
 
     fixture = TestBed.createComponent(SequenceComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('figures', []);
     fixture.detectChanges();
   });
 

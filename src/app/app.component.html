@@ -1,4 +1,4 @@
-@if(state.initializing$ | async){
+@if(state.initializing()){
 <mat-spinner></mat-spinner>
 }
 @else {
@@ -21,7 +21,7 @@
 }
 }
 
-@if(state.sequences$ | async; as sequences) {
+@if(state.sequences(); as sequences) {
 <div cdkDropListGroup>
     @let showExtraPicker=!sequences.length || sequences[sequences.length - 1].figures.length > 0;
 

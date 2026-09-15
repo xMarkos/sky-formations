@@ -1,6 +1,5 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { AsyncPipe } from '@angular/common';
-import { AfterViewInit, Component, computed, ElementRef, EmbeddedViewRef, inject, OnDestroy, OnInit, Signal, TemplateRef, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, ElementRef, EmbeddedViewRef, inject, OnDestroy, Signal, TemplateRef, untracked, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,12 +22,12 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent, SequenceMovingEve
   selector: 'sky-root',
   encapsulation: ViewEncapsulation.ShadowDom,
   imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
-    FormsModule, AsyncPipe, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
+    FormsModule, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
   hostDirectives: [MatTabSwipeBehaviorDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
+export class AppComponent implements AfterViewInit, OnDestroy {
   readonly #wakelock = inject(WakelockService);
   readonly #fullScreen = inject(FullscreenService);
   readonly #bottomSheet = inject(MatBottomSheet);
@@ -44,16 +43,23 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   editing: boolean = false;
 
   get wakelockRequested() {
-    return this.#wakelock.active;
+    return this.#wakelock.active();
   }
 
   constructor() {
     inject(MatTabSwipeBehaviorDirective).targetElement = document;
-  }
 
-  ngOnInit(): void {
-    document.addEventListener('fullscreenchange', this.#handleFullScreenChange);
-    this.#handleFullScreenChange();
+    // Releases the wakelock whenever fullscreen is exited. Done as an effect
+    // on the service signal because a native global listener cannot trigger
+    // zoneless change detection on its own.
+    // Note: wakelock cannot be automatically requested here as it must come from user action.
+    // Note: release() reads wakelock signals synchronously, so it must run
+    // untracked - otherwise the effect would also subscribe to them and
+    // release the freshly acquired sentinel before fullscreen activates.
+    effect(() => {
+      if (!this.#fullScreen.active())
+        void untracked(() => this.#wakelock.release());
+    });
   }
 
   ngAfterViewInit() {
@@ -83,7 +89,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    document.removeEventListener('fullscreenchange', this.#handleFullScreenChange);
     this.#wakelock.release();
   }
 
@@ -196,22 +201,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get fullScreenActive() {
-    return this.#fullScreen.active;
-  }
-
-  readonly #handleFullScreenChange = async () => {
-    if (this.#fullScreen.active) {
-      // Note: wakelock cannot be automatically requested here as it must come from user action.
-    } else {
-      await this.#wakelock.release();
-    }
+    return this.#fullScreen.active();
   }
 
   async handleFullScreenRequest(enabled: boolean) {
     if (enabled) {
       this.editing = false;
 
-      // Note: wakelock request must come 1st in this method as it requires to come from user action and that incolves before any awaits.
+      // Note: wakelock request must come 1st in this method as it requires to come from user action and that involves before any awaits.
       await this.#wakelock.request();
 
       await this.#fullScreen.enter(document.documentElement);

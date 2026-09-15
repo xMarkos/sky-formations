@@ -1,16 +1,23 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FullscreenService {
+  readonly #active = signal(document.fullscreenElement != null);
 
   get available() {
     return document.fullscreenEnabled;
   }
 
-  get active() {
-    return document.fullscreenElement != null;
+  readonly active = this.#active.asReadonly();
+
+  constructor() {
+    // A native global listener cannot trigger zoneless change detection
+    // on its own, so it writes a signal instead.
+    document.addEventListener('fullscreenchange', () => {
+      this.#active.set(document.fullscreenElement != null);
+    });
   }
 
   async enter(element?: HTMLElement) {
@@ -20,7 +27,7 @@ export class FullscreenService {
   }
 
   async exit() {
-    if (this.active) {
+    if (this.active()) {
       await document.exitFullscreen();
     }
   }

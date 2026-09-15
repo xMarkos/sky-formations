@@ -1,6 +1,5 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { inject, Injectable, signal } from '@angular/core';
 import { FormationProviderService } from './formation-provider.service';
 import { SequenceDecoder } from './sequence-decoder';
 
@@ -19,14 +18,11 @@ export interface Sequence {
 export class AppStateService {
   #decoder = inject(SequenceDecoder);
 
-  readonly #initializing = new BehaviorSubject<boolean>(true);
-  readonly initializing$ = this.#initializing.asObservable();
+  readonly initializing = signal(true);
 
-  readonly #urlFragment = new BehaviorSubject<string>('');
-  readonly urlFragment$ = this.#urlFragment.asObservable();
+  readonly urlFragment = signal('');
 
-  readonly #sequences = new BehaviorSubject<Sequence[]>([]);
-  readonly sequences$: Observable<Sequence[]> = this.#sequences.asObservable();
+  readonly sequences = signal<Sequence[]>([]);
 
   constructor() {
     const formationProvider = inject(FormationProviderService);
@@ -38,7 +34,7 @@ export class AppStateService {
       { url: 'definitions/fs3.yaml', mapAs: 'fs3' },
     ], { lazy: true })
       .then(() => {
-        this.#initializing.next(false);
+        this.initializing.set(false);
       });
 
     addEventListener('hashchange', ev => this.#handleHashChange(ev.newURL));
@@ -49,7 +45,7 @@ export class AppStateService {
     const match = url.match(/#(.*)$/);
     const hash = match ? match[1] : '';
 
-    this.#urlFragment.next(hash);
+    this.urlFragment.set(hash);
     this.#populateSequencesFromHash(hash);
   }
 
@@ -62,7 +58,7 @@ export class AppStateService {
       });
     }
 
-    this.#sequences.next(result);
+    this.sequences.set(result);
   }
 
   moveSequence(sequenceIdx: number, newIndex: number): void {
@@ -140,7 +136,7 @@ export class AppStateService {
   }
 
   #updateSequences(action: (arg0: Sequence[]) => Sequence[] | false) {
-    const sequences = action([...this.#sequences.value]);
+    const sequences = action([...this.sequences()]);
     if (sequences === false)
       return;
 
@@ -150,7 +146,7 @@ export class AppStateService {
         sequences.splice(i--, 1);
     }
 
-    this.#sequences.next(sequences);
+    this.sequences.set(sequences);
 
     const sequenceString = this.#encodeSequenceString(sequences);
     history.replaceState({}, '', '#' + (sequenceString ?? ''));

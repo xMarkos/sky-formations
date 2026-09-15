@@ -12,6 +12,11 @@ export type FigureId = string;
 export const POOL_SYSTEM = 'SYSTEM';
 export const SYSTEM_FIGURE_SPACER = 'spacer';
 
+// Synthetic pool shown in the figure picker when swapping a card with alternatives.
+// It is not a real pool, so it can never be part of the enabled-pools set;
+// the picker template carves it out of the visibility gate explicitly.
+export const ALTS_POOL_ID = 'alts';
+
 const KEY_ENABLED_POOLS = 'pools.enabled';
 
 const FormationPoolDto = z.object({
