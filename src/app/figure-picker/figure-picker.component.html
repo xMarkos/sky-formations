@@ -1,7 +1,7 @@
 <mat-tab-group [selectedIndex]="bindTabIndex(null)" (selectedTabChange)="handleTabChange(null, $event, group)"
     notifyTabOnInit #group>
     @for (pool of allPools(); track pool.id) {
-    @if(pool.id === altsPoolId || isPoolEnabled(pool.id)) {
+    @if(pool.id === ALTS_POOL_ID || isPoolEnabled(pool.id)) {
     <mat-tab [label]="pool.name ?? pool.id" #tabContext>
         @if(pool.isLoading) {
         <mat-spinner style="margin: auto;" />

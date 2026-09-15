@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, inject, input, OnInit, output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, effect, ElementRef, inject, input, OnInit, output, ViewEncapsulation } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -6,7 +6,7 @@ import { MatTab, MatTabChangeEvent, MatTabGroup, MatTabsModule } from '@angular/
 import { NotifyActiveTabOnInitDirective } from '../../components/mat-tab-extensions';
 import { isScrolledToSide, SwipeHelper } from '../../touch/SwipeHelper';
 import { Figure } from '../app-state.service';
-import { FormationProviderService, ALTS_POOL_ID } from '../formation-provider.service';
+import { ALTS_POOL_ID, FormationProviderService } from '../formation-provider.service';
 import { CardClickEvent, SequenceComponent } from "../sequence/sequence.component";
 
 interface Pool {
@@ -33,6 +33,7 @@ type PoolOrLoading = (Pool & { isLoading: false }) | { isLoading: true, id: stri
 export class FigurePickerComponent implements OnInit {
   readonly #formationProvider = inject(FormationProviderService);
   readonly #elementRef = inject(ElementRef);
+  readonly #cdr = inject(ChangeDetectorRef);
 
   readonly #rootTabMarker = new Object();
   readonly #tabIndexes = new WeakMap<object, { key: object, index: number, tab: MatTab, group: MatTabGroup }>();
@@ -43,7 +44,7 @@ export class FigurePickerComponent implements OnInit {
   readonly compress = input(false);
 
   // Exposed for the template: templates cannot reference module-level constants.
-  readonly altsPoolId = ALTS_POOL_ID;
+  readonly ALTS_POOL_ID = ALTS_POOL_ID;
 
   readonly cardClick = output<{ figure: Figure, context: any }>();
 
@@ -69,7 +70,7 @@ export class FigurePickerComponent implements OnInit {
           if (this.#rootTabIndexMemento === undefined)
             this.#rootTabIndexMemento = rootIndex.index;
 
-          // The tab is technicall not inserted yet at this point -> queue it.
+          // The tab is technically not inserted yet at this point -> queue it.
           queueMicrotask(() => rootIndex.group.selectedIndex = 0);
         }
       }
@@ -90,15 +91,25 @@ export class FigurePickerComponent implements OnInit {
       const [isLeft, isRight] = isScrolledToSide(el);
 
       const tabIndexes = this.#getTabIndexChain();
+      if (tabIndexes.length < 2)
+        return;
 
+      const group = tabIndexes[1].group;
+      const current = group.selectedIndex ?? 0;
+
+      // MatTabGroup prevents setting <0 or >max, so we don't need to do manual checks.
       if (direction === 'right' && isLeft) {
-        tabIndexes[1].index = Math.max(0, tabIndexes[1].index - 1);
+        group.selectedIndex = current - 1;
       }
       else if (direction === 'left' && isRight) {
-        const group = <MatTabGroup>tabIndexes[1].tab._closestTabGroup;
-        const len = group._tabs.length;
-        tabIndexes[1].index = Math.min(len - 1, tabIndexes[1].index + 1);
+        group.selectedIndex = current + 1;
       }
+      else {
+        return;
+      }
+
+      // Zoneless -> must check manually.
+      this.#cdr.markForCheck();
     };
   }
 
