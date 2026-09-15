@@ -1,5 +1,5 @@
 <mat-tab-group [selectedIndex]="bindTabIndex(null)" (selectedTabChange)="handleTabChange(null, $event, group)"
-    notifyTabOnInit #group>
+    notifyTabOnInit #group freeScrollHeader>
     @for (pool of allPools(); track pool.id) {
     @if(pool.id === ALTS_POOL_ID || isPoolEnabled(pool.id)) {
     <mat-tab [label]="pool.name ?? pool.id" #tabContext>
@@ -8,7 +8,8 @@
         }
         @else {
         <mat-tab-group [selectedIndex]="bindTabIndex(tabContext)"
-            (selectedTabChange)="handleTabChange(tabContext, $event, group)" notifyTabOnInit #group>
+            (selectedTabChange)="handleTabChange(tabContext, $event, group)" notifyTabOnInit #group
+            freeScrollHeader>
             @for(group of pool.groups; track group.id) {
             <mat-tab [label]="group.name ?? group.id">
                 <sky-sequence [compress]="compress()" [figures]="group.figures" (cardClick)="handleCardClick($event)" />

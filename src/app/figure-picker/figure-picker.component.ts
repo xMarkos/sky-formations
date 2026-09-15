@@ -4,6 +4,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTab, MatTabChangeEvent, MatTabGroup, MatTabsModule } from '@angular/material/tabs';
 import { NotifyActiveTabOnInitDirective } from '../../components/mat-tab-extensions';
+import { FreeScrollHeaderDirective } from '../../touch/free-scroll-header.directive';
 import { isScrolledToSide, SwipeHelper } from '../../touch/SwipeHelper';
 import { Figure } from '../app-state.service';
 import { ALTS_POOL_ID, FormationProviderService } from '../formation-provider.service';
@@ -26,7 +27,7 @@ type PoolOrLoading = (Pool & { isLoading: false }) | { isLoading: true, id: stri
 @Component({
   selector: 'sky-figure-picker',
   encapsulation: ViewEncapsulation.ShadowDom,
-  imports: [MatTabsModule, SequenceComponent, MatIcon, MatListModule, MatProgressSpinner, NotifyActiveTabOnInitDirective],
+  imports: [MatTabsModule, SequenceComponent, MatIcon, MatListModule, MatProgressSpinner, NotifyActiveTabOnInitDirective, FreeScrollHeaderDirective],
   templateUrl: './figure-picker.component.html',
   styleUrl: './figure-picker.component.scss'
 })

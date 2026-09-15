@@ -10,7 +10,6 @@ import { RouterOutlet } from '@angular/router';
 import { BottomSheetHostComponent } from '../components/bottom-sheet-host.component';
 import { FullscreenService } from '../services/fullscreen.service';
 import { WakelockService } from '../services/wakelock.service';
-import { MatTabSwipeBehaviorDirective } from '../touch/mat-tab-swipe-behavior.directive';
 import { PinchHelper } from '../touch/PinchHelper';
 import { SwipeHelper } from '../touch/SwipeHelper';
 import { AppStateService, Figure } from './app-state.service';
@@ -23,7 +22,6 @@ import { CardClickEvent, CardSwappingEvent, SequenceComponent, SequenceMovingEve
   encapsulation: ViewEncapsulation.ShadowDom,
   imports: [RouterOutlet, SequenceComponent, MatSlideToggleModule,
     FormsModule, FigurePickerComponent, MatProgressSpinnerModule, MatIcon],
-  hostDirectives: [MatTabSwipeBehaviorDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -47,8 +45,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   constructor() {
-    inject(MatTabSwipeBehaviorDirective).targetElement = document;
-
     // Releases the wakelock whenever fullscreen is exited. Done as an effect
     // on the service signal because a native global listener cannot trigger
     // zoneless change detection on its own.
