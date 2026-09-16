@@ -5,7 +5,8 @@ import {
     inject,
     Injector,
     signal,
-    Signal
+    Signal,
+    untracked
 } from '@angular/core';
 
 export interface LazyResourceOptions<T, R, M> {
@@ -52,86 +53,88 @@ export function lazyResource<T, R, M>(
 
     const injector = options.injector ?? inject(Injector);
 
-    // Internal State
-    const isLazy = options.lazy ?? false;
-    const started = signal<boolean>(!isLazy);
+    return untracked(() => {
+        // Internal State
+        const isLazy = options.lazy ?? false;
+        const started = signal<boolean>(!isLazy);
 
-    const value = signal<T | undefined>(options.initialValue);
-    const status = signal<LazyResourceStatus>('idle');
-    const error = signal<unknown>(null);
-    const reloadTrigger = signal<number>(0);
+        const value = signal<T | undefined>(options.initialValue);
+        const status = signal<LazyResourceStatus>('idle');
+        const error = signal<unknown>(null);
+        const reloadTrigger = signal<number>(0);
 
-    const metadata = options.metadata;
-    let activeAbortController: AbortController | null = null;
+        const metadata = options.metadata;
+        let activeAbortController: AbortController | null = null;
 
-    // Safely activates the resource when read during template evaluation or computed execution
-    const ensureStarted = () => {
-        if (!started()) {
-            queueMicrotask(() => {
-                if (!started()) {
-                    started.set(true);
-                }
-            });
-        }
-    };
+        // Safely activates the resource when read during template evaluation or computed execution
+        const ensureStarted = () => {
+            if (!started()) {
+                queueMicrotask(() => {
+                    if (!started()) {
+                        started.set(true);
+                    }
+                });
+            }
+        };
 
-    // Reactivity Pipeline
-    effect((onCleanup) => {
-        if (!started())
-            return;
+        // Reactivity Pipeline
+        effect(onCleanup => {
+            if (!started())
+                return;
 
-        const req = options.request();
-        reloadTrigger(); // Subscribe to manual reloads
+            const req = options.request();
+            reloadTrigger(); // Subscribe to manual reloads
 
-        if (activeAbortController)
-            activeAbortController.abort();
+            if (activeAbortController)
+                activeAbortController.abort();
 
-        const controller = new AbortController();
-        activeAbortController = controller;
+            const controller = new AbortController();
+            activeAbortController = controller;
 
-        onCleanup(() => controller.abort());
+            onCleanup(() => controller.abort());
 
-        status.set('loading');
+            status.set('loading');
 
-        options.loader(req, controller.signal)
-            .then((data) => {
-                if (!controller.signal.aborted) {
-                    value.set(data);
-                    status.set('success');
-                    error.set(null);
-                }
-            })
-            .catch((err) => {
-                if (!controller.signal.aborted) {
-                    status.set('error');
-                    error.set(err);
-                }
-            });
-    }, { injector });
+            options.loader(req, controller.signal)
+                .then((data) => {
+                    if (!controller.signal.aborted) {
+                        value.set(data);
+                        status.set('success');
+                        error.set(null);
+                    }
+                })
+                .catch((err) => {
+                    if (!controller.signal.aborted) {
+                        status.set('error');
+                        error.set(err);
+                    }
+                });
+        }, { injector });
 
-    const reload = () => {
-        if (!started()) {
-            started.set(true);
-        } else {
-            reloadTrigger.update(n => n + 1);
-        }
-    };
+        const reload = () => {
+            if (!started()) {
+                started.set(true);
+            } else {
+                reloadTrigger.update(n => n + 1);
+            }
+        };
 
-    const isLoading = computed(() => status() === 'loading');
+        const isLoading = computed(() => status() === 'loading');
 
-    const valueWithTrigger = computed(() => {
-        ensureStarted();
-        return value();
-    });
-
-    return Object.assign(
-        () => valueWithTrigger(),
-        {
-            value: valueWithTrigger,
-            status: status.asReadonly(),
-            isLoading,
-            error: error.asReadonly(),
-            metadata,
-            reload,
+        const valueWithTrigger = computed(() => {
+            ensureStarted();
+            return value();
         });
+
+        return Object.assign(
+            () => valueWithTrigger(),
+            {
+                value: valueWithTrigger,
+                status: status.asReadonly(),
+                isLoading,
+                error: error.asReadonly(),
+                metadata,
+                reload,
+            });
+    });
 }

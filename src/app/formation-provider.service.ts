@@ -103,6 +103,8 @@ export class FormationProviderService {
   #formationPools = new SignalMap<FormationPoolId, FormationPoolResource>();
   #enabledPools: SignalSet<string>;
 
+  #handledLoads = new Set<string>();
+
   get enabledPools(): Set<string> {
     return this.#enabledPools;
   }
@@ -236,31 +238,34 @@ export class FormationProviderService {
     const url = urlOrUrls;
     const isLazy = options?.lazy === true;
     const mapAs = options?.mapAs;
+    const alreadyHandled = this.#handledLoads.size === this.#handledLoads.add(`${mapAs}:${url}`).size;
 
     const tcs = Promise.withResolvers<void>();
-    if (isLazy)
+    if (isLazy || alreadyHandled)
       tcs.resolve();
 
-    const resource = lazyResource<FormationPool, undefined, PoolMetadata>({
-      request: () => undefined,
-      lazy: isLazy,
-      injector: this.#injector,
-      metadata: { url, id: mapAs },
-      loader: async (_, abortSignal) => {
-        try {
-          const pool = await this.#fetchPool(url, mapAs, abortSignal);
-          if (!mapAs) {
-            this.setPool(pool.id, resource);
-          }
-          return pool;
-        } finally {
-          tcs.resolve();
-        }
-      },
-    });
+    if (!alreadyHandled) {
+      const resource = lazyResource<FormationPool, undefined, PoolMetadata>({
+        request: () => undefined,
+        lazy: isLazy,
+        injector: this.#injector,
+        metadata: { url, id: mapAs },
+        loader: async (_, abortSignal) => {
+          try {
+            const pool = await this.#fetchPool(url, mapAs, abortSignal);
+            if (!mapAs)
+              this.setPool(pool.id, resource);
 
-    if (mapAs)
-      this.setPool(mapAs, resource);
+            return pool;
+          } finally {
+            tcs.resolve();
+          }
+        },
+      });
+
+      if (mapAs)
+        this.setPool(mapAs, resource);
+    }
 
     await tcs.promise;
   }

@@ -4,20 +4,17 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class FullscreenService {
-  readonly #active = signal(document.fullscreenElement != null);
+  readonly #active = signal(false);
+  readonly active = this.#active.asReadonly();
 
   get available() {
     return document.fullscreenEnabled;
   }
 
-  readonly active = this.#active.asReadonly();
-
   constructor() {
-    // A native global listener cannot trigger zoneless change detection
-    // on its own, so it writes a signal instead.
-    document.addEventListener('fullscreenchange', () => {
-      this.#active.set(document.fullscreenElement != null);
-    });
+    // Zoneless -> must use a signal to propagate the change instead of a getter.
+    document.addEventListener('fullscreenchange', () => this.#updateActive());
+    this.#updateActive();
   }
 
   async enter(element?: HTMLElement) {
@@ -27,8 +24,11 @@ export class FullscreenService {
   }
 
   async exit() {
-    if (this.active()) {
+    if (this.active())
       await document.exitFullscreen();
-    }
+  }
+
+  #updateActive() {
+    this.#active.set(document.fullscreenElement != null);
   }
 }

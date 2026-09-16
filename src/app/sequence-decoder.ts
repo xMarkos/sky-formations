@@ -1,10 +1,28 @@
 import { Injectable } from "@angular/core";
-import { Sequence } from "./app-state.service";
 import { POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from "./formation-provider.service";
 
+export interface ExternalDefinition {
+    mapAs?: string;
+    uri: string;
+}
+
+export interface Figure {
+    pool: string;
+    figure: string;
+}
+
+export interface Sequence {
+    figures: Figure[];
+}
+
+export interface SequenceData {
+    sequences: Sequence[];
+    definitions: ExternalDefinition[];
+}
+
 export interface ISequenceDecoder {
-    encode(sequences: Sequence[]): string;
-    decode(stream: string): Sequence[];
+    encode(data: SequenceData): string;
+    decode(stream: string): SequenceData;
 }
 
 const DefaultPoolId = 'fs4';
@@ -13,12 +31,22 @@ const DefaultPoolId = 'fs4';
     providedIn: 'root'
 })
 export class SequenceDecoder implements ISequenceDecoder {
-    encode(sequences: Sequence[]): string {
+    encode(data: SequenceData): string {
         let poolId: string = null!;
 
         let result = '';
 
-        for (const sequence of sequences) {
+        for (const definition of data.definitions) {
+            result += '{';
+
+            if (definition.mapAs)
+                result += `${definition.mapAs}=`;
+
+            result += definition.uri;
+            result += '}';
+        }
+
+        for (const sequence of data.sequences) {
             for (const figure of sequence.figures) {
                 let figureId;
                 if (figure.pool === POOL_SYSTEM) {
@@ -63,18 +91,20 @@ export class SequenceDecoder implements ISequenceDecoder {
         return result.substring(0, result.length - 1);
     }
 
-    decode(stream: string): Sequence[] {
-        const rxBracketedMatcher = /\((?<id>([^)])*)\)/y;
+    decode(stream: string): SequenceData {
+        const rxLongIdInParentheses = /\((?<id>([^)])*)\)/y;
         const rxPoolSelector = /!([a-zA-Z0-9]+):/y;
-        const rxExtensionMatcher = /@([a-zA-Z0-9])/y;
+        const rxIdExtension = /@([a-zA-Z0-9])/y;
+        const rxExternalDefinition = /\{((?<mapAs>[a-zA-Z0-9]+)=)?(?<uri>[^\}]*)\}/y;
 
-        const result: Sequence[] = [];
+        const definitions: ExternalDefinition[] = [];
+        const sequences: Sequence[] = [];
 
         let sequence: Sequence = {
             figures: [],
         };
 
-        result.push(sequence);
+        sequences.push(sequence);
 
         let poolId = DefaultPoolId;
 
@@ -93,6 +123,7 @@ export class SequenceDecoder implements ISequenceDecoder {
          *  @ id extension
          *  (...) multikey ID
          *  () spacer
+         *  {poolId=uri} external defitnition
          */
         for (let i = 0; i < stream.length; i++) {
             const char = stream[i];
@@ -100,7 +131,22 @@ export class SequenceDecoder implements ISequenceDecoder {
 
             let match: RegExpExecArray | null;
 
-            if ((match = execRegex(rxBracketedMatcher))) {
+            if ((match = execRegex(rxPoolSelector))) {  // pool selector: !fs4:
+                poolId = match[1];
+                continue;
+            }
+            else if ((match = execRegex(rxExternalDefinition))) {   // external definition: {foo=bar}
+                const mapAs = match.groups!['mapAs'];
+                const uri = match.groups!['uri'];
+
+                definitions.push({
+                    mapAs: mapAs,
+                    uri: uri,
+                });
+
+                continue;
+            }
+            else if ((match = execRegex(rxLongIdInParentheses))) {
                 figureId = match.groups!['id'];
                 if (!figureId.length) {
                     addSpacer();
@@ -120,7 +166,7 @@ export class SequenceDecoder implements ISequenceDecoder {
                     figures: [],
                 };
 
-                result.push(sequence);
+                sequences.push(sequence);
                 continue;
             }
             else if (char === '~') {
@@ -129,21 +175,16 @@ export class SequenceDecoder implements ISequenceDecoder {
             }
             else {
                 // control char or unknown
-
-                // pool selector: !fs4:
-                if ((match = execRegex(rxPoolSelector)))
-                    poolId = match[1];
-
                 continue;
             }
 
             {
-                rxExtensionMatcher.lastIndex = i + 1;
+                rxIdExtension.lastIndex = i + 1;
 
-                const match = rxExtensionMatcher.exec(stream);
+                const match = rxIdExtension.exec(stream);
                 if (match) {
                     figureId += match[1];
-                    i = rxExtensionMatcher.lastIndex - 1;
+                    i = rxIdExtension.lastIndex - 1;
                 }
             }
 
@@ -173,8 +214,11 @@ export class SequenceDecoder implements ISequenceDecoder {
         // Because the sequence is pre-pushed to result, it could happen that it is empty and should not have been pushed.
         // That happens usually on empty input string.
         if (!sequence.figures.length)
-            result.pop();
+            sequences.pop();
 
-        return result;
+        return {
+            definitions,
+            sequences,
+        };
     }
 }

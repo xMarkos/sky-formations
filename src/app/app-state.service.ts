@@ -1,27 +1,22 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
-import { inject, Injectable, signal } from '@angular/core';
+import { effect, inject, Injectable, signal } from '@angular/core';
 import { FormationProviderService } from './formation-provider.service';
-import { SequenceDecoder } from './sequence-decoder';
+import { ExternalDefinition, Figure, Sequence, SequenceDecoder } from './sequence-decoder';
 
-export interface Figure {
-  pool: string;
-  figure: string;
-}
-
-export interface Sequence {
-  figures: Figure[];
-}
+// Forward the types so that they don't have to import sequence-decoder
+export type { Figure, Sequence };
 
 @Injectable({
   providedIn: 'root'
 })
 export class AppStateService {
-  #decoder = inject(SequenceDecoder);
+  readonly #decoder = inject(SequenceDecoder);
 
-  readonly initializing = signal(true);
+  readonly #initializing = signal(1);
+  readonly initializing = this.#initializing.asReadonly();
 
-  readonly urlFragment = signal('');
-
+  readonly #urlFragment = signal('');
+  readonly externalDefinitions = signal<ExternalDefinition[]>([]);
   readonly sequences = signal<Sequence[]>([]);
 
   constructor() {
@@ -33,9 +28,20 @@ export class AppStateService {
       { url: 'definitions/fs2.yaml', mapAs: 'fs2' },
       { url: 'definitions/fs3.yaml', mapAs: 'fs3' },
     ], { lazy: true })
-      .then(() => {
-        this.initializing.set(false);
-      });
+      .then(() => this.#initializing.update(x => x - 1));
+
+    effect(() => {
+      for (const definition of this.externalDefinitions()) {
+        const lazy = definition.mapAs != null;
+        const mapAs = definition.mapAs;
+        const uri = definition.uri;
+
+        this.#initializing.update(x => x + 1);
+
+        formationProvider.load(uri, <any>{ mapAs, lazy })
+          .then(() => this.#initializing.update(x => x - 1));
+      }
+    });
 
     addEventListener('hashchange', ev => this.#handleHashChange(ev.newURL));
     this.#handleHashChange(window.location.hash);
@@ -43,22 +49,26 @@ export class AppStateService {
 
   #handleHashChange(url: string) {
     const match = url.match(/#(.*)$/);
-    const hash = match ? match[1] : '';
+    const hash = decodeURIComponent(match ? match[1] : '');
 
-    this.urlFragment.set(hash);
+    // Some browsers are eager to encode the fragment, so we just de-encode it back immediately.
+    // Must be done in timeout otherwise our set change will not make it to the address bar.
+    setTimeout(() => {
+      const hash = this.#urlFragment();
+      if (window.location.hash !== `#${hash}`) {
+        console.log('De-uglified fragment %s <- %s', hash, window.location.hash);
+        this.#setBrowserUrlFragment(hash);
+      }
+    });
+
+    this.#urlFragment.set(hash);
     this.#populateSequencesFromHash(hash);
   }
 
   #populateSequencesFromHash(hash: string) {
-    const result: Sequence[] = [];
-
-    for (const sequence of this.#decoder.decode(hash)) {
-      result.push({
-        figures: sequence.figures,
-      });
-    }
-
-    this.sequences.set(result);
+    const data = this.#decoder.decode(hash);
+    this.externalDefinitions.set(data.definitions);
+    this.sequences.set(data.sequences);
   }
 
   moveSequence(sequenceIdx: number, newIndex: number): void {
@@ -140,7 +150,7 @@ export class AppStateService {
     if (sequences === false)
       return;
 
-    // Not allowing 2 empty sequences in a row, not allowing empty sequence at the end
+    // Not allowing 2 empty sequences in a row, not allowing empty sequence at the end.
     for (let i = 0; i < sequences.length; i++) {
       if (!sequences[i].figures.length && (i + 1 == sequences.length || !sequences[i + 1].figures.length))
         sequences.splice(i--, 1);
@@ -149,13 +159,22 @@ export class AppStateService {
     this.sequences.set(sequences);
 
     const sequenceString = this.#encodeSequenceString(sequences);
-    history.replaceState({}, '', '#' + (sequenceString ?? ''));
+    this.#setBrowserUrlFragment(sequenceString);
+  }
+
+  // Sets the actual URL in the browser.
+  // Note: It does not trigger event hashchange.
+  #setBrowserUrlFragment(fragment?: string | null) {
+    history.replaceState({}, '', '#' + (fragment ?? ''));
   }
 
   #encodeSequenceString(sequences?: Sequence[]): string | undefined {
     if (!sequences)
       return;
 
-    return this.#decoder.encode(sequences);
+    return this.#decoder.encode({
+      sequences,
+      definitions: this.externalDefinitions(),
+    });
   }
 }

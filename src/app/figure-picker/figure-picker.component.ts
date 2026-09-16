@@ -34,7 +34,7 @@ type PoolOrLoading = (Pool & { isLoading: false }) | { isLoading: true, id: stri
 export class FigurePickerComponent implements OnInit {
   readonly #formationProvider = inject(FormationProviderService);
   readonly #elementRef = inject(ElementRef);
-  readonly #cdr = inject(ChangeDetectorRef);
+  readonly #changeDetector = inject(ChangeDetectorRef);
 
   readonly #rootTabMarker = new Object();
   readonly #tabIndexes = new WeakMap<object, { key: object, index: number, tab: MatTab, group: MatTabGroup }>();
@@ -110,7 +110,7 @@ export class FigurePickerComponent implements OnInit {
       }
 
       // Zoneless -> must check manually.
-      this.#cdr.markForCheck();
+      this.#changeDetector.markForCheck();
     };
   }
 
