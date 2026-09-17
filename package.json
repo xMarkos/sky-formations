@@ -32,12 +32,14 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^22.1.8",
+    "@angular/build": "^22.1.8",
     "@angular/cli": "^22.1.8",
     "@angular/compiler-cli": "^22.1.6",
     "@eslint/js": "^9.39.5",
+    "@puppeteer/browsers": "^3.2.2",
     "@types/jasmine": "~5.1.0",
     "angular-eslint": "^22.5.0",
+    "dotenv": "^17.4.2",
     "eslint": "^9.28.0",
     "jasmine-core": "~5.2.0",
     "karma": "~6.4.0",
@@ -47,6 +49,7 @@
     "karma-jasmine-html-reporter": "~2.1.0",
     "ngxtension-plugin": "^7.3.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.70.0"
+    "typescript-eslint": "^8.70.0",
+    "zone.js": "^0.16.3"
   }
 }

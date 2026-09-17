@@ -1,3 +1,4 @@
+/// <reference types="jasmine" />
 import { SequenceDecoder } from './sequence-decoder';
 
 describe('SequenceDecoder', () => {

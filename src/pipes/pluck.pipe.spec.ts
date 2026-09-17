@@ -1,3 +1,4 @@
+/// <reference types="jasmine" />
 import { PluckPipe } from './pluck.pipe';
 
 describe('PluckPipe', () => {

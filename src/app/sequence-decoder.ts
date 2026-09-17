@@ -95,7 +95,7 @@ export class SequenceDecoder implements ISequenceDecoder {
         const rxLongIdInParentheses = /\((?<id>([^)])*)\)/y;
         const rxPoolSelector = /!([a-zA-Z0-9]+):/y;
         const rxIdExtension = /@([a-zA-Z0-9])/y;
-        const rxExternalDefinition = /\{((?<mapAs>[a-zA-Z0-9]+)=)?(?<uri>[^\}]*)\}/y;
+        const rxExternalDefinition = /\{((?<mapAs>[a-zA-Z0-9]+)=)?(?<uri>[^}]*)\}/y;
 
         const definitions: ExternalDefinition[] = [];
         const sequences: Sequence[] = [];

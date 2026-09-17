@@ -1,3 +1,4 @@
+/// <reference types="jasmine" />
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTabSwipeBehaviorDirective } from './mat-tab-swipe-behavior.directive';
