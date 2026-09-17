@@ -1,13 +1,4 @@
-import {
-    assertInInjectionContext,
-    computed,
-    effect,
-    inject,
-    Injector,
-    signal,
-    Signal,
-    untracked
-} from '@angular/core';
+import { assertInInjectionContext, computed, effect, inject, Injector, linkedSignal, Resource, resourceFromSnapshots, ResourceSnapshot, signal, Signal, untracked } from '@angular/core';
 
 export interface LazyResourceOptions<T, R, M> {
     /** Reactive request function whose signal dependencies trigger auto-fetching */
@@ -137,4 +128,18 @@ export function lazyResource<T, R, M>(
                 reload,
             });
     });
+}
+
+export function withPreviousValue<T>(input: Resource<T>): Resource<T> {
+    return resourceFromSnapshots(
+        linkedSignal<ResourceSnapshot<T>, ResourceSnapshot<T>>({
+            source: input.snapshot,
+            computation: (snap, previous) => {
+                if (snap.status === 'loading' && previous && previous.value.status !== 'error')
+                    return { status: <const>'loading', value: previous.value.value };
+
+                return snap;
+            },
+        })
+    );
 }

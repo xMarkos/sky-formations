@@ -6,6 +6,7 @@ import { MatTab, MatTabChangeEvent, MatTabGroup, MatTabsModule } from '@angular/
 import { NotifyActiveTabOnInitDirective } from '../../components/mat-tab-extensions';
 import { FreeScrollHeaderDirective } from '../../touch/free-scroll-header.directive';
 import { isScrolledToSide, SwipeHelper } from '../../touch/SwipeHelper';
+import { Loadable } from '../../typing';
 import { Figure } from '../app-state.service';
 import { ALTS_POOL_ID, FormationProviderService } from '../formation-provider.service';
 import { CardClickEvent, SequenceComponent } from "../sequence/sequence.component";
@@ -22,7 +23,7 @@ interface PoolGroup {
   figures: Figure[],
 }
 
-type PoolOrLoading = (Pool & { isLoading: false }) | { isLoading: true, id: string, name?: never };
+type PoolOrLoading = Loadable<Pool, { id: string, name?: never }>
 
 @Component({
   selector: 'sky-figure-picker',
@@ -123,7 +124,7 @@ export class FigurePickerComponent implements OnInit {
         poolResource.value();
 
         result.push({
-          isLoading: true,
+          status: <'error' | 'loading'>poolResource.status(),
           id: poolResource.metadata.id!,
         });
 
@@ -132,8 +133,8 @@ export class FigurePickerComponent implements OnInit {
 
       const pool = poolResource()!;
 
-      result.push(<(Pool & { isLoading: false })>{
-        isLoading: false,
+      result.push({
+        status: 'ok',
         id: pool.id,
         name: pool.name,
         groups: pool.pools.map(poolGroup => (<PoolGroup>{
@@ -158,31 +159,41 @@ export class FigurePickerComponent implements OnInit {
     const { pool: poolId, figure: shapeId } = showAltsOf;
 
     const loadingItem = {
-      isLoading: <const>true,
+      status: <const>'loading',
       id: poolId,
     };
 
-    const contextFigure = this.#formationProvider.getFigure(poolId, shapeId)();
-    if (!contextFigure)
-      return [loadingItem];
+    const errorItem = {
+      status: <const>'error',
+      id: poolId,
+    };
 
+    const contextFigureResource = this.#formationProvider.getFigure(poolId, shapeId);
+    if (contextFigureResource.status() === 'loading')
+      return [loadingItem];
+    if (contextFigureResource.status() === 'error')
+      return [errorItem];
+
+    const contextFigure = contextFigureResource.value();
     if (!contextFigure.alt.length)
       return [];
 
     const figures: Figure[] = [];
     for (const altId of contextFigure.alt) {
-      const alt = this.#formationProvider.getFigure(poolId, altId)();
-      if (!alt)
+      const altResource = this.#formationProvider.getFigure(poolId, altId);
+      if (altResource.status() === 'loading')
         return [loadingItem];
+      if (altResource.status() === 'error')
+        return [errorItem];
 
       figures.push(<Figure>{
         pool: poolId,
-        figure: alt.id,
+        figure: altResource.value().id,
       });
     }
 
     return [{
-      isLoading: false,
+      status: 'ok',
       id: ALTS_POOL_ID,
       name: 'Alternatives',
       groups: [

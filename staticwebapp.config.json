@@ -1,6 +1,7 @@
 {
     "navigationFallback": {
-        "rewrite": "/index.html"
+        "rewrite": "/index.html",
+        "exclude": ["/definitions/*", "/assets/*", "*.{js,css,ico,png,jpg,jpeg,gif,svg,json,yaml,yml}"]
     },
     "mimeTypes": {
         ".json": "application/json",

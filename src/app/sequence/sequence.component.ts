@@ -6,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Figure } from '../app-state.service';
 import { CardComponent } from "../card/card.component";
 import { FigureDescriptor, FormationProviderService, POOL_SYSTEM, SYSTEM_FIGURE_SPACER } from '../formation-provider.service';
+import { Loadable } from '../../typing';
 
 const subIdPool = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -40,7 +41,7 @@ export interface SequenceMovingEvent {
   direction: 'prev' | 'next';
 }
 
-type CardGroupOrLoading = (CardGroup & { loading: false }) | { loading: true };
+type CardGroupOrLoading = Loadable<CardGroup>;
 
 @Component({
   selector: 'sky-sequence',
@@ -115,7 +116,7 @@ export class SequenceComponent {
   #transformCards(figures: Figure[]): CardGroupOrLoading[] {
     const result: CardGroupOrLoading[] = [];
 
-    let idx0 = 1;
+    let idx = 1;
     for (const item of figures) {
       if (item.pool === POOL_SYSTEM) {
         if (item.figure === SYSTEM_FIGURE_SPACER)
@@ -124,16 +125,18 @@ export class SequenceComponent {
         continue;
       }
 
-      // idx must be captured here to a new variable.
-      const idx = idx0++;
-
-      const info = this.#formationProvider.getFigure(item.pool, item.figure)();
-      if (!info) {
-        result.push({ loading: true });
-        continue;
+      const info = this.#formationProvider.getFigure(item.pool, item.figure);
+      switch (info.status()) {
+        case 'error':
+          result.push({ status: 'error' });
+          break;
+        case 'loading':
+          result.push({ status: 'loading' });
+          break;
+        case 'resolved':
+          result.push(this.#makeCard(info.value(), idx++));
+          break;
       }
-
-      result.push(this.#makeCard(info, idx));
     }
 
     return result;
@@ -141,7 +144,7 @@ export class SequenceComponent {
 
   #makeSpacer() {
     return <CardGroupOrLoading>{
-      loading: false,
+      status: 'ok',
       id: '~',
       name: 'spacer',
       nameBadge: undefined,
@@ -161,7 +164,7 @@ export class SequenceComponent {
     }
 
     return <CardGroupOrLoading>{
-      loading: false,
+      status: 'ok',
       id: info.id,
       name: info.name,
       nameBadge: info.badge,

@@ -2,10 +2,17 @@
     [cdkDropListData]="figures()" (cdkDropListDropped)="handleCardDrop($event)">
 
     @for (cardGroup0 of cards(); track $index; let i = $index) {
-    @if (cardGroup0.loading) {
+    @if (cardGroup0.status === 'loading') {
     <div class="container span-1">
         <div class="centered card-bordered">
-            <mat-spinner  />
+            <mat-spinner />
+        </div>
+    </div>
+    }
+    @else if (cardGroup0.status === 'error') {
+    <div class="container span-1">
+        <div class="centered card-bordered">
+            Error
         </div>
     </div>
     }

@@ -179,7 +179,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       maxWidth: '90vw',
       maxHeight: '90vh',
       data: computed(() => {
-        const info = this.#formationProvider.getFigure(figure.pool, figure.figure)();
+        const info = this.#formationProvider.getFigure(figure.pool, figure.figure).value();
         if (!info)
           return null;
 

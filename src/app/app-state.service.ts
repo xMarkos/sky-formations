@@ -16,8 +16,10 @@ export class AppStateService {
   readonly initializing = this.#initializing.asReadonly();
 
   readonly #urlFragment = signal('');
-  readonly externalDefinitions = signal<ExternalDefinition[]>([]);
-  readonly sequences = signal<Sequence[]>([]);
+  readonly #externalDefinitions = signal<ExternalDefinition[]>([]);
+
+  readonly #sequences = signal<Sequence[]>([]);
+  readonly sequences = this.#sequences.asReadonly();
 
   constructor() {
     const formationProvider = inject(FormationProviderService);
@@ -31,7 +33,7 @@ export class AppStateService {
       .then(() => this.#initializing.update(x => x - 1));
 
     effect(() => {
-      for (const definition of this.externalDefinitions()) {
+      for (const definition of this.#externalDefinitions()) {
         const lazy = definition.mapAs != null;
         const mapAs = definition.mapAs;
         const uri = definition.uri;
@@ -55,7 +57,7 @@ export class AppStateService {
     // Must be done in timeout otherwise our set change will not make it to the address bar.
     setTimeout(() => {
       const hash = this.#urlFragment();
-      if (window.location.hash !== `#${hash}`) {
+      if (hash !== '' && window.location.hash !== `#${hash}`) {
         console.log('De-uglified fragment %s <- %s', hash, window.location.hash);
         this.#setBrowserUrlFragment(hash);
       }
@@ -67,8 +69,8 @@ export class AppStateService {
 
   #populateSequencesFromHash(hash: string) {
     const data = this.#decoder.decode(hash);
-    this.externalDefinitions.set(data.definitions);
-    this.sequences.set(data.sequences);
+    this.#externalDefinitions.set(data.definitions);
+    this.#sequences.set(data.sequences);
   }
 
   moveSequence(sequenceIdx: number, newIndex: number): void {
@@ -146,7 +148,7 @@ export class AppStateService {
   }
 
   #updateSequences(action: (arg0: Sequence[]) => Sequence[] | false) {
-    const sequences = action([...this.sequences()]);
+    const sequences = action([...this.#sequences()]);
     if (sequences === false)
       return;
 
@@ -156,7 +158,7 @@ export class AppStateService {
         sequences.splice(i--, 1);
     }
 
-    this.sequences.set(sequences);
+    this.#sequences.set(sequences);
 
     const sequenceString = this.#encodeSequenceString(sequences);
     this.#setBrowserUrlFragment(sequenceString);
@@ -174,7 +176,7 @@ export class AppStateService {
 
     return this.#decoder.encode({
       sequences,
-      definitions: this.externalDefinitions(),
+      definitions: this.#externalDefinitions(),
     });
   }
 }

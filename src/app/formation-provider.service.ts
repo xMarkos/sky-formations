@@ -1,5 +1,5 @@
-import { HttpClient } from '@angular/common/http';
-import { computed, effect, inject, Injectable, Injector, Signal } from '@angular/core';
+import { HttpClient, HttpResponse } from '@angular/common/http';
+import { computed, effect, ErrorHandler, inject, Injectable, Injector, Resource, resourceFromSnapshots, ResourceSnapshot, Signal } from '@angular/core';
 import { SignalMap, SignalSet } from 'ngxtension/collections';
 import { injectLocalStorage } from 'ngxtension/inject-local-storage';
 import { firstValueFrom, map, tap } from 'rxjs';
@@ -168,14 +168,39 @@ export class FormationProviderService {
     });
   }
 
-  getFigure(id: FormationPoolId, shape: FigureId): Signal<FigureDescriptor | undefined> {
-    return computed(() => {
-      const pool = this.getPool(id)();
-      if (!pool)
-        return undefined;
+  getFigure(id: FormationPoolId, shape: FigureId): Resource<FigureDescriptor> {
+    function makeSnapshot(status: string) {
+      return <any>{
+        status
+      };
+    }
 
-      return pool.figures.get(shape);
-    });
+    return resourceFromSnapshots(
+      computed((): ResourceSnapshot<FigureDescriptor> => {
+        const pool = this.#formationPools.get(id);
+        if (!pool)
+          return makeSnapshot('error');
+
+        const status = pool.status();
+        if (status === 'idle')
+          pool.value();
+
+        if (status === 'loading' || status === 'idle')
+          return makeSnapshot('loading');
+
+        if (status === 'error')
+          return makeSnapshot('error');
+
+        const figure = pool()!.figures.get(shape);
+        if (!figure)
+          return makeSnapshot('error');
+
+        return {
+          status: 'resolved',
+          value: figure,
+        };
+      })
+    );
   }
 
   #fetchPool(url: string, mapAs?: string, abortSignal?: AbortSignal): Promise<FormationPool> {
@@ -186,8 +211,8 @@ export class FormationProviderService {
         ...(abortSignal ? { signal: abortSignal } : {}),
       })
       .pipe(
-        map(response => {
-          if (response.body)
+        map((response: HttpResponse<FormationPoolDto>) => {
+          if (response.body && response.responseType !== 'error')
             return response.body;
 
           throw new Error(`Error fetching pool=${mapAs} url=${url}`);
@@ -257,6 +282,9 @@ export class FormationProviderService {
               this.setPool(pool.id, resource);
 
             return pool;
+          } catch (e) {
+            this.#injector.get(ErrorHandler).handleError(e);
+            throw e;
           } finally {
             tcs.resolve();
           }

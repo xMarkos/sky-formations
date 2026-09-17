@@ -7,23 +7,31 @@ export function yamlInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn):
     return next(req);
 
   function modifyRequest() {
+    // We must request blob so that we can parse it manually (if json was kept, they already try to parse and fail).
     return req.clone<Blob>({
       responseType: 'blob',
     });
   }
 
-  return next(modifyRequest())
-    .pipe(mergeMap(async event => {
+  return next(modifyRequest()).pipe(
+    mergeMap(async event => {
       if (event.type === HttpEventType.Response) {
         const body = <Blob>event.body;
-        const text = await body.text();
+
+        async function text() {
+          return await body.text();
+        }
 
         let response;
         if (body.type.match(/\/json$/)) {
-          response = JSON.parse(text);
+          response = JSON.parse(await text());
         }
         else if (body.type.match(/\/ya?ml$/)) {
-          response = YAML.parse(text);
+          response = YAML.parse(await text());
+        }
+        else {
+          console.warn('Could not parse response: content-type not supported: %s', body.type);
+          response = null;
         }
 
         return event.clone({
