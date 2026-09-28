@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
-import { Component, computed, EventEmitter, HostBinding, inject, input, Input, Output, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, computed, EventEmitter, HostBinding, inject, input, Input, output, Output, ViewEncapsulation } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Figure } from '../app-state.service';
@@ -48,49 +48,27 @@ type CardGroupOrLoading = Loadable<CardGroup>;
   encapsulation: ViewEncapsulation.ShadowDom,
   imports: [CardComponent, NgClass, CdkDrag, CdkDropList, CdkDragHandle, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './sequence.component.html',
-  styleUrl: './sequence.component.scss'
+  styleUrl: './sequence.component.scss',
+  host: { '[class.minimal]': 'minimal()' }
 })
 export class SequenceComponent {
-  #formationProvider = inject(FormationProviderService);
+  readonly #formationProvider = inject(FormationProviderService);
 
   readonly figures = input.required<Figure[]>();
 
-  @Input()
-  @HostBinding('class.minimal')
-  minimal: boolean = false;
+  readonly minimal = input(false, { transform: booleanAttribute });
+  readonly editing = input<boolean>(false);
+  readonly compress = input<boolean>(false);
+  readonly showSequenceBadges = input<boolean>(false);
+  readonly showMoveUp = input<boolean>(false);
+  readonly showMoveDown = input<boolean>(false);
 
-  @Input()
-  editing: boolean = false;
-
-  @Input()
-  compress: boolean = false;
-
-  @Input()
-  showSequenceBadges: boolean = false;
-
-  @Input()
-  showMoveUp: boolean = false;
-
-  @Input()
-  showMoveDown: boolean = false;
-
-  @Output()
-  cardClick = new EventEmitter<CardClickEvent>();
-
-  @Output()
-  cardAdding = new EventEmitter<never>();
-
-  @Output()
-  cardRemoving = new EventEmitter<number[]>();
-
-  @Output()
-  cardMoving = new EventEmitter<CdkDragDrop<Figure[], Figure[], Figure>>();
-
-  @Output()
-  cardSwapping = new EventEmitter<CardSwappingEvent>();
-
-  @Output()
-  sequenceMoving = new EventEmitter<SequenceMovingEvent>();
+  readonly cardClick = output<CardClickEvent>();
+  readonly cardAdding = output<void>();
+  readonly cardRemoving = output<number[]>();
+  readonly cardMoving = output<CdkDragDrop<Figure[], Figure[], Figure>>();
+  readonly cardSwapping = output<CardSwappingEvent>();
+  readonly sequenceMoving = output<SequenceMovingEvent>();
 
   readonly cards = computed<CardGroupOrLoading[]>(() => this.#transformCards(this.figures()));
 
@@ -102,10 +80,7 @@ export class SequenceComponent {
     this.cardSwapping.emit({ figure, index });
   }
 
-  handleCardClick(event: MouseEvent, index: number, figure: Figure, subIndex: number) {
-    if (this.cardClick.observed)
-      event.stopPropagation();
-
+  handleCardClick(index: number, figure: Figure, subIndex: number) {
     this.cardClick.emit({ figure, index, subIndex });
   }
 
@@ -181,7 +156,7 @@ export class SequenceComponent {
 
   refineCardGroup(group: CardGroup) {
     let result = group.cards;
-    if (this.compress)
+    if (this.compress())
       result = result.filter(x => !x.compress);
 
     return result;

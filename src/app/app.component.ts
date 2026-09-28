@@ -1,5 +1,5 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { AfterViewInit, Component, computed, effect, ElementRef, EmbeddedViewRef, inject, OnDestroy, Signal, TemplateRef, untracked, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, ElementRef, EmbeddedViewRef, inject, OnDestroy, Signal, TemplateRef, untracked, viewChild, ViewChild, ViewContainerRef, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
@@ -165,15 +165,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.openPicker(sequenceIdx, event.index, event.figure);
   }
 
-  // Lightbox
-  @ViewChild('lightbox')
-  lightboxRef!: TemplateRef<{ $implicit: Signal<{ src: string, alt: string } | null> }>;
+  readonly lightboxRef = viewChild.required<TemplateRef<{ $implicit: Signal<{ src: string, alt: string } | null> }>>('lightbox');
 
   openLightbox({ figure, subIndex }: CardClickEvent) {
     if (this.editing)
       return;
 
-    this.#lightbox.open(this.lightboxRef, {
+    this.#lightbox.open(this.lightboxRef(), {
       width: '90vmin',
       height: '90vmin',
       maxWidth: '90vw',

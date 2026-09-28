@@ -1,4 +1,4 @@
-import { Directive, ElementRef, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Directive, ElementRef, inject, input, Input, OnDestroy, OnInit } from '@angular/core';
 
 @Directive({
   selector: '[matTabSwipeBehavior]',
@@ -12,17 +12,16 @@ export class MatTabSwipeBehaviorDirective implements OnInit, OnDestroy {
 
   readonly swipeThreshold = 30;
 
-  @Input('matTabSwipeBehavior')
-  targetElement?: HTMLElement | Document | '';
+  readonly targetElement = input<HTMLElement | Document | ''>(undefined, { alias: 'matTabSwipeBehavior' });
 
   ngOnInit(): void {
-    const target = <HTMLElement>this.targetElement ?? this.#elementRef.nativeElement;
+    const target = <HTMLElement>this.targetElement() ?? this.#elementRef.nativeElement;
     target.addEventListener('touchstart', this.#onTouchStart, { passive: true });
     target.addEventListener('touchend', this.#onTouchEnd);
   }
 
   ngOnDestroy(): void {
-    const target = <HTMLElement>this.targetElement ?? this.#elementRef.nativeElement;
+    const target = <HTMLElement>this.targetElement() ?? this.#elementRef.nativeElement;
     target.removeEventListener('touchstart', this.#onTouchStart);
     target.removeEventListener('touchend', this.#onTouchEnd);
   }
