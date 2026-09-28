@@ -48,6 +48,10 @@ module.exports = defineConfig([
           allowObjectTypes: 'always',
         }
       ],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
     },
   },
   {

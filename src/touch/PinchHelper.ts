@@ -71,8 +71,6 @@ export class PinchHelper {
             }, ev);
 
             this.#gestureInfo = null;
-
-            console.log('===END', ev.touches, ev.changedTouches);
         }
         else if (type === 'touchmove' && this.#gestureInfo) {
             // Note that it behaves weird when touch started with 2 fingers and user added 3rd.

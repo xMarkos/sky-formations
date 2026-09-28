@@ -11,30 +11,35 @@ const DRAG_HANDLE_ICON = `
 </svg>
 `;
 
+/** SVG icons loaded from files, by icon name. Single source of truth shared with tests. */
+export const APP_SVG_ICON_URLS: Record<string, string> = {
+    'add-new': 'icons/add-cloud.svg',
+    'swap-alt': 'icons/alt-swap.svg',
+    'swap': 'icons/swap.svg',
+    'swap-ab': 'icons/swap-ab.svg',
+    'swap-horizontal': 'icons/swap-horizontal.svg',
+    'delete': 'icons/delete-trashcan.svg',
+    'fullscreen-enter': 'icons/fullscreen-enter.svg',
+    'fullscreen-exit': 'icons/fullscreen-exit.svg',
+    'cog': 'icons/cog.svg',
+    'move-up': 'icons/move-up.svg',
+    'move-down': 'icons/move-down.svg',
+};
+
+/** SVG icons registered from inline markup, by icon name. Single source of truth shared with tests. */
+export const APP_SVG_ICON_LITERALS: Record<string, string> = {
+    'drag-handle': DRAG_HANDLE_ICON,
+};
+
 export function provideIcons() {
     return provideAppInitializer(() => {
         const registry = inject(MatIconRegistry);
         const sanitizer = inject(DomSanitizer);
 
-        addSvgIconLiteral('drag-handle', DRAG_HANDLE_ICON);
-        addSvgIcon('add-new', 'icons/add-cloud.svg');
-        addSvgIcon('swap-alt', 'icons/alt-swap.svg');
-        addSvgIcon('swap', 'icons/swap.svg');
-        addSvgIcon('swap-ab', 'icons/swap-ab.svg');
-        addSvgIcon('swap-horizontal', 'icons/swap-horizontal.svg');
-        addSvgIcon('delete', 'icons/delete-trashcan.svg');
-        addSvgIcon('fullscreen-enter', 'icons/fullscreen-enter.svg');
-        addSvgIcon('fullscreen-exit', 'icons/fullscreen-exit.svg');
-        addSvgIcon('cog', 'icons/cog.svg');
-        addSvgIcon('move-up', 'icons/move-up.svg');
-        addSvgIcon('move-down', 'icons/move-down.svg');
+        for (const [iconName, url] of Object.entries(APP_SVG_ICON_URLS))
+            registry.addSvgIcon(iconName, sanitizer.bypassSecurityTrustResourceUrl(url));
 
-        function addSvgIcon(iconName: string, url: string) {
-            registry.addSvgIcon(iconName, sanitizer.bypassSecurityTrustResourceUrl(url))
-        }
-
-        function addSvgIconLiteral(iconName: string, html: string) {
-            registry.addSvgIconLiteral(iconName, sanitizer.bypassSecurityTrustHtml(html))
-        }
+        for (const [iconName, html] of Object.entries(APP_SVG_ICON_LITERALS))
+            registry.addSvgIconLiteral(iconName, sanitizer.bypassSecurityTrustHtml(html));
     })
 }

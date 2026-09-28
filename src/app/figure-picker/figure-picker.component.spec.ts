@@ -1,8 +1,10 @@
 /// <reference types="jasmine" />
-import { signal, WritableSignal } from '@angular/core';
+import { ErrorHandler, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
-import { of } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
+
+import { provideTestIcons } from '../../icons/icon-testing';
 
 import { ALTS_POOL_ID, FormationProviderService } from '../formation-provider.service';
 import { FigurePickerComponent } from './figure-picker.component';
@@ -19,6 +21,7 @@ describe('FigurePickerComponent', () => {
   };
   let poolsMap: WritableSignal<Map<string, unknown>>;
   let figuresMap: WritableSignal<Map<string, unknown>>;
+  const unexpectedErrors: unknown[] = [];
 
   function poolResource(status: string, pool?: unknown, id = 'fs4'): unknown {
     const fn = <Record<string, unknown>><unknown>(() => pool);
@@ -55,15 +58,9 @@ describe('FigurePickerComponent', () => {
     await TestBed.configureTestingModule({
       imports: [FigurePickerComponent],
       providers: [
+        provideTestIcons(),
         { provide: FormationProviderService, useValue: providerStub },
-        {
-          provide: MatIconRegistry,
-          useValue: {
-            addSvgIcon: () => undefined,
-            addSvgIconLiteral: () => undefined,
-            getNamedSvgIcon: () => of(document.createElementNS('http://www.w3.org/2000/svg', 'svg')),
-          },
-        },
+        { provide: ErrorHandler, useValue: { handleError: (err: unknown) => unexpectedErrors.push(err) } },
       ],
     }).compileComponents();
 
@@ -72,8 +69,18 @@ describe('FigurePickerComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    expect(unexpectedErrors).toEqual([]);
+    unexpectedErrors.length = 0;
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should resolve the cog icon used by its template', async () => {
+    const svg = await lastValueFrom(TestBed.inject(MatIconRegistry).getNamedSvgIcon('cog', ''));
+    expect(svg instanceof SVGElement).toBeTrue();
   });
 
   it('should expose alts pool id to the template', () => {

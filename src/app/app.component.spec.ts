@@ -1,17 +1,18 @@
 /// <reference types="jasmine" />
-import { signal } from '@angular/core';
+import { ErrorHandler, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconRegistry } from '@angular/material/icon';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 
 import { AppStateService } from './app-state.service';
 import { AppComponent } from './app.component';
 import { FormationProviderService } from './formation-provider.service';
 import { FullscreenService } from '../services/fullscreen.service';
 import { WakelockService } from '../services/wakelock.service';
+import { provideTestIcons } from '../icons/icon-testing';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -38,6 +39,7 @@ describe('AppComponent', () => {
     initializing: ReturnType<typeof signal<number>>;
   };
   let formationStub: { getFigure: jasmine.Spy };
+  const unexpectedErrors: unknown[] = [];
 
   beforeEach(async () => {
     wakelockStub = {
@@ -71,6 +73,7 @@ describe('AppComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
+        provideTestIcons(),
         provideRouter([]),
         { provide: WakelockService, useValue: wakelockStub },
         { provide: FullscreenService, useValue: fullscreenStub },
@@ -78,14 +81,7 @@ describe('AppComponent', () => {
         { provide: MatDialog, useValue: dialogStub },
         { provide: FormationProviderService, useValue: formationStub },
         { provide: AppStateService, useValue: stateStub },
-        {
-          provide: MatIconRegistry,
-          useValue: {
-            addSvgIcon: () => undefined,
-            addSvgIconLiteral: () => undefined,
-            getNamedSvgIcon: () => of(document.createElementNS('http://www.w3.org/2000/svg', 'svg')),
-          },
-        },
+        { provide: ErrorHandler, useValue: { handleError: (err: unknown) => unexpectedErrors.push(err) } },
       ],
     }).compileComponents();
 
@@ -94,8 +90,21 @@ describe('AppComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    expect(unexpectedErrors).toEqual([]);
+    unexpectedErrors.length = 0;
+  });
+
   it('should create the app', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should resolve every icon used by its template', async () => {
+    const registry = TestBed.inject(MatIconRegistry);
+    for (const name of ['fullscreen-exit', 'fullscreen-enter']) {
+      const svg = await lastValueFrom(registry.getNamedSvgIcon(name, ''));
+      expect(svg instanceof SVGElement).toBeTrue();
+    }
   });
 
   it('should expose wakelock and fullscreen state', () => {

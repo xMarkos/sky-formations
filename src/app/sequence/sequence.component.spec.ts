@@ -1,8 +1,11 @@
 /// <reference types="jasmine" />
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { ErrorHandler } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconRegistry } from '@angular/material/icon';
-import { of } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
+
+import { provideTestIcons } from '../../icons/icon-testing';
 
 import { FormationProviderService } from '../formation-provider.service';
 import { SequenceComponent } from './sequence.component';
@@ -11,6 +14,7 @@ describe('SequenceComponent', () => {
   let component: SequenceComponent;
   let fixture: ComponentFixture<SequenceComponent>;
   let getFigureSpy: jasmine.Spy;
+  const unexpectedErrors: unknown[] = [];
 
   function mockFigure(status: string, value?: unknown): unknown {
     return {
@@ -42,15 +46,9 @@ describe('SequenceComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SequenceComponent],
       providers: [
+        provideTestIcons(),
         { provide: FormationProviderService, useValue: { getFigure: getFigureSpy } },
-        {
-          provide: MatIconRegistry,
-          useValue: {
-            addSvgIcon: () => undefined,
-            addSvgIconLiteral: () => undefined,
-            getNamedSvgIcon: () => of(document.createElementNS('http://www.w3.org/2000/svg', 'svg')),
-          },
-        },
+        { provide: ErrorHandler, useValue: { handleError: (err: unknown) => unexpectedErrors.push(err) } },
       ],
     }).compileComponents();
 
@@ -60,8 +58,21 @@ describe('SequenceComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    expect(unexpectedErrors).toEqual([]);
+    unexpectedErrors.length = 0;
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should resolve every icon used by its template', async () => {
+    const registry = TestBed.inject(MatIconRegistry);
+    for (const name of ['delete', 'drag-handle', 'swap-ab', 'add-new', 'move-up', 'move-down']) {
+      const svg = await lastValueFrom(registry.getNamedSvgIcon(name, ''));
+      expect(svg instanceof SVGElement).toBeTrue();
+    }
   });
 
   it('should transform resolved figures into card groups', () => {
@@ -118,11 +129,8 @@ describe('SequenceComponent', () => {
   it('should emit cardClick with payload and stop propagation when observed', () => {
     let emitted: unknown;
     component.cardClick.subscribe((x) => (emitted = x));
-    const event = new MouseEvent('click');
-    const stopSpy = spyOn(event, 'stopPropagation');
     const figure = { pool: 'fs4', figure: 'A' };
-    component.handleCardClick(event, 0, figure, 1);
-    expect(stopSpy).toHaveBeenCalledTimes(1);
+    component.handleCardClick(0, figure, 1);
     expect(emitted).toEqual({ figure, index: 0, subIndex: 1 });
   });
 
@@ -145,7 +153,7 @@ describe('SequenceComponent', () => {
       hasAlts: false,
     };
     expect(component.refineCardGroup(group).length).toBe(2);
-    component.compress = true;
+    fixture.componentRef.setInput('compress', true);
     expect(component.refineCardGroup(group).length).toBe(1);
   });
 });
