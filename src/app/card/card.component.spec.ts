@@ -27,40 +27,40 @@ describe('CardComponent', () => {
     fixture.componentRef.setInput('name', 'Open');
     fixture.componentRef.setInput('badge', '1a');
     fixture.detectChanges();
-    expect(component.name).toBe('Open');
-    expect(component.badge).toBe('1a');
+    expect(component.name()).toBe('Open');
+    expect(component.badge()).toBe('1a');
   });
 
   it('should compute cssUrl from src', () => {
     fixture.componentRef.setInput('src', 'a.png');
     fixture.detectChanges();
-    expect(component.cssUrl).toBe(`url(${CSS.escape('a.png')})`);
+    expect(component.cssUrl()).toBe(`url(${CSS.escape('a.png')})`);
   });
 
   it('should clear cssUrl when src is removed', () => {
     fixture.componentRef.setInput('src', 'a.png');
     fixture.detectChanges();
-    expect(component.cssUrl).toBeDefined();
+    expect(component.cssUrl()).toBeDefined();
 
     fixture.componentRef.setInput('src', undefined);
     fixture.detectChanges();
-    expect(component.cssUrl).toBeUndefined();
+    expect(component.cssUrl()).toBeUndefined();
   });
 
   it('should escape special characters in src', () => {
     const tricky = 'a b"(x).png';
     fixture.componentRef.setInput('src', tricky);
     fixture.detectChanges();
-    expect(component.cssUrl).toBe(`url(${CSS.escape(tricky)})`);
+    expect(component.cssUrl()).toBe(`url(${CSS.escape(tricky)})`);
   });
 
   it('should not touch cssUrl when unrelated inputs change', () => {
     fixture.componentRef.setInput('src', 'a.png');
     fixture.detectChanges();
-    const before = component.cssUrl;
+    const before = component.cssUrl();
 
     fixture.componentRef.setInput('name', 'Renamed');
     fixture.detectChanges();
-    expect(component.cssUrl).toBe(before);
+    expect(component.cssUrl()).toBe(before);
   });
 });

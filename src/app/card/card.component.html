@@ -1,7 +1,7 @@
-@if(src) {
-<div class="img" [attr.title]="name" [style.backgroundImage]="cssUrl"></div>
+@if(src()) {
+<div class="img" [attr.title]="name()" [style.backgroundImage]="cssUrl()"></div>
 }
-@if(badge) {
-<div class="badge">{{badge}}</div>
+@if(badge()) {
+<div class="badge">{{badge()}}</div>
 }
 <ng-content></ng-content>

@@ -1,31 +1,23 @@
-import { Component, Input, OnChanges, SimpleChanges, ViewEncapsulation } from '@angular/core';
+import { Component, computed, input, ViewEncapsulation } from '@angular/core';
 
 @Component({
   selector: 'sky-card',
   // It looks like drag'n'drop preview does not work with shadow DOM (the "copied" template element is empty) -> must use emulated mode.
+  // The proper was is to define both cdkDragPreview and cdkDragPlaceholder templates, but these would just duplicate the markup and make it messy
+  // without a real benefit -> emulated mode is the lesser evil.
   encapsulation: ViewEncapsulation.Emulated,
   imports: [],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss'
 })
-export class CardComponent implements OnChanges {
-  @Input({ required: true })
-  id!: string;
+export class CardComponent {
+  readonly id = input.required<string>();
+  readonly name = input<string>();
+  readonly src = input<string>();
+  readonly badge = input<string>();
 
-  @Input()
-  name?: string;
-
-  @Input()
-  src?: string;
-
-  @Input()
-  badge?: string;
-
-  cssUrl?: string;
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if ('src' in changes) {
-      this.cssUrl = this.src ? `url(${CSS.escape(this.src)})` : undefined;
-    }
-  }
+  readonly cssUrl = computed(() => {
+    const src = this.src();
+    return src ? `url(${CSS.escape(src)})` : undefined
+  });
 }
