@@ -1,4 +1,4 @@
-<div class="items" [class.editing]="editing()" cdkDropList [cdkDropListDisabled]="!editing"
+<div class="items" [class.editing]="editing()" cdkDropList [cdkDropListDisabled]="!editing()"
     cdkDropListOrientation="mixed" [cdkDropListData]="figures()" (cdkDropListDropped)="handleCardDrop($event)">
 
     @for (cardGroup0 of cards(); track $index; let i = $index) {
