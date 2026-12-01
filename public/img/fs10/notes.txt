@@ -1,0 +1,9 @@
+Source: divepool PDF of the DFV 10-way speed pool (150 dpi scan), cut into
+400x400 cells; see 32bpp for the cut originals.
+
+Optimized images:
+Palette: 4 colors (2 bpp) with alpha channel, levels fitted to the alpha
+histogram (0 / 87 / 181 / 229) so the strokes keep their weight.
+Optimized by optipng: optipng -o7 *.png
+
+Sizes: 32bpp 1347 KB -> 2bpp 201 KB (4.2 KB per image).

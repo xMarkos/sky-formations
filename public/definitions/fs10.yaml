@@ -1,0 +1,131 @@
+id: fs10
+name: FS 10-way
+baseUrl: img/fs10/2bpp/
+styles:
+  card: card-bordered
+badges: true
+pools:
+  - id: Randoms
+    name: Randoms
+    figures: [A, B, C, D, E, F, G, H, J, K, L, M, N, O, P, Q, R, S]
+  - id: Blocks
+    name: Blocks
+    figures: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+figures:
+  # Randoms
+  - id: A
+    name: Flipper
+    src: A.png
+  - id: B
+    name: Bingo
+    src: B.png
+  - id: C
+    name: Whack
+    src: C.png
+  - id: D
+    name: Composed Diamonds
+    src: D.png
+  - id: E
+    name: Twin Opals
+    src: E.png
+  - id: F
+    name: X
+    src: F.png
+  - id: G
+    name: Triple Meeker
+    src: G.png
+  - id: H
+    name: Double Marquis
+    src: H.png
+  - id: J
+    name: CrankX
+    src: J.png
+  - id: K
+    name: Aerodome
+    src: K.png
+  - id: L
+    name: Xenia
+    src: L.png
+  - id: M
+    name: Paranodon
+    src: M.png
+  - id: N
+    name: MarliX
+    src: N.png
+  - id: O
+    name: BuXXard
+    src: O.png
+  - id: P
+    name: Pink Klatovy Jewel
+    src: P.png
+  - id: Q
+    name: Cross
+    src: Q.png
+  - id: R
+    name: Crossbows
+    src: R.png
+  - id: S
+    name: Saulgau Fox
+    src: S.png
+
+  # Blocks
+  - id: 1
+    name: Bistar to Bistar
+    src:
+      - 01-1.png
+      - 01-2.png
+      - 01-3.png
+  - id: 2
+    name: Diamond Stairsteps to Stairstepped Diamonds
+    src:
+      - 02-1.png
+      - 02-2.png
+      - 02-3.png
+  - id: 3
+    name: Donut Flake to Donut Flake
+    src:
+      - 03-1.png
+      - 03-2.png
+      - 03-3.png
+  - id: 4
+    name: Snowflake to Inout
+    src:
+      - 04-1.png
+      - 04-2.png
+      - 04-3.png
+  - id: 5
+    name: Compressed Donuts to Bipole Donuts
+    src:
+      - 05-1.png
+      - 05-2.png
+      - 05-3.png
+  - id: 6
+    name: Triple Bipole to Prop
+    src:
+      - 06-1.png
+      - 06-2.png
+      - 06-3.png
+  - id: 7
+    name: Cataccord to Sidecats
+    src:
+      - 07-1.png
+      - 07-2.png
+      - 07-3.png
+  - id: 8
+    name: Zipper to Zipper
+    src:
+      - 08-1.png
+      - 08-2.png
+      - 08-3.png
+  - id: 9
+    name: Open Accordion to Opposed Stairsteps
+    src:
+      - 09-1.png
+      - 09-2.png
+      - 09-3.png
+  - id: 10
+    name: Wow to Wow
+    src:
+      - 10-1.png
+      - 10-2.png
+      - 10-3.png

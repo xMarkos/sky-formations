@@ -29,6 +29,7 @@ export class AppStateService {
       { url: 'definitions/fs8.yaml', mapAs: 'fs8' },
       { url: 'definitions/fs2.yaml', mapAs: 'fs2' },
       { url: 'definitions/fs3.yaml', mapAs: 'fs3' },
+      { url: 'definitions/fs10.yaml', mapAs: 'fs10' },
     ], { lazy: true })
       .then(() => this.#initializing.update(x => x - 1));
 
